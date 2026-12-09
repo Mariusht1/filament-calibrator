@@ -18,6 +18,8 @@ export interface TallerEls {
 
 export function setupTaller(el: TallerEls, posText: (n: number, total: number) => string): void {
   let parts: HTMLElement[] = [];
+  /** Todas las fichas de la página en su orden, también las ocultas: al cerrar se reponen así. */
+  let order: Element[] = [];
   let at = 0;
   const go = (i: number) => {
     at = clampStep(i, parts.length);
@@ -35,6 +37,7 @@ export function setupTaller(el: TallerEls, posText: (n: number, total: number) =
   el.open.addEventListener('click', () => {
     parts = [...el.home.querySelectorAll<HTMLElement>(':scope > fieldset:not([hidden])')];
     if (!parts.length) return;
+    order = [...el.home.children];
     el.body.append(...parts);
     go(0);
     el.dialog.showModal();
@@ -44,7 +47,7 @@ export function setupTaller(el: TallerEls, posText: (n: number, total: number) =
   el.close.addEventListener('click', () => el.dialog.close());
   el.dialog.addEventListener('close', () => {
     for (const p of parts) p.hidden = false;
-    el.home.append(...parts);
+    el.home.append(...order);
     parts = [];
     el.open.focus();
   });

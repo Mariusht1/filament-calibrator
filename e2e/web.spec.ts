@@ -577,3 +577,16 @@ test('afinado guardado sin archivo: cambiar después la marca lo descarta, no se
   await expect(page.locator('#result')).toBeVisible();
   await expect(page.locator('#temps')).toHaveValue(before);
 });
+
+test('modo taller con una placa sin K: al cerrarlo, las fichas vuelven a su orden', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openGood(page);
+  const order = () => page.locator('#read .picks > fieldset').evaluateAll((fs) => fs.map((f) => f.className));
+  const before = await order();
+  await box(page, 'pa').uncheck();
+  await page.click('#generate');
+  await expect(page.locator('#download')).toBeEnabled();
+  await page.locator('#taller-open').click();
+  await page.locator('#taller-close').click();
+  await expect.poll(order).toEqual(before);
+});

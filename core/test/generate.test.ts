@@ -3,8 +3,29 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { generateValidated, legendMarkdown, MATERIALS, PlanError, PRINTERS, renderSvg, TOWER_W, type CalibInput } from '../src/index.ts';
 import { ICONS, iconSvg } from '../src/icons.ts';
+import { DIGIT_GAP, textWidth } from '../src/elements.ts';
+import { BAR_W } from '../src/plan.ts';
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
+
+describe('rótulos de caudal', () => {
+  // Hueco entre los rótulos vecinos que se imprimen, medido sobre la posición de cada barra.
+  const gaps = (volFlows: number[]) => {
+    const r = generateValidated({ printer: PRINTERS.a1mini, material: MATERIALS.pla, nozzle: 0.8, tests: ['vol'], temps: [220], volFlows });
+    expect(r.validation.errors).toEqual([]);
+    const boxes = r.legend.rows[0].vol.flatMap((v, i) => {
+      if (v.label === null) return [];
+      const c = r.plan.layout.barsX[i] + BAR_W / 2;
+      return [[c - textWidth(v.label) / 2, c + textWidth(v.label) / 2]];
+    });
+    return { n: boxes.length, min: Math.min(...boxes.slice(1).map((b, i) => b[0] - boxes[i][1])) };
+  };
+  it('con tres cifras no se pisan; con dos se rotulan todas', () => {
+    const three = gaps([11, 16.3, 21.7, 27]);
+    expect(three.min).toBeGreaterThanOrEqual(DIGIT_GAP);
+    expect(gaps([11, 16, 21, 27])).toMatchObject({ n: 4 });
+  });
+});
 
 describe('generación completa', () => {
   it('P1S + PLA: estructura del cuerpo', () => {

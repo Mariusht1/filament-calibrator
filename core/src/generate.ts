@@ -3,7 +3,7 @@ import { GcodeBuilder, type LineStyle } from './builder.ts';
 import { chevron, chevronSpan, DIGIT_GAP, label, labelCentered, purge, purgeStart, rectFill, textWidth } from './elements.ts';
 import { cmd, FLAVORS } from './flavor.ts';
 import { num, round } from './geom.ts';
-import { BAR_W, barLineWidth, CHEVRON_GAP, FLOW_LAYERS, HEADER_H, headerStrip, LABEL_H, LANE_W, numberDigitGap, PA_LAYERS, PATCH_W, resolvePlan, TOWER_LANE_GAP, TOWER_LANE_H, VOL_LAYERS } from './plan.ts';
+import { BAR_GAP, BAR_W, barLineWidth, CHEVRON_GAP, FLOW_LAYERS, HEADER_H, headerStrip, LABEL_H, LANE_W, numberDigitGap, PA_LAYERS, PATCH_W, resolvePlan, TOWER_LANE_GAP, TOWER_LANE_H, VOL_LAYERS } from './plan.ts';
 import { BASE_BRIM, generateTower, TOWER_W, towerHeight, towerLayerCount } from './tower.ts';
 
 export const BODY_START = '; CALIB_BODY_START';
@@ -92,6 +92,13 @@ export function paLabelStep(plan: Plan): number {
   return Math.max(1, Math.ceil((widest + DIGIT_GAP) / pitch));
 }
 
+/** Lo mismo para las barras de caudal: con dos cifras caben todas; con tres (décimas), una de cada dos. */
+export function volLabelStep(plan: Plan): number {
+  const vol = volLabeler(plan.volFlows);
+  const widest = Math.max(...plan.volFlows.map((q) => textWidth(vol.fn(q))));
+  return Math.max(1, Math.ceil((widest + DIGIT_GAP) / (BAR_W + BAR_GAP)));
+}
+
 export function generateFromPlan(plan: Plan, dialect: Dialect = genericDialect(plan)): GenerateResult {
   const flavor = FLAVORS[plan.flavor];
   const L = plan.layout;
@@ -113,6 +120,7 @@ export function generateFromPlan(plan: Plan, dialect: Dialect = genericDialect(p
   const zOf = (i: number) => round(h1 + i * plan.layerH, 3);
   const first: LineStyle = { w: plan.lineW, h: h1, flow: 1, speed: plan.speeds.firstLayer };
   const vol = volLabeler(plan.volFlows);
+  const volStep = volLabelStep(plan);
   const labelStep = paLabelStep(plan);
   const paSpan = chevronSpan(L.elemH, plan.paWalls, plan.lineW);
   const barLineW = barLineWidth(plan.nozzle);
@@ -188,7 +196,10 @@ export function generateFromPlan(plan: Plan, dialect: Dialect = genericDialect(p
           plan.paValues.forEach((k, i) => {
             if (i % labelStep === 0) labelCentered(b, paLabel(k), ox + L.paX[i], paSpan, labelY, first);
           });
-        if (has('vol')) plan.volFlows.forEach((q, i) => labelCentered(b, vol.fn(q), ox + L.barsX[i], BAR_W, labelY, first));
+        if (has('vol'))
+          plan.volFlows.forEach((q, i) => {
+            if (i % volStep === 0) labelCentered(b, vol.fn(q), ox + L.barsX[i], BAR_W, labelY, first);
+          });
         if (r === 0) {
           // Una vez, en la franja delantera: las siglas t(emperatura), FL(ujo), PA, CA(udal) y el número de placa.
           const y = L.origin.y + 0.75;
@@ -254,7 +265,7 @@ export function generateFromPlan(plan: Plan, dialect: Dialect = genericDialect(p
       y: rowY,
       flow: has('flow') ? plan.flowMults.map((m) => ({ value: m, label: flowLabel(m) })) : [],
       pa: has('pa') ? plan.paValues.map((k, i) => ({ value: k, label: i % labelStep === 0 ? paLabel(k) : null })) : [],
-      vol: has('vol') ? plan.volFlows.map((q, i) => ({ value: q, speed: plan.volSpeeds[i], label: vol.fn(q) })) : [],
+      vol: has('vol') ? plan.volFlows.map((q, i) => ({ value: q, speed: plan.volSpeeds[i], label: i % volStep === 0 ? vol.fn(q) : null })) : [],
     });
   });
 

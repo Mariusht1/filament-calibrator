@@ -198,7 +198,7 @@ export interface LegendRow {
   y: number;
   flow: { value: number; label: string }[];
   pa: { value: number; label: string | null }[];
-  vol: { value: number; speed: number; label: string }[];
+  vol: { value: number; speed: number; label: string | null }[];
 }
 
 export interface Legend {

@@ -524,3 +524,22 @@ test('«Preparar afinado» mientras llega la primera placa: los campos acaban co
   const { last } = await store(page);
   await expect(page.locator('#temps')).toHaveValue(last.temps.join(', '));
 });
+
+test('abierta por su enlace en un navegador sin historial: al soltar su archivo, lo marcado sigue marcado', async ({ page }) => {
+  await openGood(page);
+  const { last } = await store(page);
+  const link = encodeLink({ ...last, printer: 'BL-P001', material: 'PLA', k: 0.02 });
+  await page.evaluate(() => new Promise((done) => (indexedDB.deleteDatabase('bfc').onsuccess = done)));
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('about:blank');
+  await page.goto(`/#${link}`);
+  await expect(page.locator('#read-link')).toContainText(last.code);
+  await page.locator('#pick-temps label').first().click();
+  await page.locator('#pick-flow label').last().click();
+  await page.setInputFiles('#file', synthetic);
+  await expect(page.locator('#download')).toBeEnabled();
+  await expect(page.locator('#read-link')).toHaveText(`Placa nº ${last.code}`); // la misma placa
+  await expect(page.locator('#pick-temps input').first()).toBeChecked();
+  await expect(page.locator('#pick-flow input').last()).toBeChecked();
+  expect((await store(page)).history[0].picks.temps).toBe(0);
+});

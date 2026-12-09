@@ -322,7 +322,11 @@ function record(): void {
   if (!result?.file) return;
   const p = result.plan;
   const last: Last = { printer: p.printer.name, material: p.material.name, brand: brand(), paHint: FLAVORS[p.flavor].paHint, temps: p.temps, flow: p.flowMults, pa: p.paValues, vol: p.volFlows, retract: p.retractLens, tests: p.tests, ...(p.towerTemp === null ? {} : { towerTemp: p.towerTemp }), ...(printK === undefined ? {} : { k: printK }), code: p.code, nozzle: p.nozzle, ...(p.head === undefined ? {} : { head: p.head }) };
-  save({ last, history: remember(load().history, last, Date.now()), opened: undefined });
+  const s = load();
+  // La placa de un enlace reproducida con su archivo (el mismo número): lo marcado en ella pasa a esta, que tiene otra firma.
+  const kept = linkOf(s.last) && codeOf(s.last!) === p.code ? restorePicks(s.last!, s.picks) : null;
+  const history = remember(s.history, last, Date.now());
+  save({ last, history: kept ? withPicks(history, last, kept) : history, ...(kept && { picks: { sig: plateSig(last), picks: kept } }), opened: undefined });
 }
 
 /** Cuenta las aperturas: si mientras se lee una el usuario suelta otro archivo, la anterior se abandona. */

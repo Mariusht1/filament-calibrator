@@ -645,13 +645,22 @@ async function copyText(text: string, done: string): Promise<void> {
 }
 $('copy-all').addEventListener('click', () => void copyText(copyAll(shownItems, shownNames), t(lang, 'copiedAll')));
 
+/**
+ * La placa guardada, si es la que MUESTRA el paso 4: lo marcado vale para ella. Si otra pestaña guardó otra entre medias,
+ * no se mezclan: se vuelve a pintar con la guardada y null.
+ */
+function readLast(): Last | null {
+  const last = load().last;
+  if (!last) return null;
+  if (plateSig(last) === $('read').dataset.sig) return last;
+  showRead();
+  return null;
+}
+
 for (const f of FIELDS)
   $(`pick-${f}`).addEventListener('change', () => {
-    const last = load().last;
+    const last = readLast();
     if (!last) return;
-    // Lo marcado vale para la placa que MUESTRA la pantalla. Si otra pestaña guardó otra placa entre medias, no se
-    // mezclan: se vuelve a pintar con la guardada.
-    if (plateSig(last) !== $('read').dataset.sig) return showRead();
     // Un afinado guardado a la espera del archivo se hizo con las marcas de antes: se descarta (hay que volver a pulsarlo).
     if (load().refine) {
       save({ refine: undefined });
@@ -662,7 +671,7 @@ for (const f of FIELDS)
   });
 
 $('refine').addEventListener('click', async () => {
-  const last = load().last;
+  const last = readLast();
   if (!last) return;
   const only = $<HTMLSelectElement>('refine-only').value as (typeof SINGLE)[number] | '';
   const raw = only ? refineOne(last, picks(), only) : refine(last, picks());
@@ -780,7 +789,7 @@ $('hist-pick').addEventListener('change', () => {
 
 // Imagen para compartir (share.ts): PNG si el navegador deja leer el lienzo, si no SVG; se comparte si se puede, si no se descarga.
 $('share').addEventListener('click', async () => {
-  const last = load().last;
+  const last = readLast();
   if (!last) return;
   const p = picks();
   const keys = keysOf(last);

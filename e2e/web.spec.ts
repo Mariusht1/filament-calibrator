@@ -602,3 +602,17 @@ test('abierta por su enlace: los valores no nombran laminador ni ajustes, que el
   await expect(page.locator('#values small')).not.toContainText(['filament_flow_ratio']);
   await expect(page.locator('#values')).not.toContainText('_');
 });
+
+test('dos pestañas: «Preparar afinado» en una no mezcla sus marcas con la placa que guardó la otra', async ({ page, context }) => {
+  await openGood(page);
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(other.locator('#result')).toBeVisible();
+  await other.fill('#temps', '215, 210');
+  await other.click('#generate');
+  await expect(other.locator('#download')).toBeEnabled();
+  const second = (await store(other)).last.code as string;
+  await page.click('#refine');
+  await expect(page.locator('#read-link')).toHaveText(`Placa nº ${second}`); // se vuelve a pintar con la guardada
+  await expect(page.locator('#refine-note')).toBeHidden();
+});

@@ -33,6 +33,14 @@ export function work(ask: Open, fail: () => string): Promise<Info>;
 export function work(ask: Run, fail: () => string): Promise<Result>;
 export function work(ask: Open | Run, fail: () => string): Promise<Info | Result> {
   failText = fail;
+  // Otro archivo con una petición aún en curso: el worker puede estar colgado (p. ej. una expresión regular del archivo
+  // anterior que no acaba). Se descarta entero; main.ts ya ignora las respuestas de una apertura abandonada.
+  if (ask.op === 'open' && pending.size > 0) {
+    worker?.terminate();
+    worker = null;
+    for (const p of pending.values()) p.fail(new Error(failText()));
+    pending.clear();
+  }
   worker ??= spawn();
   const id = ++next;
   return new Promise((ok, no) => {

@@ -93,6 +93,7 @@ Fichas técnicas: <https://bambulab.com/en/h2d/tech-specs>, <https://bambulab.co
 | **ELLIS-EM** | <https://ellis3dp.com/Print-Tuning-Guide/articles/extrusion_multiplier.html> |
 | **ELLIS-RETR** | <https://ellis3dp.com/Print-Tuning-Guide/articles/retraction.html> |
 | **WEBKIT-ITP** | <https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/> (24-3-2020, leído el 9-12-2026): desde Safari 13.1 e iOS/iPadOS 13.4, IndexedDB, LocalStorage y el resto del almacenamiento escribible por script de un sitio se borran tras siete días de uso de Safari sin interacción con él; una web añadida a la pantalla de inicio lleva su propia cuenta. Respalda el aviso del pie y del README sobre lo guardado en el navegador. Sin probar en un Safari real. |
+| **CF-PAGES-404** | <https://developers.cloudflare.com/pages/configuration/serving-pages/> (leído el 9-12-2026): un `404.html` es la página de «no encontrado»; si no hay ni el recurso ni un `404.html`, Pages sirve el `index.html` de la raíz. Respalda `web/public/404.html`. SIN VERIFICAR en la web publicada hasta publicar (comprobar que `/assets/<inexistente>` da 404). |
 | **BLAPI** (terceros) | <https://github.com/BambuTools/bambulabs_api/blob/c34af6d7b0e1ee24c4a54003913e3570d8635931/bambulabs_api/mqtt_client.py#L492-L514> |
 | **AGPL** | Texto de la licencia del proyecto (hasta el 30-11-2026 y de nuevo desde el 01-12-2026): GNU AGPL v3, 19-11-2007, tal como lo sirve la API de licencias de GitHub (`licenses/agpl-3.0`), leído el 01-12-2026 |
 

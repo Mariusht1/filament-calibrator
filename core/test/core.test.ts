@@ -6,6 +6,7 @@ import { FLAVORS, inheritedFactors, inheritedWarnings, unsupportedMachine } from
 import { extrusionLength, filamentArea, isAxisRect, maxOffset, num, rectsOverlap, segIntersectsRect } from '../src/geom.ts';
 import { defaultTemps, findPosition, PlanError, resolvePlan } from '../src/plan.ts';
 import { bandsThatFit, cooledSpeed, towerHeight, towerLayerCount, TOWER_MAX_H } from '../src/tower.ts';
+import { generateValidated } from '../src/index.ts';
 
 const opts = {
   filamentDiameter: 1.75,
@@ -239,6 +240,13 @@ describe('plan y colocación', () => {
   it('rechaza temperaturas con decimales', () => {
     expect(() => resolvePlan({ printer: PRINTERS.x1c, material: MATERIALS.pla, nozzle: 0.4, temps: [220.2, 220.4, 219.5] })).toThrow(/enteros/);
     expect(() => resolvePlan({ printer: PRINTERS.x1c, material: MATERIALS.pla, nozzle: 0.4, temps: [220, 215] })).not.toThrow();
+  });
+
+  it('con un filamento de más caudal que el hotend, la placa por defecto pasa su validador', () => {
+    for (const [printer, nozzle] of [[PRINTERS.x1c, 0.8], [PRINTERS.a1mini, 0.8]] as const) {
+      const r = generateValidated({ printer, material: { ...MATERIALS.pla, maxVolumetric: printer.maxVolumetric! + 3 }, nozzle });
+      expect(r.validation.errors.map((e) => e.code), printer.id).not.toContain('volumetric');
+    }
   });
 
   it('la purga no supera el caudal máximo del filamento', () => {

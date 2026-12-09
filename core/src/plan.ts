@@ -299,8 +299,10 @@ export function resolvePlan(input: CalibInput): Plan {
   // --- Velocidades, limitadas por la máquina y por el caudal del material ---
   const speeds: Speeds = { ...BASE_SPEEDS, ...input.speeds };
   const capXY = printer.maxSpeedXY;
+  // El caudal lo limita el menor de los dos máximos: el del filamento y el del hotend, si se conoce.
+  const Mcap = Math.min(M, printer.maxVolumetric ?? M);
   // Los parches de flujo m se imprimen a la misma velocidad con m veces el caudal: el tope cuenta el mayor.
-  const capVol = M / (lineW * layerH * Math.max(1, ...(on('flow') ? flowMults : [])));
+  const capVol = Mcap / (lineW * layerH * Math.max(1, ...(on('flow') ? flowMults : [])));
   for (const k of ['firstLayer', 'normal', 'pa', 'travel'] as const) {
     if (speeds[k] > capXY) {
       warn('speed-clamped', `Velocidad "${k}" recortada de ${speeds[k]} a ${capXY} mm/s (máximo del modelo).`);
@@ -310,12 +312,12 @@ export function resolvePlan(input: CalibInput): Plan {
   for (const k of ['firstLayer', 'normal', 'pa'] as const) {
     if (speeds[k] > capVol) {
       const v = Math.floor(capVol);
-      warn('speed-clamped-flow', `Velocidad "${k}" recortada de ${speeds[k]} a ${v} mm/s para no superar ${M} mm³/s del material.`);
+      warn('speed-clamped-flow', `Velocidad "${k}" recortada de ${speeds[k]} a ${v} mm/s para no superar ${Mcap} mm³/s${Mcap < M ? ' del hotend' : ' del material'}.`);
       speeds[k] = v;
     }
   }
   const purgeW = 2 * nozzle;
-  speeds.purge = Math.min(speeds.purge, Math.max(1, Math.floor(M / (purgeW * firstLayerH))));
+  speeds.purge = Math.min(speeds.purge, Math.max(1, Math.floor(Mcap / (purgeW * firstLayerH))));
   speeds.z = Math.min(speeds.z, printer.maxSpeedZ);
 
   // --- Prueba de caudal ---

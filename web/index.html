@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f1f2ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0d0f" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Suelta un archivo laminado y obtén una placa de calibración de filamento hecha para tu impresora: temperatura, flujo, K, caudal máximo y retracción en una sola impresión." />
+    <title>Calibrador de filamento</title>
+    <!-- Página en inglés: /en/, generada al compilar (scripts/en-page.ts). -->
+    <link rel="canonical" href="https://filament-calibrator.pages.dev/" />
+    <link rel="alternate" hreflang="es" href="https://filament-calibrator.pages.dev/" />
+    <link rel="alternate" hreflang="en" href="https://filament-calibrator.pages.dev/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://filament-calibrator.pages.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Calibrador de filamento" />
+    <meta property="og:description" content="Suelta un archivo laminado y obtén una placa de calibración de filamento hecha para tu impresora: temperatura, flujo, K, caudal máximo y retracción en una sola impresión." />
+    <meta property="og:url" content="https://filament-calibrator.pages.dev/" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23111417'/%3E%3Cpath d='M11 3 5 8l6 5' fill='none' stroke='%23ff7a2f' stroke-width='2'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./src/style.css" />
+    <!-- Tema elegido, antes de pintar (sin parpadeo); externo por la CSP. -->
+    <script src="./theme.js"></script>
+  </head>
+  <body data-state="empty">
+    <a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
+    <header class="bar">
+      <p class="brand">
+        <svg class="mark" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="4" /><path d="M11 3 5 8l6 5" /></svg>
+        <span data-i18n="title">Calibrador de filamento</span>
+      </p>
+      <div class="bar-tools">
+        <label for="theme" class="vh" data-i18n="theme">Tema</label>
+        <select id="theme">
+          <option value="" data-i18n="themeSystem">Sistema</option>
+          <option value="light" data-i18n="themeLight">Claro</option>
+          <option value="dark" data-i18n="themeDark">Oscuro</option>
+        </select>
+        <button type="button" id="lang" class="quiet" aria-label="Switch to English">EN</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <nav id="steps" class="steps" aria-labelledby="steps-title" hidden>
+        <span id="steps-title" class="vh" data-i18n="stepsTitle">Pasos</span>
+        <ol>
+          <li><span class="st-n" aria-hidden="true">1</span> <span data-i18n="st1">Archivo</span> <span class="vh st-s"></span></li>
+          <li><span class="st-n" aria-hidden="true">2</span> <span data-i18n="st2">Pruebas</span> <span class="vh st-s"></span></li>
+          <li><span class="st-n" aria-hidden="true">3</span> <span data-i18n="st3">Placa</span> <span class="vh st-s"></span></li>
+          <li><span class="st-n" aria-hidden="true">4</span> <span data-i18n="st4">Lectura</span> <span class="vh st-s"></span></li>
+        </ol>
+      </nav>
+      <div class="stage">
+        <div class="flow">
+          <div class="intro when-empty">
+            <h1 data-i18n="lede">Una impresión. Cinco ajustes de tu filamento.</h1>
+            <p class="sub" data-i18n="sub">
+              Suelta un archivo laminado y sale la placa de calibración hecha para tu impresora. No hay nada que rellenar: la impresora, la boquilla y el filamento se leen del archivo.
+            </p>
+          </div>
+
+          <section class="source" aria-labelledby="h-template">
+            <h2 id="h-template"><span class="step" aria-hidden="true">1</span> <span data-i18n="s1">Tu archivo laminado</span></h2>
+            <div class="drop">
+              <!-- Esquema de la placa: cama con rejilla, tres filas con sus valores, la torre a su derecha y la vista lateral (sin escala común). Solo cifras y unidades: no necesita traducción. -->
+              <svg class="plate when-empty" viewBox="0 0 240 184" aria-hidden="true">
+                <defs>
+                  <g id="plate-row" fill="none" stroke-width="2">
+                    <path class="p-flow" d="M34 2h12v20H34zM52 2h12v20H52zM70 2h12v20H70zM88 2h12v20H88zM106 2h12v20h-12z" />
+                    <path class="p-pa" d="m138 2-8 10 8 10M148 2l-8 10 8 10M158 2l-8 10 8 10M168 2l-8 10 8 10M178 2l-8 10 8 10" />
+                    <path class="p-vol" d="M192 2v20M199 2v20M206 2v20M213 2v20M220 2v20" stroke-width="3" />
+                  </g>
+                </defs>
+                <g class="p-bed" fill="none" stroke-width="0.6">
+                  <rect x="0.5" y="0.5" width="239" height="119" rx="4" />
+                  <path d="M60 1v118M120 1v118M180 1v118M1 40h238M1 80h238" />
+                </g>
+                <g class="p-num">
+                  <text x="3" y="30">265</text>
+                  <text x="3" y="64">260</text>
+                  <text x="3" y="98">255</text>
+                </g>
+                <use href="#plate-row" y="86" class="r1" />
+                <use href="#plate-row" y="52" class="r2" />
+                <use href="#plate-row" y="18" class="r3" />
+                <rect class="p-tower r2" x="227" y="60" width="9" height="12" rx="1" />
+                <g class="p-side">
+                  <path class="p-base" d="M3 176.5h234" />
+                  <path class="p-flow-fill" d="M34 173.6h76v2.8H34z" />
+                  <path class="p-pa-fill" d="M120 173.6h50v2.8h-50z" />
+                  <path class="p-tower" d="M196 140h6v36h-6zM214 140h6v36h-6zM193 173.6h30v2.8h-30z" />
+                  <path class="p-cut" d="M196 171.5h24M196 167h24M196 162.5h24M196 158h24M196 153.5h24M196 149h24M196 144.5h24" />
+                  <g class="p-num p-band" text-anchor="end">
+                    <text x="190" y="175">0,2</text>
+                    <text x="190" y="161.5">0,8</text>
+                    <text x="190" y="144">1,6</text>
+                  </g>
+                  <path class="p-dim" d="M228 140v36M226 140h4M226 176h4" />
+                  <text class="p-num" x="232" y="160" transform="rotate(90 232 160)" text-anchor="middle">33 mm</text>
+                </g>
+              </svg>
+              <!-- Mientras se procesa el archivo: las piezas de la placa caen una a una sobre la cama. -->
+              <svg class="work" viewBox="0 0 240 140" aria-hidden="true">
+                <rect class="w-bed" x="1" y="1" width="238" height="138" rx="8" />
+                <g transform="translate(0 94)" fill="none" stroke-width="2">
+                  <g class="fall"><path class="p-label" d="M10 6h12M10 18h12" /></g>
+                  <g class="fall"><path class="p-flow" d="M34 2h12v20H34zM52 2h12v20H52zM70 2h12v20H70zM88 2h12v20H88zM106 2h12v20h-12z" /></g>
+                  <g class="fall"><path class="p-pa" d="m138 2-8 10 8 10M148 2l-8 10 8 10M158 2l-8 10 8 10M168 2l-8 10 8 10M178 2l-8 10 8 10" /></g>
+                  <g class="fall"><path class="p-vol" d="M192 2v20M199 2v20M206 2v20M213 2v20M220 2v20" stroke-width="3" /></g>
+                </g>
+                <g transform="translate(0 52)" fill="none" stroke-width="2">
+                  <g class="fall"><path class="p-label" d="M10 6h12M10 18h12" /></g>
+                  <g class="fall"><path class="p-flow" d="M34 2h12v20H34zM52 2h12v20H52zM70 2h12v20H70zM88 2h12v20H88zM106 2h12v20h-12z" /></g>
+                  <g class="fall"><path class="p-pa" d="m138 2-8 10 8 10M148 2l-8 10 8 10M158 2l-8 10 8 10M168 2l-8 10 8 10M178 2l-8 10 8 10" /></g>
+                  <g class="fall"><path class="p-vol" d="M192 2v20M199 2v20M206 2v20M213 2v20M220 2v20" stroke-width="3" /></g>
+                  <g class="fall"><rect class="p-tower" x="227" y="8" width="9" height="12" rx="1" stroke="none" /></g>
+                </g>
+                <g transform="translate(0 10)" fill="none" stroke-width="2">
+                  <g class="fall"><path class="p-label" d="M10 6h12M10 18h12" /></g>
+                  <g class="fall"><path class="p-flow" d="M34 2h12v20H34zM52 2h12v20H52zM70 2h12v20H70zM88 2h12v20H88zM106 2h12v20h-12z" /></g>
+                  <g class="fall"><path class="p-pa" d="m138 2-8 10 8 10M148 2l-8 10 8 10M158 2l-8 10 8 10M168 2l-8 10 8 10M178 2l-8 10 8 10" /></g>
+                  <g class="fall"><path class="p-vol" d="M192 2v20M199 2v20M206 2v20M213 2v20M220 2v20" stroke-width="3" /></g>
+                </g>
+              </svg>
+              <p class="drop-title work-text" role="status" data-i18n="working">Procesando tu archivo…</p>
+              <input id="file" type="file" accept=".3mf,.gcode,.gco,.g" aria-describedby="file-note template-error" />
+              <p class="drop-title when-empty" data-i18n="dropTitle">Suelta aquí tu archivo laminado</p>
+              <label for="file" class="pick"><span class="when-empty" data-i18n="pick">Elegir archivo</span><span class="when-ready" data-i18n="repick">Usar otro archivo</span></label>
+              <p class="fine when-empty" data-i18n="formats">Admite .gcode.3mf y .gcode de texto (no .bgcode)</p>
+              <p id="file-name" class="mono" translate="no"></p>
+              <p id="file-note" class="fine" data-i18n="private">No se envía a ningún sitio: se procesa en tu navegador.</p>
+            </div>
+            <p id="template-error" class="msg error" role="alert" hidden></p>
+            <div id="detected" class="card" hidden>
+              <h3 class="ok" data-i18n="detected">Leído de tu archivo</h3>
+              <dl id="summary" class="facts"></dl>
+            </div>
+          </section>
+
+          <form id="find" class="find when-empty" novalidate aria-labelledby="h-find">
+            <h2 id="h-find" data-i18n="findTitle">Tengo una placa impresa</h2>
+            <label for="find-no" class="fine" data-i18n="findLabel">Su número (4 u 8 cifras). Solo las últimas 20 placas de este navegador.</label>
+            <div class="find-row">
+              <input id="find-no" class="mono" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="find-note" />
+              <button type="submit" data-i18n="findGo">Abrir placa</button>
+            </div>
+            <p id="find-note" class="msg" role="status" hidden></p>
+            <ul id="find-list" class="plates" hidden></ul>
+          </form>
+
+          <div class="how when-empty">
+            <h2 data-i18n="howTitle">Cómo conseguir el archivo</h2>
+            <ol>
+              <li data-i18n="how1">Elige en tu laminador la impresora, la placa y el filamento.</li>
+              <li data-i18n="how2">Lamina una pieza pequeña y expórtala: .gcode.3mf o .gcode de texto, sin G-code binario.</li>
+              <li data-i18n="how3">Suéltalo aquí: de él salen el inicio, el final y tus ajustes.</li>
+            </ol>
+          </div>
+
+          <div class="tests when-empty">
+            <h2 data-i18n="testsTitle">Qué mide la placa</h2>
+            <ul>
+              <li class="t-temp" data-i18n="tTemp">Temperatura</li>
+              <li class="t-flow" data-i18n="tFlow">Flujo</li>
+              <li class="t-pa" data-i18n="tK">K (pressure advance)</li>
+              <li class="t-vol" data-i18n="tVol">Caudal máximo</li>
+              <li class="t-tower" data-i18n="tRetract">Retracción</li>
+            </ul>
+          </div>
+
+          <p class="notice" role="note" data-i18n="disclaimer">
+            Herramienta experimental. Revisa la vista previa en tu laminador y vigila la primera impresión: un G-code incorrecto puede dañar la impresora.
+          </p>
+
+          <form id="settings" class="card" hidden novalidate aria-labelledby="h-settings">
+            <h2 id="h-settings"><span class="step" aria-hidden="true">2</span> <span data-i18n="s2">Qué se prueba</span></h2>
+            <p class="help" data-i18n="s2help">Valores propuestos a partir de tu perfil de filamento. Cámbialos solo si quieres otro rango.</p>
+            <div class="field t-temp">
+              <label for="temps" data-i18n="temps">Temperaturas en °C: una fila por valor</label>
+              <input id="temps" name="temps" class="mono" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="230, 225, 220…" />
+            </div>
+            <fieldset id="what" class="what">
+              <legend data-i18n="what">Qué imprimir</legend>
+              <div class="test">
+                <label class="check"><input type="checkbox" name="tests" value="flow" aria-controls="opt-flow" checked /> <span data-i18n="tFlow">Flujo</span></label>
+                <div id="opt-flow">
+                  <div class="field t-flow">
+                    <label for="flow" data-i18n="flow">Multiplicadores de flujo</label>
+                    <input id="flow" name="flow" class="mono" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.96, 1, 1.04…" />
+                  </div>
+                </div>
+              </div>
+              <div class="test">
+                <label class="check"><input type="checkbox" name="tests" value="pa" aria-controls="opt-pa" checked /> <span data-i18n="tK">K (pressure advance)</span></label>
+                <div id="opt-pa">
+                  <div class="field t-pa">
+                    <label for="pa" data-i18n="pa">Valores de K (pressure advance)</label>
+                    <input id="pa" name="pa" class="mono" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0, 0.01, 0.02…" />
+                  </div>
+                </div>
+              </div>
+              <div class="test">
+                <label class="check"><input type="checkbox" name="tests" value="vol" aria-controls="opt-vol" checked /> <span data-i18n="tVol">Caudal máximo</span></label>
+                <div id="opt-vol">
+                  <div class="field t-vol">
+                    <label for="vol" data-i18n="vol">Caudales en mm³/s</label>
+                    <input id="vol" name="vol" class="mono" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="10, 15, 20…" />
+                  </div>
+                </div>
+              </div>
+              <div class="test">
+                <label class="check"><input type="checkbox" name="tests" value="retract" aria-controls="opt-retract" checked /> <span data-i18n="tRetract">Retracción</span></label>
+                <div id="opt-retract">
+                  <div class="field t-temp">
+                    <label for="tower-temp" data-i18n="towerTemp">Temperatura de la torre</label>
+                    <select id="tower-temp" name="tower-temp"></select>
+                  </div>
+                  <div class="field t-tower">
+                    <label for="retract" data-i18n="retract">Retracciones de la torre en mm, de abajo arriba</label>
+                    <input id="retract" name="retract" class="mono" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.4, 0.8, 1.2…" />
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+            <p id="settings-error" class="msg error" role="alert" hidden></p>
+            <button type="submit" id="generate" data-i18n="generate">Generar de nuevo</button>
+          </form>
+        </div>
+
+        <section id="result" class="out" hidden aria-labelledby="h-result">
+          <h2 id="h-result"><span class="step" aria-hidden="true">3</span> <span data-i18n="s3">Tu placa</span></h2>
+          <p id="status" class="msg" role="status" aria-live="polite"></p>
+          <ul id="errors" class="list error" tabindex="-1" hidden></ul>
+          <div class="pv-tools">
+            <button type="button" id="pv-out" class="pv-btn">−</button>
+            <button type="button" id="pv-in" class="pv-btn">+</button>
+            <button type="button" id="pv-fit" class="pv-btn" data-i18n="pvFit">Ajustar</button>
+            <span class="pv-layer">
+              <label for="pv-layer" data-i18n="pvLayer">Capas</label>
+              <input type="range" id="pv-layer" min="0" max="0" step="1" value="0" />
+              <output id="pv-z" for="pv-layer"></output>
+            </span>
+          </div>
+          <p class="fine pv-hint" data-i18n="pvHint">Ctrl/⌘ + rueda o pellizco para acercar, arrastra para mover; con el teclado, + − 0 y las flechas. Toca un elemento para marcarlo en el paso 4.</p>
+          <div id="pv-stage" tabindex="0" role="group" aria-keyshortcuts="+ - 0 ArrowUp ArrowDown ArrowLeft ArrowRight"><div id="preview" role="img"></div></div>
+          <dl id="stats" class="tiles"></dl>
+          <ul id="notes" class="list"></ul>
+          <div class="actions">
+            <button type="button" id="download" class="primary" data-i18n="download">Descargar .gcode.3mf</button>
+            <button type="button" id="legend" data-i18n="legend">Descargar hoja de lectura</button>
+            <button type="button" id="print-sheet" data-i18n="printSheet">Imprimir hoja a tamaño real</button>
+          </div>
+          <figure id="qr-box" class="qr-box" hidden>
+            <div id="qr-img"></div>
+            <figcaption>
+              <strong id="qr-code"></strong>
+              <span data-i18n="qrCaption">Escanéalo con el móvil para abrir esta placa en él.</span>
+              <span class="fine" data-i18n="qrNumber">La placa lleva impreso este número: tecléalo en «Tengo una placa impresa» para volver a ella en este navegador.</span>
+            </figcaption>
+          </figure>
+          <details id="tech" hidden>
+            <summary id="tech-summary"></summary>
+            <ul id="warnings" class="list"></ul>
+          </details>
+          <div class="card send">
+            <h3 data-i18n="sendtitle">Cómo enviarlo</h3>
+            <p class="fine" data-i18n="sendCheck">Márcalo a medida que lo haces; se desmarca con cada placa nueva.</p>
+            <ul id="send-list">
+              <li><label class="check"><input type="checkbox" /> <span data-i18n="send1">Abre el archivo en Bambu Studio y comprueba la vista previa.</span></label></li>
+              <li id="send-bed" hidden><label class="check"><input type="checkbox" /> <span id="send-bed-text"></span></label></li>
+              <li><label class="check"><input type="checkbox" /> <span id="send-fil-text"></span></label></li>
+              <li><label class="check"><input type="checkbox" /> <span data-i18n="send2">Pulsa «Imprimir placa» con «Calibración de dinámica de flujo» desmarcada y el timelapse desactivado.</span></label></li>
+              <li><label class="check"><input type="checkbox" /> <span data-i18n="send3">Quédate delante durante el inicio y las primeras capas.</span></label></li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <section id="read" hidden aria-labelledby="h-read">
+        <div class="read-head">
+          <h2 id="h-read" tabindex="-1"><span class="step" aria-hidden="true">4</span> <span data-i18n="s4">Leer el resultado</span></h2>
+          <p id="read-for" class="help"></p>
+          <p id="read-link" class="help"></p>
+          <button type="button" id="taller-open" class="taller-open" aria-haspopup="dialog" data-i18n="tallerOpen">Modo taller: una prueba cada vez</button>
+          <p id="store-warn" class="msg error" role="status" hidden data-i18n="noStorage">Tu navegador no deja guardar datos: los resultados valen mientras no cierres ni recargues esta pestaña.</p>
+        </div>
+        <div class="picks">
+          <fieldset class="choice t-temp" aria-describedby="hint-temps">
+            <legend><span data-i18n="pTemps">La fila que mejor ha salido</span></legend>
+            <div id="pick-temps" class="chips"></div>
+            <p id="hint-temps" class="fine" data-i18n="hTemps">La de mejor superficie y mejor unión entre capas, sin hilos. Cada fila lleva su temperatura rotulada a la izquierda.</p>
+            <span class="sketch" aria-hidden="true">
+              <svg viewBox="0 0 200 40"><g class="sk-f"><rect x="6" y="4" width="46" height="5"/><rect x="10" y="12" width="46" height="5"/><rect x="5" y="20" width="47" height="5"/><rect x="9" y="28" width="46" height="5"/><rect x="77" y="4" width="46" height="6.6"/><rect x="77" y="11.2" width="46" height="6.6"/><rect x="77" y="18.4" width="46" height="6.6"/><rect x="77" y="25.6" width="46" height="6.6"/><rect x="146" y="4" width="26" height="29"/><rect x="188" y="4" width="7" height="29"/></g><path class="sk-s sk-thin" d="M172 8Q180 15 188 9M172 15Q180 24 188 17M172 23Q181 31 188 25M172 29Q179 36 188 31"/></svg>
+              <span class="sk-l"><span data-i18n="skTemp1">mala unión</span><span class="sk-ok" data-i18n="skOk">bien</span><span data-i18n="skTemp2">hilos</span></span>
+            </span>
+          </fieldset>
+          <fieldset class="choice t-flow" aria-describedby="hint-flow">
+            <legend><span data-i18n="pFlow">El mejor parche de flujo</span></legend>
+            <div id="pick-flow" class="chips"></div>
+            <p id="hint-flow" class="fine" data-i18n="hFlow">El de cara superior más lisa al tacto: sin huecos entre líneas (falta material) ni crestas ásperas (sobra). La etiqueta es el valor ×100.</p>
+            <span class="sketch" aria-hidden="true">
+              <svg viewBox="0 0 200 40"><g class="sk-s"><path class="sk-w3" d="M8 7H52M8 13H52M8 19H52M8 25H52M8 31H52"/><path class="sk-w6" d="M78 7H122M78 13H122M78 19H122M78 25H122M78 31H122"/><path class="sk-w6" d="M148 7 L152 5.7 L156 8.3 L160 5.7 L164 8.3 L168 5.7 L172 8.3 L176 5.7 L180 8.3 L184 5.7 L188 8.3 L192 5.7 M148 13 L152 11.7 L156 14.3 L160 11.7 L164 14.3 L168 11.7 L172 14.3 L176 11.7 L180 14.3 L184 11.7 L188 14.3 L192 11.7 M148 19 L152 17.7 L156 20.3 L160 17.7 L164 20.3 L168 17.7 L172 20.3 L176 17.7 L180 20.3 L184 17.7 L188 20.3 L192 17.7 M148 25 L152 23.7 L156 26.3 L160 23.7 L164 26.3 L168 23.7 L172 26.3 L176 23.7 L180 26.3 L184 23.7 L188 26.3 L192 23.7 M148 31 L152 29.7 L156 32.3 L160 29.7 L164 32.3 L168 29.7 L172 32.3 L176 29.7 L180 32.3 L184 29.7 L188 32.3 L192 29.7"/></g></svg>
+              <span class="sk-l"><span data-i18n="skFlow1">huecos: falta</span><span class="sk-ok" data-i18n="skFlowOk">lisa</span><span data-i18n="skFlow2">crestas: sobra</span></span>
+            </span>
+          </fieldset>
+          <fieldset class="choice t-pa" aria-describedby="hint-pa">
+            <legend><span data-i18n="pPa">El mejor chevron de K</span></legend>
+            <div id="pick-pa" class="chips"></div>
+            <p id="hint-pa" class="fine" data-i18n="hPa">El de esquina más afilada y con menos defectos: sin bulto ni hueco en la punta. Las etiquetas son K ×1000.</p>
+            <span class="sketch" aria-hidden="true">
+              <svg viewBox="0 0 200 40"><g class="sk-s sk-w4"><path d="M10 6L44 20L10 34"/><path d="M80 6L118 20L80 34"/><path class="sk-round" d="M150 6L182 18.5M150 34L182 21.5"/></g><circle class="sk-f" cx="45" cy="20" r="5.5"/></svg>
+              <span class="sk-l"><span data-i18n="skPa1">bulto</span><span class="sk-ok" data-i18n="skPaOk">afilada</span><span data-i18n="skPa2">hueco</span></span>
+            </span>
+          </fieldset>
+          <fieldset class="choice t-vol" aria-describedby="hint-vol">
+            <legend><span data-i18n="pVol">La última barra de caudal buena</span></legend>
+            <div id="pick-vol" class="chips"></div>
+            <p id="hint-vol" class="fine" data-i18n="hVol">De izquierda a derecha, la última con superficie uniforme, antes de que aparezcan huecos o zonas mates.</p>
+            <span class="sketch" aria-hidden="true">
+              <svg viewBox="0 0 200 40"><g class="sk-f"><rect x="5.0" y="5" width="12" height="30"/><rect x="27.2" y="5" width="12" height="30"/><rect x="49.4" y="5" width="12" height="30"/><rect x="71.6" y="5" width="12" height="30"/><rect x="93.8" y="5" width="12" height="30"/></g><g class="sk-s sk-w12 sk-gaps sk-dim"><path d="M122.0 5V35"/><path d="M144.2 5V35"/><path d="M166.4 5V35"/><path d="M188.6 5V35"/></g><rect class="sk-mark" x="91.3" y="2.5" width="17" height="35" rx="2"/><path class="sk-s sk-thin" d="M4 38H196"/><path class="sk-f" d="M196 38l-4 -2v4z"/></svg>
+              <span class="sk-l"><span data-i18n="skVol1">uniforme</span><span class="sk-ok" data-i18n="skVolOk">la última buena</span><span data-i18n="skVol2">huecos o mates</span></span>
+            </span>
+          </fieldset>
+          <fieldset class="choice t-tower" aria-describedby="hint-retract">
+            <legend><span data-i18n="pRetract">La mejor banda de retracción de la torre</span></legend>
+            <div id="pick-retract" class="chips"></div>
+            <p id="retract-at" class="fine mono" hidden></p>
+            <p id="hint-retract" class="fine" data-i18n="hRetract">Una sola torre con una banda por retracción, de abajo arriba, separadas por una ranura: busca la banda con menos hilos entre los dos pilares. Las alturas de cada banda están en la hoja de lectura.</p>
+            <span class="sketch" aria-hidden="true">
+              <svg viewBox="0 0 200 118"><g class="sk-f"><rect x="40" y="4" width="14" height="108"/><rect x="96" y="4" width="14" height="108"/><rect x="34" y="112" width="82" height="5"/></g><path class="sk-cut" d="M40 22H54M40 40H54M40 58H54M40 76H54M40 94H54M96 22H110M96 40H110M96 58H110M96 76H110M96 94H110"/><path class="sk-s sk-thin" d="M54 99Q75 108 96 100M54 106Q75 113 96 107M54 83Q75 90 96 85M54 9Q75 17 96 11M54 16Q75 21 96 17M54 28Q75 34 96 30"/><rect class="sk-mark" x="36" y="41" width="78" height="34" rx="2"/><text class="sk-t" x="120" y="19" data-i18n="skTower1">hilos</text><text class="sk-t sk-t-ok" x="120" y="62" data-i18n="skTowerOk">limpia</text><text class="sk-t" x="120" y="103" data-i18n="skTower1">hilos</text></svg>
+            </span>
+          </fieldset>
+        </div>
+        <div class="card profile">
+          <h3 data-i18n="valuesTitle">Valores para tu perfil de filamento</h3>
+          <dl id="values" class="values" aria-live="polite"></dl>
+          <button type="button" id="copy-all" data-i18n="copyAll">Copiar todo</button>
+          <p id="copy-note" class="msg" role="status" hidden></p>
+          <p class="fine" data-i18n="where">
+            Van en los ajustes del filamento de Bambu Studio u OrcaSlicer; bajo cada valor está el nombre interno del ajuste. El K, en Bambu Studio, se introduce en la impresora, en el perfil de dinámica de flujo de la ranura. Valores sin contrastar aún con una impresión real.
+          </p>
+          <p id="edge-note" class="msg error" role="status" hidden></p>
+          <div class="field refine-what">
+            <label for="refine-only" data-i18n="refineOnly">Qué afinar</label>
+            <select id="refine-only">
+              <option value="" data-i18n="refineAll">Todas las pruebas de la placa</option>
+              <option value="flow" data-i18n="refineFlow">Solo el flujo, a la temperatura elegida</option>
+              <option value="pa" data-i18n="refinePa">Solo K, a la temperatura elegida</option>
+              <option value="vol" data-i18n="refineVol">Solo el caudal máximo, a la temperatura elegida</option>
+              <option value="retract" data-i18n="refineRetract">Solo la retracción, a la temperatura elegida</option>
+            </select>
+          </div>
+          <button type="button" id="refine" data-i18n="refine">Preparar placa de afinado</button>
+          <p id="refine-note" class="msg" role="status" hidden></p>
+          <button type="button" id="share" data-i18n="share">Imagen para compartir</button>
+          <div id="hist" class="field hist" hidden>
+            <label for="hist-pick" data-i18n="histPick">Comparar con una placa anterior de este filamento</label>
+            <select id="hist-pick"></select>
+            <dl id="hist-values" class="values" aria-live="polite"></dl>
+          </div>
+          <details id="plates-box" hidden>
+            <summary data-i18n="platesTitle">Historial: abrir otra placa</summary>
+            <ul id="plates" class="plates"></ul>
+          </details>
+        </div>
+        <!-- Modo taller (móvil): las mismas fichas del paso 4, una prueba cada vez y a pantalla completa (taller.ts). -->
+        <dialog id="taller" class="taller" aria-labelledby="taller-title">
+          <div class="taller-head">
+            <h2 id="taller-title" data-i18n="s4">Leer el resultado</h2>
+            <p id="taller-pos" class="mono"></p>
+            <button type="button" id="taller-close" data-i18n="tallerClose">Cerrar</button>
+          </div>
+          <div id="taller-body" class="taller-body"></div>
+          <div class="taller-nav">
+            <button type="button" id="taller-prev" data-i18n="tallerPrev">Anterior</button>
+            <button type="button" id="taller-next" data-i18n="tallerNext">Siguiente</button>
+          </div>
+        </dialog>
+      </section>
+    </main>
+
+    <!-- Hoja de lectura para imprimir (web/src/sheet.ts): solo se ve al imprimir. -->
+    <div id="sheet">
+      <section class="sheet-page">
+        <h1 data-i18n="shTitle">Hoja de lectura</h1>
+        <p id="sh-for"></p>
+        <p class="sheet-code"><strong id="sh-code"></strong></p>
+        <p><span data-i18n="shHow">Marca la casilla de lo que mejor haya salido.</span> <span id="sh-how-rows" data-i18n="shHowRows">Entre corchetes, el rótulo impreso en la placa. La fila 1 es la más cercana al frente de la cama; dentro de cada fila, de izquierda a derecha: la purga y las pruebas en el orden de las columnas.</span></p>
+        <table id="sh-rows-table" class="sheet-table">
+          <thead>
+            <tr><th scope="col" data-i18n="shRow">Fila</th><th scope="col" data-i18n="shTemp">Temperatura</th><th scope="col" id="sh-th-flow" data-i18n="shFlow">Flujo</th><th scope="col" id="sh-th-pa" data-i18n="shK">K</th><th scope="col" id="sh-th-vol" data-i18n="shVol">Caudal (mm³/s)</th></tr>
+          </thead>
+          <tbody id="sh-rows"></tbody>
+        </table>
+        <table id="sh-towers-table" class="sheet-table">
+          <thead>
+            <tr><th scope="col" data-i18n="towerTemp">Temperatura de la torre</th><th scope="col" data-i18n="shRetract">Retracción, de abajo arriba</th></tr>
+          </thead>
+          <tbody id="sh-towers"></tbody>
+        </table>
+        <div class="sheet-foot">
+          <figure id="sh-link-box" class="sheet-qr">
+            <div id="sh-qr"></div>
+            <figcaption>
+              <span id="sh-link" translate="no"></span>
+            </figcaption>
+          </figure>
+          <div class="sheet-ruler">
+            <p data-i18n="shRuler">Esta regla debe medir 50 mm en el papel. Si no, imprime de nuevo al 100 % (sin «Ajustar a la página»).</p>
+            <div id="sh-ruler"></div>
+          </div>
+        </div>
+        <p class="sheet-version"><span data-i18n="version">Versión</span> <span id="sh-version" translate="no"></span></p>
+      </section>
+      <div id="sh-tiles"></div>
+    </div>
+
+    <footer>
+      <p data-i18n="footer">Software libre (AGPL-3.0). Sin cuentas ni servidor.</p>
+      <p class="fine version"><span data-i18n="version">Versión</span> <span translate="no">__VERSION__</span> · <a href="https://github.com/Mariusht1/filament-calibrator" data-i18n="sourceCode">Código fuente</a></p>
+      <p><a class="coffee" href="https://buymeacoffee.com/mariusht1"><span class="coffee-cup" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="coffee">Invítame a un café</span></a></p>
+      <p class="fine" data-i18n="remember">Tu archivo completo y lo que eliges se recuerdan solo en este navegador. El archivo caduca a los 30 días; lo que eliges y marcas y el historial de placas no caducan solos. No se envían a ningún sitio. Si el equipo no es tuyo, pulsa «Olvidar mis datos».</p>
+      <button type="button" id="forget" class="forget" data-i18n="forget">Olvidar mis datos</button>
+    </footer>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,1797 @@
+/* Tokens y decisiones: ver DESIGN.md. */
+:root {
+  --bg: #f1f2ee;
+  --surface: #ffffff;
+  --sunken: #e7e9e3;
+  --ink: #111417;
+  --muted: #535a61;
+  --line: #d5d8d1;
+  --line-strong: #7b8289;
+  /* amarillo y tinta de los recursos oficiales de Buy Me a Coffee */
+  --bmc: #ffdd00;
+  --bmc-ink: #0d0c22;
+  --accent: #c2410c;
+  --on-accent: #ffffff;
+  --ok: #17683a;
+  --err: #a4161a;
+  --glass: rgb(241 242 238 / 0.74);
+  --shadow: 0 1px 2px rgb(17 20 23 / 0.05), 0 10px 28px -14px rgb(17 20 23 / 0.22);
+
+  /* Colores de cada prueba: los mismos que en la vista previa de la placa. */
+  --c-flow: #1f77b4;
+  --c-pa: #d6452b;
+  --c-vol: #2a9d5c;
+  --c-tower: #b7791f;
+  /* La escala térmica: el único degradado, y significa temperatura. */
+  --thermal: linear-gradient(90deg, #2f6fb3, #e3a008 45%, #e25a1c 75%, #b3161b);
+
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --display: Bahnschrift, 'DIN Alternate', 'Avenir Next Condensed', 'Roboto Condensed', sans-serif-condensed, system-ui, sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4.5rem;
+  --r-control: 10px;
+  --r-panel: 18px;
+  --tap: 2.75rem;
+  --sketch-w: 22rem; /* bocetos de lectura del paso 4: legibles, sin pasar del ancho de un móvil */
+  --sketch-fs: 0.8125rem; /* rótulos de los bocetos */
+  --sketch-dim: 0.45; /* zona mate en el boceto de caudal */
+  --qr-size: 10rem; /* QR de la pantalla: se escanea bien con el móvil a un palmo */
+
+  --press: 0.97; /* escala al pulsar */
+  --press-in: 90ms; /* bajar rápido, subir con --fast */
+  --fast: 180ms;
+  --normal: 220ms;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1); /* salida fuerte */
+  --bar-h: 3.5rem;
+  --edge-l: max(var(--s4), env(safe-area-inset-left));
+  --edge-r: max(var(--s4), env(safe-area-inset-right));
+}
+
+/* Tema oscuro: lo pone web/public/theme.js antes de pintar (elegido en la web o, sin elección, el del sistema). */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0d0f;
+  --surface: #15181b;
+  --sunken: #101214;
+  --ink: #f1f2ee;
+  --muted: #a3a9ae;
+  --line: #272c31;
+  --line-strong: #6c737a;
+  --accent: #ff7a2f;
+  --on-accent: #14110f;
+  --ok: #6fd69a;
+  --err: #ff8a8a;
+  --glass: rgb(11 13 15 / 0.74);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 10px 28px -14px rgb(0 0 0 / 0.7);
+  --c-flow: #4a9fd8;
+  --c-pa: #f0694f;
+  --c-vol: #46bd7a;
+  --c-tower: #d69a3a;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* `display: grid` de más abajo ganaría al atributo hidden: lo que está oculto no se ve ni recibe foco. */
+[hidden] {
+  display: none !important;
+}
+/* Dos estados de página: sin archivo (portada) y con archivo (mesa de trabajo). */
+body[data-state='ready'] .when-empty,
+body[data-state='empty'] .when-ready {
+  display: none !important;
+}
+
+html {
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Que la barra fija no tape lo que recibe el foco o el salto. */
+  scroll-padding-top: calc(var(--bar-h) + var(--s4));
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 1rem/1.55 var(--sans);
+}
+/* Portada: la rejilla de 50 mm de la cama, muy tenue. */
+body[data-state='empty'] {
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 50px 50px;
+  background-position: center calc(var(--bar-h) - 1px);
+  background-attachment: fixed;
+}
+body[data-state='empty']::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse 90% 70% at 50% 30%, transparent, var(--bg) 85%);
+}
+
+.mono,
+dd,
+.step,
+.chips {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+.brand,
+.drop-title {
+  font-family: var(--display);
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 1.2rem + 4.6vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+
+h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  font-size: 1.375rem;
+  line-height: 1.2;
+  scroll-margin-top: calc(var(--bar-h) + var(--s4));
+}
+
+h3 {
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Número de paso: una ficha con el acento. */
+.step {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  transform: translateY(-0.125rem);
+}
+
+.sub {
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.help,
+.fine,
+footer {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+.fine {
+  font-size: 0.875rem;
+}
+
+/* --- Barra superior: el único cristal, con la escala térmica como filo. --- */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--bar-h);
+  padding: var(--s1) var(--edge-r) var(--s1) var(--edge-l);
+  background: var(--bg);
+}
+.bar::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: var(--thermal);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .bar {
+    background: var(--glass);
+    -webkit-backdrop-filter: saturate(1.6) blur(14px);
+    backdrop-filter: saturate(1.6) blur(14px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bar {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  font-size: 1.125rem;
+  letter-spacing: 0.005em;
+}
+.mark {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+}
+.mark rect {
+  fill: var(--ink);
+}
+.mark path {
+  fill: none;
+  stroke: #ff7a2f;
+  stroke-width: 2;
+}
+[data-theme='dark'] .mark rect {
+  fill: var(--surface);
+  stroke: var(--line);
+}
+.skip {
+  position: absolute;
+  left: var(--s4);
+  top: -100%;
+  z-index: 3;
+  padding: var(--s3) var(--s4);
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: var(--r-control);
+}
+.skip:focus-visible {
+  top: var(--s2);
+}
+
+/* --- Estructura --- */
+main {
+  display: grid;
+  gap: var(--s7);
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--s5) var(--edge-r) var(--s7) var(--edge-l);
+}
+.stage,
+.flow,
+.out,
+.intro,
+.source,
+.how,
+.tests,
+form,
+.card,
+#read,
+.picks,
+.read-head {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+  min-width: 0;
+}
+.stage,
+.flow {
+  gap: var(--s5);
+}
+.intro {
+  gap: var(--s5);
+  padding-top: var(--s4);
+}
+/* En la portada, el paso 1 es la propia zona de archivo: su título queda solo para lectores de pantalla. */
+body[data-state='empty'] #h-template,
+.tests h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 60rem) {
+  :root {
+    --edge-l: max(var(--s6), env(safe-area-inset-left));
+    --edge-r: max(var(--s6), env(safe-area-inset-right));
+  }
+  main {
+    padding-top: var(--s7);
+    gap: var(--s8);
+  }
+  /* Portada: el texto a la izquierda y la zona de archivo, grande, a la derecha. */
+  body[data-state='empty'] .flow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    column-gap: var(--s8);
+    row-gap: var(--s6);
+    align-items: start;
+  }
+  body[data-state='empty'] .flow > * {
+    grid-column: 1;
+  }
+  body[data-state='empty'] .source {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    position: sticky;
+    top: calc(var(--bar-h) + var(--s6));
+  }
+  body[data-state='empty'] .intro {
+    padding-top: var(--s6);
+  }
+  /* Mesa de trabajo: lo leído y los ajustes a la izquierda, la placa a la derecha. */
+  body[data-state='ready'] .stage {
+    grid-template-columns: minmax(0, 25rem) minmax(0, 1fr);
+    gap: var(--s7);
+    align-items: start;
+  }
+  #read {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    column-gap: var(--s7);
+    align-items: start;
+  }
+  .read-head {
+    grid-column: 1 / -1;
+  }
+  .profile {
+    position: sticky;
+    top: calc(var(--bar-h) + var(--s5));
+  }
+}
+
+/* --- Paneles --- */
+.card {
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.notice {
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  border-radius: var(--r-control);
+  font-size: 0.9375rem;
+}
+
+/* --- Controles --- */
+button,
+input,
+summary {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+
+button {
+  min-height: var(--tap);
+  padding: 0 var(--s5);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-weight: 550;
+  cursor: pointer;
+  transition: transform var(--fast) var(--ease);
+}
+button:hover {
+  border-color: var(--ink);
+}
+button:active {
+  transform: scale(var(--press));
+  transition-duration: var(--press-in);
+}
+button.primary {
+  min-height: 3.25rem;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  box-shadow: 0 8px 20px -10px var(--accent);
+}
+button.primary:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--ink));
+  border-color: transparent;
+}
+button.quiet {
+  min-width: var(--tap);
+  padding: 0 var(--s3);
+  border-color: transparent;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+button.quiet:hover {
+  border-color: var(--line-strong);
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field {
+  display: grid;
+  gap: var(--s1);
+}
+label,
+legend {
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+input:not([type='file'], [type='radio']) {
+  color: var(--ink);
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 var(--s3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--bg);
+}
+input:not([type='file'], [type='radio']):hover {
+  border-color: var(--ink);
+}
+input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+input[aria-invalid='true'] {
+  border-color: var(--err);
+  border-width: 2px;
+}
+
+/* Cada prueba lleva delante el color con el que sale en la placa. */
+.field > label::before,
+.choice > legend::before,
+.tests li::before {
+  content: '';
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: var(--s2);
+  border-radius: 2px;
+  background: var(--dot);
+}
+.t-temp {
+  --dot: var(--thermal);
+}
+.t-flow {
+  --dot: var(--c-flow);
+}
+.t-pa {
+  --dot: var(--c-pa);
+}
+.t-vol {
+  --dot: var(--c-vol);
+}
+.t-tower {
+  --dot: var(--c-tower);
+}
+
+/* --- Zona de archivo: el input nativo la cubre entera, así admite clic, teclado y arrastrar. --- */
+.drop {
+  position: relative;
+  display: grid;
+  gap: var(--s2);
+  justify-items: center;
+  padding: var(--s6) var(--s5);
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--r-panel);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: center;
+  transition: transform var(--fast) var(--ease);
+}
+.drop:hover,
+.dragging .drop {
+  border-color: var(--accent);
+}
+.dragging .drop {
+  border-style: solid;
+  transform: scale(1.015);
+}
+.drop:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.drop input {
+  position: absolute;
+  z-index: 1; /* encima del botón aunque :active le dé transform; si no, el click acaba en .drop y no abre el selector */
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.drop-title {
+  font-size: clamp(1.375rem, 1.1rem + 1.2vw, 1.75rem);
+  line-height: 1.15;
+}
+/* Parece un botón, pero el que recibe el clic y el foco es el input de debajo. */
+.pick {
+  display: inline-grid;
+  place-items: center;
+  min-height: var(--tap);
+  margin-block: var(--s2);
+  padding: 0 var(--s5);
+  border-radius: var(--r-control);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 1rem;
+  font-weight: 600;
+  transition: transform var(--fast) var(--ease);
+}
+.drop:active .pick {
+  transform: scale(var(--press));
+  transition-duration: var(--press-in);
+}
+#file-name:empty {
+  display: none;
+}
+#file-name {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.plate {
+  width: min(100%, 26rem);
+  margin-bottom: var(--s4);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.p-label {
+  stroke: var(--line-strong);
+}
+.p-bed {
+  stroke: var(--line-strong);
+  opacity: 0.55;
+}
+.p-num {
+  fill: var(--muted);
+  font: 7px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  stroke: none;
+}
+.p-base,
+.p-dim {
+  stroke: var(--line-strong);
+  stroke-width: 0.6;
+  fill: none;
+}
+.p-cut {
+  stroke: var(--bg);
+  stroke-width: 0.6;
+}
+.p-flow-fill {
+  fill: var(--c-flow);
+}
+.p-pa-fill {
+  fill: var(--c-pa);
+}
+.plate .p-side {
+  animation: enter var(--normal) var(--ease) 1100ms both;
+}
+.p-flow {
+  stroke: var(--c-flow);
+  fill: color-mix(in srgb, var(--c-flow) 16%, transparent);
+}
+.p-pa {
+  stroke: var(--c-pa);
+}
+.p-vol {
+  stroke: var(--c-vol);
+}
+.p-tower {
+  fill: var(--c-tower);
+}
+@media (min-width: 60rem) {
+  body[data-state='empty'] .drop {
+    min-height: 31rem;
+    align-content: center;
+    padding: var(--s7) var(--s6);
+  }
+}
+/* Con archivo: la zona se queda en una tira con el nombre y el cambio. */
+body[data-state='ready'] .drop {
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: start;
+  align-items: center;
+  gap: var(--s1) var(--s4);
+  padding: var(--s3) var(--s4);
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--line);
+  text-align: left;
+}
+body[data-state='ready'] .pick {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  margin: 0;
+  padding: 0 var(--s4);
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+body[data-state='ready'] #file-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* --- Portada: pasos y pruebas --- */
+.how h2,
+.tests h2 {
+  font-size: 1.125rem;
+}
+.how ol,
+.send ol {
+  display: grid;
+  gap: var(--s3);
+  padding: 0;
+  list-style: none;
+  counter-reset: n;
+}
+.how li,
+.send li {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: var(--s3);
+  counter-increment: n;
+}
+.how li::before,
+.send li::before {
+  content: counter(n);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font: 600 0.8125rem var(--mono);
+}
+.tests ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  padding: 0;
+  list-style: none;
+}
+.tests li {
+  padding: var(--s1) var(--s3);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 550;
+}
+
+/* Escritorio: los tres pasos en una tira, el número encima del texto. */
+@media (min-width: 60rem) {
+  .how ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s4);
+  }
+  .how li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2);
+    align-content: start;
+    font-size: 0.9375rem;
+  }
+}
+
+details {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  cursor: pointer;
+  font-size: 0.9375rem;
+  font-weight: 550;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '+';
+  margin-left: auto;
+  font-family: var(--mono);
+  color: var(--muted);
+}
+details[open] > summary::after {
+  content: '−';
+}
+details > :not(summary) {
+  margin-bottom: var(--s4);
+}
+
+/* --- Datos --- */
+.facts {
+  display: grid;
+  gap: var(--s3);
+}
+.facts dt,
+.tiles dt,
+.values dt {
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.facts dd {
+  margin-top: calc(var(--s3) * -1 + 1px);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.facts dd:last-child {
+  font-family: var(--sans);
+  font-weight: 400;
+}
+
+/* Las cifras de la placa. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s3);
+}
+.tiles > div {
+  display: grid;
+  gap: var(--s1);
+  align-content: start;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-control);
+  background: var(--surface);
+}
+.tiles dd {
+  grid-row: 1;
+  font: 600 1.75rem/1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 44rem) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.msg {
+  font-size: 0.9375rem;
+}
+.msg::before,
+h3.ok::before {
+  font-family: var(--mono);
+  margin-right: var(--s2);
+}
+/* El estado no depende solo del color: lleva su signo. */
+.ok {
+  color: var(--ok);
+}
+.ok::before {
+  content: '✓';
+}
+.error {
+  color: var(--err);
+}
+.msg.error::before {
+  content: '!';
+}
+#status {
+  font-weight: 550;
+}
+.list {
+  display: grid;
+  gap: var(--s2);
+  padding-left: 1.25rem;
+  font-size: 0.9375rem;
+}
+.list:empty {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+.actions > button {
+  min-height: 3.25rem;
+}
+#generate {
+  justify-self: start;
+}
+@media (max-width: 30rem) {
+  .actions > button {
+    flex: 1 1 100%;
+  }
+  #generate {
+    justify-self: stretch;
+  }
+}
+
+/* --- Vista previa: el dibujo es siempre «papel» claro, con contorno neutro. --- */
+#preview {
+  border-radius: var(--r-panel);
+  overflow: auto hidden;
+  outline: 1px solid rgb(0 0 0 / 0.12);
+  outline-offset: -1px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+#preview svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* --- Paso 4: se marca sobre fichas que repiten los rótulos de la placa. --- */
+#read {
+  padding-top: var(--s7);
+  border-top: 1px solid var(--line);
+}
+.picks {
+  gap: var(--s5);
+}
+.choice {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.choice > legend {
+  padding: 0;
+  margin-bottom: var(--s2);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+/* Paso 2, «qué imprimir»: cada casilla despliega sus ajustes debajo. */
+.what {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.what legend {
+  padding: 0;
+}
+.test > div {
+  display: grid;
+  gap: var(--s3);
+  margin-bottom: var(--s2);
+}
+/* Bocetos «mal / bien / mal» bajo cada pista: color de la prueba, rótulo bueno en verde. */
+.sketch {
+  display: grid;
+  gap: var(--s1);
+  max-width: var(--sketch-w);
+  color: var(--dot);
+}
+.t-temp .sketch {
+  color: var(--muted);
+}
+.sketch svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sk-f {
+  fill: currentColor;
+}
+.sk-s {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linejoin: miter;
+  stroke-miterlimit: 10;
+}
+.sk-thin {
+  stroke-width: 1;
+}
+.sk-w3 {
+  stroke-width: 3;
+}
+.sk-w4 {
+  stroke-width: 4;
+}
+.sk-w6 {
+  stroke-width: 6;
+}
+.sk-w12 {
+  stroke-width: 12;
+}
+.sk-round {
+  stroke-linecap: round;
+}
+.sk-gaps {
+  stroke-dasharray: 6 3;
+}
+.sk-dim {
+  opacity: var(--sketch-dim);
+}
+.sk-l {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: var(--s1);
+  font-size: var(--sketch-fs);
+  line-height: 1.25;
+  text-align: center;
+  color: var(--muted);
+}
+.sk-mark {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 2;
+}
+.sk-ok {
+  font-weight: 600;
+  color: var(--ok);
+}
+/* La torre del boceto: ranuras entre bandas y rótulos al lado. */
+.sk-cut {
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+.sk-t {
+  fill: var(--muted);
+  font-size: calc(var(--sketch-fs) * 0.65); /* el viewBox lo amplía */
+}
+.sk-t-ok {
+  fill: var(--ok);
+  font-weight: 600;
+}
+.chips label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 3.5rem;
+  min-height: var(--tap);
+  padding: 0 var(--s3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--surface);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform var(--fast) var(--ease);
+}
+.chips input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.chips label:hover {
+  border-color: var(--ink);
+}
+.chips label:active {
+  transform: scale(var(--press));
+  transition-duration: var(--press-in);
+}
+/* La elegida se rellena de tinta y lleva su marca: no depende solo del color. */
+.chips label:has(:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+}
+/* La marca existe siempre y se muestra al elegir con una transición: una ficha ya marcada al pintar no anima. */
+.chips label::before {
+  content: '✓';
+  content: '✓' / '';
+  position: absolute;
+  top: -0.5rem;
+  right: -0.375rem;
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.6875rem;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.chips label:has(:checked)::before {
+  opacity: 1;
+  transform: none;
+}
+.chips label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.values {
+  display: grid;
+}
+.values dt {
+  padding-top: var(--s3);
+  border-top: 1px solid var(--line);
+}
+.values dt:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.values dd {
+  padding-bottom: var(--s3);
+  font: 600 1.5rem/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.values dd small {
+  display: block;
+  color: var(--muted);
+  font: 400 0.8125rem/1.4 var(--mono);
+}
+#refine {
+  justify-self: start;
+}
+
+footer {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: var(--s5) var(--edge-r) var(--s6) var(--edge-l);
+  border-top: 1px solid var(--line);
+}
+footer .fine {
+  margin-top: var(--s2);
+}
+.forget {
+  min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.forget:hover {
+  color: var(--ink);
+}
+
+/* --- Movimiento: la entrada de cada bloque y, en la portada, la placa que se «imprime» fila a fila. --- */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes print {
+  from {
+    opacity: 0;
+  }
+}
+/* Procesando el archivo: la placa se «construye» dejando caer sus piezas una a una sobre la cama. */
+.work,
+.work-text {
+  display: none;
+}
+body[data-working] .work {
+  display: block;
+  width: min(100%, 26rem);
+  margin-bottom: var(--s4);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body[data-working] .work-text {
+  display: block;
+}
+body[data-working] .plate,
+body[data-working] .drop > .drop-title:not(.work-text),
+body[data-working] .drop > .pick,
+body[data-working] .drop > .fine,
+body[data-working] #file-name {
+  display: none;
+}
+.w-bed {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 4;
+}
+@keyframes drop {
+  0% {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+  55% {
+    opacity: 1;
+  }
+  78% {
+    transform: translateY(3px);
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.work .fall {
+  animation: drop 520ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+  animation-delay: calc((var(--o) + var(--k)) * 80ms);
+}
+/* Retrasos en la hoja (la CSP bloquea style=""): 3 filas de 5 piezas, una tras otra. */
+.work > g:nth-of-type(1) { --o: 0; }
+.work > g:nth-of-type(2) { --o: 5; }
+.work > g:nth-of-type(3) { --o: 10; }
+.work .fall:nth-child(1) { --k: 0; }
+.work .fall:nth-child(2) { --k: 1; }
+.work .fall:nth-child(3) { --k: 2; }
+.work .fall:nth-child(4) { --k: 3; }
+.work .fall:nth-child(5) { --k: 4; }
+#result:not([hidden]),
+#detected:not([hidden]),
+#settings:not([hidden]),
+#read:not([hidden]),
+.intro,
+.source {
+  animation: enter var(--normal) var(--ease) both;
+}
+.plate .r1,
+.plate .r2,
+.plate .r3 {
+  animation: print 500ms var(--ease) both;
+}
+.plate .r1 {
+  animation-delay: 250ms;
+}
+.plate .r2 {
+  animation-delay: 550ms;
+}
+.plate .r3 {
+  animation-delay: 850ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes enter {
+    from {
+      opacity: 0;
+    }
+  }
+  * {
+    animation-duration: 150ms !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  .chips label::before {
+    transform: none;
+    transition: opacity 150ms;
+  }
+  button:active,
+  .chips label:active,
+  .drop:active .pick,
+  .dragging .drop {
+    transform: none;
+  }
+}
+
+/* --- Paso 4: qué afinar e historial (selectores nativos con el aspecto de los campos) --- */
+.refine-what select,
+.hist select,
+.test select {
+  color: var(--ink);
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0 var(--s3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-control);
+  background: var(--bg);
+  font: inherit;
+}
+.refine-what select:hover,
+.hist select:hover,
+.test select:hover {
+  border-color: var(--ink);
+}
+.hist {
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+}
+/* No son una prueba: sin el cuadro de color de los campos. */
+.refine-what > label::before,
+.hist > label::before {
+  content: none;
+}
+/* --- Número de placa y QR (enlace a la placa) --- */
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--tap);
+  cursor: pointer;
+}
+.check input {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  accent-color: var(--accent);
+}
+.qr-box {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin: 0;
+}
+/* Siempre oscuro sobre claro, también en tema oscuro: es lo que leen los escáneres. */
+#qr-img svg {
+  display: block;
+  inline-size: var(--qr-size);
+  block-size: auto;
+  border-radius: var(--r-control);
+}
+.qr-bg {
+  fill: #fff;
+}
+.qr-fg {
+  fill: #000;
+}
+.qr-box figcaption {
+  display: grid;
+  gap: var(--s1);
+}
+@media (max-width: 30rem) {
+  .qr-box {
+    flex-direction: column;
+    align-items: start;
+  }
+}
+/* --- «Tengo una placa impresa» (portada) e historial de placas (paso 4) --- */
+.find {
+  display: grid;
+  gap: var(--s2);
+}
+.find h2 {
+  font-size: 1.125rem;
+}
+.find h2,
+.find p {
+  margin: 0;
+}
+.find-row {
+  display: flex;
+  gap: var(--s2);
+}
+.find-row input {
+  flex: 1;
+  min-inline-size: 0;
+}
+.plates {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.plates button {
+  inline-size: 100%;
+  min-block-size: var(--tap);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.plates button[aria-current] {
+  border: 2px solid var(--ink);
+}
+/* --- Vista previa interactiva: zoom, capas, resaltado enlazado con el paso 4 y marcas de error (ver DESIGN.md). --- */
+:root {
+  --pv-hl: #111417; /* contorno del elemento resaltado: el dibujo es siempre papel claro */
+  --pv-hl-fill: rgb(17 20 23 / 0.08);
+  --pv-hl-w: 0.6px; /* en unidades del dibujo (mm) */
+  --pv-dim: 0.15; /* lo no resaltado se apaga */
+}
+#pv-stage {
+  border-radius: var(--r-panel);
+}
+#preview svg {
+  cursor: grab;
+  touch-action: pan-y; /* sin zoom, un dedo sigue desplazando la página */
+}
+#pv-stage[data-zoomed] #preview svg {
+  touch-action: none;
+}
+#preview .pv-off {
+  display: none;
+}
+#preview .pv-hl path[data-el]:not(.on) {
+  opacity: var(--pv-dim);
+}
+#preview .pv-hl rect.on {
+  stroke: var(--pv-hl);
+  stroke-width: var(--pv-hl-w);
+  fill: var(--pv-hl-fill);
+}
+#preview circle.on {
+  stroke-width: calc(var(--pv-hl-w) * 2);
+}
+.pv-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+.pv-btn {
+  min-width: var(--tap);
+  padding: 0 var(--s3);
+}
+.pv-layer {
+  display: flex;
+  flex: 1 1 16rem;
+  align-items: center;
+  gap: var(--s3);
+}
+.pv-tools input[type='range'] {
+  flex: 1 1 6rem;
+  min-width: 0;
+  min-height: var(--tap);
+  accent-color: var(--accent);
+}
+.pv-tools output {
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.pv-hint {
+  margin-top: calc(-1 * var(--s2));
+}
+#errors ul {
+  padding-left: 1.25rem;
+  font-size: 0.875rem;
+}
+/* --- Pie con versión e imagen para compartir (rama g4-producto) --- */
+#share {
+  justify-self: start;
+}
+footer .version a {
+  color: inherit;
+}
+/* --- Rama g4-ux: barra de pasos, tema, iconos, copiar y «antes → después», lista de envío y modo taller (ver DESIGN.md) --- */
+:root {
+  --ic: 1.125em; /* iconos de prueba: a la altura del texto */
+  --step-dot: 1.75rem; /* círculo de la barra de pasos, el mismo que los números de la portada */
+  --taller-chip: 3.5rem; /* fichas del modo taller: se aciertan con el dedo sucio o con guantes */
+  --taller-fs: 1.25rem;
+}
+/* Solo para lectores de pantalla. */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.bar-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+#theme {
+  min-height: var(--tap);
+  padding: 0 var(--s2);
+  border: 1px solid transparent;
+  border-radius: var(--r-control);
+  background: transparent;
+  color: var(--ink);
+  font: 0.875rem var(--mono);
+}
+#theme:hover {
+  border-color: var(--line-strong);
+}
+
+/* Iconos de cada prueba: trazo con el color del texto, tras el cuadro de color. */
+.ic {
+  inline-size: var(--ic);
+  block-size: var(--ic);
+  flex: none;
+  vertical-align: -0.2em;
+  margin-right: var(--s2);
+}
+.check .ic {
+  margin-right: 0;
+}
+
+/* Barra de los cuatro pasos: el estado va en un signo y en texto oculto, no solo en el color. */
+.steps ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--muted);
+}
+.st-n {
+  display: grid;
+  place-items: center;
+  inline-size: var(--step-dot);
+  block-size: var(--step-dot);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font: 600 0.8125rem var(--mono);
+}
+.steps li[data-st='current'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.steps li[data-st='current'] .st-n {
+  border: 2px solid var(--accent);
+}
+.steps li[data-st='done'] .st-n {
+  font-size: 0;
+}
+.steps li[data-st='done'] .st-n::before {
+  content: '✓';
+  color: var(--ok);
+  font-size: 0.8125rem;
+}
+
+/* Copiar y «antes → después» en los valores del perfil. */
+.values .was {
+  color: var(--muted);
+  font: 400 0.9375rem var(--mono);
+}
+.values .same {
+  color: var(--ok);
+  font: 400 0.8125rem var(--mono);
+}
+.values .copy {
+  margin-left: var(--s2);
+  vertical-align: middle;
+}
+#copy-all {
+  justify-self: start;
+}
+
+/* Lista de envío: casillas, sin los números de la lista de antes. */
+.send ul {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.send ul li {
+  display: block;
+}
+.send ul li::before {
+  content: none;
+}
+.send ul .check {
+  align-items: start;
+  font-weight: 400;
+}
+.send ul .check input {
+  flex: none;
+  margin-top: 0.15rem;
+}
+
+/* Modo taller: solo en pantallas estrechas; a pantalla completa, una prueba cada vez y fichas grandes. */
+.taller-open {
+  justify-self: start;
+}
+@media (min-width: 44rem) {
+  .taller-open {
+    display: none;
+  }
+}
+.taller {
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: var(--s4) var(--edge-r) var(--s4) var(--edge-l);
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+.taller[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--s4);
+}
+.taller-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+}
+.taller-head h2 {
+  flex: 1 1 auto;
+  margin: 0;
+  font-size: 1.125rem;
+}
+.taller-body {
+  overflow-y: auto;
+}
+.taller-body .choice > legend {
+  font-size: var(--taller-fs);
+}
+.taller-body .chips label {
+  min-height: var(--taller-chip);
+  font-size: var(--taller-fs);
+}
+.taller-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s3);
+}
+.taller-nav button {
+  min-height: var(--taller-chip);
+}
+/* --- Hoja de lectura para imprimir a tamaño real (web/src/sheet.ts; rama g4-hoja) --- */
+:root {
+  --paper: #ffffff; /* la hoja es papel blanco y tinta negra en cualquier tema */
+  --paper-ink: #000000;
+  --sheet-fs: 10pt;
+  --sheet-box: 3.5mm; /* casilla para marcar a bolígrafo */
+  --sheet-qr: 30mm;
+}
+#sheet {
+  display: none;
+}
+/* El margen de la hoja lo da sheet.ts (TILE_W/TILE_H cuentan con 10 mm); @page no lee variables. */
+@page {
+  margin: 10mm;
+}
+@media print {
+  body:has(#sheet[data-ready]) > :not(#sheet) {
+    display: none !important;
+  }
+  body:has(#sheet[data-ready]) {
+    background: var(--paper);
+  }
+  #sheet[data-ready] {
+    display: block;
+    color: var(--paper-ink);
+    background: var(--paper);
+    font: var(--sheet-fs) / 1.35 var(--sans);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .sheet-page {
+    break-after: page;
+  }
+  .sheet-page:last-child {
+    break-after: auto;
+  }
+  #sheet h1 {
+    margin: 0 0 var(--s1);
+    font: 700 16pt / 1.2 var(--display);
+  }
+  #sheet p {
+    margin: 0 0 var(--s2);
+  }
+  .sheet-code {
+    font-size: 14pt;
+  }
+  .sheet-table {
+    inline-size: 100%;
+    margin-block: var(--s2);
+    border-collapse: collapse;
+  }
+  .sheet-table tr {
+    break-inside: avoid;
+  }
+  .sheet-table th,
+  .sheet-table td {
+    padding: var(--s1);
+    border: 0.2mm solid var(--paper-ink);
+    text-align: left;
+    vertical-align: top;
+  }
+  .sheet-vals {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sheet-vals li {
+    display: inline-block;
+    margin-inline-end: var(--s3);
+    white-space: nowrap;
+  }
+  .sheet-box {
+    display: inline-block;
+    inline-size: var(--sheet-box);
+    block-size: var(--sheet-box);
+    margin-inline-end: var(--s1);
+    border: 0.3mm solid var(--paper-ink);
+    vertical-align: -0.5mm;
+  }
+  .sheet-foot {
+    display: flex;
+    gap: var(--s5);
+    align-items: flex-start;
+    break-inside: avoid;
+  }
+  .sheet-qr {
+    display: flex;
+    gap: var(--s3);
+    margin: 0;
+    flex: 1;
+  }
+  .sheet-qr[hidden] {
+    display: none;
+  }
+  #sh-qr svg {
+    inline-size: var(--sheet-qr);
+    block-size: var(--sheet-qr);
+  }
+  .sheet-qr figcaption {
+    display: grid;
+    gap: var(--s1);
+    align-content: start;
+  }
+  #sh-link {
+    font-family: var(--mono);
+    overflow-wrap: anywhere;
+  }
+  .sheet-ruler {
+    flex: 0 0 auto;
+    max-inline-size: 60mm;
+  }
+  /* Las piezas SVG llevan su tamaño en mm: nada de escalarlas. */
+  #sheet svg {
+    display: block;
+    max-inline-size: none;
+  }
+  .sheet-tile figure {
+    margin: 0;
+  }
+  .sheet-tile figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s4);
+    align-items: center;
+    margin-block-start: var(--s2);
+  }
+}
+
+/* Botón «Invítame a un café»: la taza oficial se balancea y echa vapor. */
+.coffee {
+  margin-block: 0.75rem; /* sitio para que al levantarse no pise la línea de arriba */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background: var(--bmc);
+  color: var(--bmc-ink);
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.coffee:hover,
+.coffee:focus-visible {
+  transform: translateY(-3px) scale(1.04);
+  box-shadow: 0 0.6rem 1.4rem rgb(255 221 0 / 0.35);
+}
+.coffee:active {
+  transform: translateY(0) scale(0.98);
+}
+.coffee-cup {
+  position: relative;
+  width: 1.15rem;
+  height: 1.65rem;
+  background: url('./bmc-cup.svg') center / contain no-repeat;
+  transform-origin: 50% 100%;
+}
+.coffee:hover .coffee-cup,
+.coffee:focus-visible .coffee-cup {
+  animation: coffee-tilt 900ms ease-in-out infinite;
+}
+.coffee-cup i {
+  position: absolute;
+  bottom: 100%;
+  left: 20%;
+  width: 2px;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: var(--bmc-ink);
+  opacity: 0;
+  animation: coffee-steam 2.4s ease-out infinite;
+}
+.coffee-cup i:nth-child(2) {
+  left: 48%;
+  animation-delay: 0.8s;
+}
+.coffee-cup i:nth-child(3) {
+  left: 74%;
+  animation-delay: 1.6s;
+}
+.coffee:hover .coffee-cup i,
+.coffee:focus-visible .coffee-cup i {
+  animation-duration: 1.1s;
+}
+@keyframes coffee-tilt {
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes coffee-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(0.15rem) scaleY(0.4);
+  }
+  35% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0.15rem, -0.6rem) scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coffee,
+  .coffee .coffee-cup,
+  .coffee .coffee-cup i {
+    animation: none !important;
+    transition: none;
+    transform: none;
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "sha256": "f0ded9d989b5387f419059f5c9bc9b468ff7c0727ed1b45b6d5b9cd4b4a55c88",
+  "commands": {
+    "M83": 2,
+    "M140": 2,
+    "M104": 2,
+    "M190": 1,
+    "M107": 9,
+    "G1 retracción": 1016,
+    "G1": 28137,
+    "M109": 6,
+    "SET_PRESSURE_ADVANCE": 241,
+    "M106": 6,
+    "M84": 1
+  },
+  "settings": [
+    "M104 S0",
+    "M104 S230",
+    "M109 S210",
+    "M109 S215",
+    "M109 S220",
+    "M109 S225",
+    "M109 S230",
+    "M140 S0",
+    "M140 S55",
+    "M190 S55",
+    "SET_PRESSURE_ADVANCE ADVANCE=0",
+    "SET_PRESSURE_ADVANCE ADVANCE=0.005",
+    "SET_PRESSURE_ADVANCE ADVANCE=0.01",
+    "SET_PRESSURE_ADVANCE ADVANCE=0.015",
+    "SET_PRESSURE_ADVANCE ADVANCE=0.02",
+    "SET_PRESSURE_ADVANCE ADVANCE=0.025",
+    "SET_PRESSURE_ADVANCE ADVANCE=0.03",
+    "SET_PRESSURE_ADVANCE ADVANCE=0.035",
+    "SET_PRESSURE_ADVANCE ADVANCE=0.04",
+    "SET_PRESSURE_ADVANCE ADVANCE=0.045",
+    "SET_PRESSURE_ADVANCE ADVANCE=0.05"
+  ],
+  "lines": 30097,
+  "filamentMm": 5280.032,
+  "maxZ": 33,
+  "bbox": {
+    "x0": 13.993,
+    "y0": 55.75,
+    "x1": 244.183,
+    "y1": 201
+  },
+  "layout": {
+    "origin": {
+      "x": 11.593,
+      "y": 55
+    },
+    "width": 232.81467529817257,
+    "depth": 146,
+    "rowWidth": 188.81467529817257,
+    "elemH": 16,
+    "rowPitch": 30,
+    "purgeX": 0,
+    "flowX": [
+      19,
+      35,
+      51,
+      67,
+      83
+    ],
+    "paX": [
+      101.225,
+      105.13418830920368,
+      109.04337661840735,
+      112.95256492761104,
+      116.8617532368147,
+      120.77094154601839,
+      124.68012985522206,
+      128.58931816442575,
+      132.49850647362942,
+      136.40769478283312,
+      140.3168830920368
+    ],
+    "barsX": [
+      154.81467529817257,
+      162.31467529817257,
+      169.81467529817257,
+      177.31467529817257,
+      184.81467529817257
+    ],
+    "towerPlace": "right",
+    "towers": [
+      {
+        "x": 210.40767529817256,
+        "y": 135.5
+      }
+    ]
+  },
+  "temps": [
+    230,
+    225,
+    220,
+    215,
+    210
+  ],
+  "warnings": [
+    "nozzle-limit-unverified",
+    "bed-limit-unverified",
+    "flow-limit-unverified"
+  ]
+}

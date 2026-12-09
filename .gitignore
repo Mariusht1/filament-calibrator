@@ -1,0 +1,19 @@
+node_modules/
+dist/
+out/
+coverage/
+*.log
+.DS_Store
+# archivos laminados reales del usuario (pueden contener datos personales)
+fixtures/private/
+shots/
+.playwright-cli/
+.wrangler/
+# notas de trabajo locales: en la raíz solo se versionan estos .md (añade aquí cualquier otro que deba subirse)
+/*.md
+!/README.md
+!/README.en.md
+!/DESIGN.md
+# Playwright (npm run e2e)
+test-results/
+playwright-report/

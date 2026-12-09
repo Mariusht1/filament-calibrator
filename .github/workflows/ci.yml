@@ -1,0 +1,23 @@
+# Tipos, tests y compilación (lo mismo que corre Cloudflare al publicar) en cada push y pull request a main.
+# Sin secretos. fixtures/private/ no está en el repositorio: los tests con archivos reales se saltan aquí
+# (describe.skipIf en core/test/bambu.test.ts y core/test/prusa.test.ts); se comprueban en local con `npm run check:private`.
+# Las pruebas end-to-end (`npm run e2e`) no van aquí: necesitan descargar navegadores.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json # toma engines.node
+          cache: npm
+      - run: npm ci
+      - run: npm run build

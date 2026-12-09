@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://filament-calibrator.pages.dev/sitemap.xml

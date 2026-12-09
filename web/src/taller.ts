@@ -1,0 +1,45 @@
+// Modo taller (móvil): las fichas del paso 4 en un <dialog> a pantalla completa, una prueba cada vez. Se mueven los
+// <fieldset> reales, no copias: mismos manejadores y mismas elecciones que la página. Al cerrar (botón o Esc) vuelven.
+
+/** Prueba que toca tras pedir `i`, dentro de 0 … n − 1. */
+export const clampStep = (i: number, n: number): number => Math.min(Math.max(i, 0), n - 1);
+
+export interface TallerEls {
+  dialog: HTMLDialogElement;
+  open: HTMLElement;
+  close: HTMLElement;
+  prev: HTMLButtonElement;
+  next: HTMLButtonElement;
+  body: HTMLElement;
+  pos: HTMLElement;
+  /** Donde viven los <fieldset> en la página. */
+  home: HTMLElement;
+}
+
+export function setupTaller(el: TallerEls, posText: (n: number, total: number) => string): void {
+  let parts: HTMLElement[] = [];
+  let at = 0;
+  const go = (i: number) => {
+    at = clampStep(i, parts.length);
+    parts.forEach((p, j) => (p.hidden = j !== at));
+    el.pos.textContent = posText(at + 1, parts.length);
+    el.prev.disabled = at === 0;
+    el.next.disabled = at === parts.length - 1;
+  };
+  el.open.addEventListener('click', () => {
+    parts = [...el.home.querySelectorAll<HTMLElement>(':scope > fieldset:not([hidden])')];
+    if (!parts.length) return;
+    el.body.append(...parts);
+    go(0);
+    el.dialog.showModal();
+  });
+  el.prev.addEventListener('click', () => go(at - 1));
+  el.next.addEventListener('click', () => go(at + 1));
+  el.close.addEventListener('click', () => el.dialog.close());
+  el.dialog.addEventListener('close', () => {
+    for (const p of parts) p.hidden = false;
+    el.home.append(...parts);
+    parts = [];
+    el.open.focus();
+  });
+}

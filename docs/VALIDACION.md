@@ -21,11 +21,13 @@ Archivos reales usados (en `fixtures/private/`, no se suben):
 | `usuario-2` | P1S | Bambu Studio 02.09.02.62 | 0,4 | TPU (3.º de 3) | 261 / 51 líneas |
 | `usuario-3` | P1S | Bambu Studio 02.09.02.62 | 0,6 | ASA (1.º de 2) | 260 / 51 líneas |
 
-| Impresora | Tests | Intérprete contra archivo real | Laminador | Impresora |
+| Impresora | Tests | Intérprete contra archivo real | Laminador (versión anterior a la torre única) | Impresora |
 |---|---|---|---|---|
-| H2D | Sí | **Sí** (2 archivos, 2 laminadores) | **Se abre y previsualiza** en Bambu Studio (captura del usuario, 30-11-2026, `usuario-1-calib`). Falta confirmar deslizador de capas y avisos | **Una placa impresa sin problemas con la boquilla 1** (aviso del usuario, 8-12-2026), generada con una versión anterior a la torre única. No constan el filamento ni las lecturas. Boquilla 2: pendiente |
-| P1S | Sí | **Sí** (2 archivos, boquillas 0,4 y 0,6) | **Se abre y previsualiza** en Bambu Studio (captura del usuario, 30-11-2026, `usuario-3-calib`, boquilla 0,6). Falta confirmar deslizador de capas y avisos | Pendiente |
+| H2D | Sí | **Sí** (2 archivos, 2 laminadores) | **Se abre y previsualiza** en Bambu Studio, con una placa anterior a la torre única (captura del usuario, 30-11-2026, `usuario-1-calib`). Falta confirmar deslizador de capas y avisos | **Una placa impresa sin problemas con la boquilla 1** (aviso del usuario, 8-12-2026), generada con una versión anterior a la torre única. No constan el filamento ni las lecturas. Boquilla 2: pendiente |
+| P1S | Sí | **Sí** (2 archivos, boquillas 0,4 y 0,6) | **Se abre y previsualiza** en Bambu Studio, con una placa anterior a la torre única (captura del usuario, 30-11-2026, `usuario-3-calib`, boquilla 0,6). Falta confirmar deslizador de capas y avisos | **Una placa impresa sin incidentes** el 30-11-2026 (ver «Primera placa impresa»), también anterior a la torre única |
 | X1C, A1 mini | Solo núcleo y plantilla sintética | No | Pendiente | Pendiente |
+
+**La placa actual (con la torre única, desde el 8-12-2026) solo está probada con tests**: no se ha abierto en un laminador ni se ha impreso. Los niveles de la tabla de arriba valen para las versiones anteriores.
 
 Observado en las capturas: Bambu Studio reconoce la impresora, la boquilla y los filamentos de la plantilla; colorea las filas por temperatura (lee los `M109`/`M104` del cuerpo); en la H2D asigna el filamento a la boquilla izquierda y la placa queda dentro de la zona común a las dos boquillas.
 
@@ -110,14 +112,14 @@ El material, la temperatura de cama y la de primera capa salen de esa plantilla:
 ## Procedimiento: probar en laminador
 
 ```
-node cli/calib.ts --template fixtures/private/<plantilla>.gcode.3mf -o out/calib.gcode.3mf --svg out/calib.svg --legend out/calib.md
+node cli/calib.ts --template fixtures/private/<plantilla>.gcode.3mf -o calib.gcode.3mf --svg calib.svg --legend calib.md
 ```
 
 1. La CLI debe decir «Autocomprobación del intérprete: … coinciden» y «Validación de seguridad: correcta».
-2. Abre `out/calib.gcode.3mf` en Bambu Studio (Archivo → Abrir, o arrastrarlo).
+2. Abre `calib.gcode.3mf` en Bambu Studio (Archivo → Abrir, o arrastrarlo).
 3. Comprueba y anota:
    - [ ] Se abre sin mensaje de error y pasa directamente a la vista previa.
-   - [ ] La vista previa muestra las filas y la torre donde indica `out/calib.svg`.
+   - [ ] La vista previa muestra las filas y la torre donde indica `calib.svg`.
    - [ ] El deslizador de capas llega hasta la altura de la torre.
    - [ ] La impresora y el filamento mostrados son los de la plantilla.
    - [ ] El tiempo y el filamento estimados son del orden de los de la CLI.

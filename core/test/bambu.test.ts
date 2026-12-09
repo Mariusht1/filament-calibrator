@@ -168,6 +168,15 @@ describe('.gcode.3mf', () => {
     expect(() => readEntries(syntheticTemplate(), 10)).toThrow(/demasiado/);
   });
 
+  it('un ZIP que declara más de 500 MB descomprimidos se rechaza por tamaño', () => {
+    const z = zipSync({ 'a.gcode': [strToU8('G1'), { level: 0 }] });
+    const v = new DataView(z.buffer, z.byteOffset, z.byteLength);
+    // Tamaño sin comprimir en la cabecera local (+22) y en el directorio central (+24): 600 MB.
+    v.setUint32(22, 6e8, true);
+    for (let i = 0; i < z.length - 4; i++) if (v.getUint32(i, true) === 0x02014b50) v.setUint32(i + 24, 6e8, true);
+    expect(() => readEntries(z)).toThrow(/demasiado al descomprimirlo/);
+  });
+
   it('PNG con firma y dimensiones correctas', () => {
     const png = encodePng(2, 3, new Uint8Array(2 * 3 * 4));
     expect([...png.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);

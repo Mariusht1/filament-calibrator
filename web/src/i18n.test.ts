@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { label, warningText } from './i18n.ts';
+import { label, t, warningText } from './i18n.ts';
 
 it('un aviso sin traducción se enseña con el texto del núcleo en vez de romper la vista en inglés', () => {
   const w = { code: 'nuevo-aviso', message: 'Mensaje del núcleo' };
@@ -16,4 +16,11 @@ it('cada texto de index.html (data-i18n) tiene su versión en inglés', () => {
   const keys = [...html.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]);
   expect(keys.length).toBeGreaterThan(10);
   expect(keys.filter((k) => !label('en', 'bambu', k))).toEqual([]);
+});
+
+it('los campos de lista piden el teclado completo (el decimal no trae separador de valores) y el aviso dice cómo separar', () => {
+  const html = readFileSync(join(import.meta.dirname, '..', 'index.html'), 'utf8');
+  for (const id of ['temps', 'flow', 'pa', 'vol', 'retract']) expect(html).not.toMatch(new RegExp(`id="${id}"[^>]*inputmode="decimal"`));
+  expect(t('es', 'badList', { example: '230, 225' })).toMatch(/coma y espacio.*punto y coma/);
+  expect(t('en', 'badList', { example: '230, 225' })).toMatch(/comma and a space.*semicolon/);
 });

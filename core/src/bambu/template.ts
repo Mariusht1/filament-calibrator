@@ -66,9 +66,11 @@ export function contextFromConfig(config: Record<string, unknown>, floatKeys?: R
 export function formatDouble(v: number): string {
   if (!Number.isFinite(v)) throw new TemplateError(`Número no finito en la plantilla: ${v}`);
   if (v === 0) return '0';
-  const a = Math.abs(v);
+  // Se mira ya redondeado: 999999,5 se escribiría «1e+06» (ostringstream, PlaceholderParser.cpp:278-281 de BS-2273; Orca y Prusa SIN VERIFICAR).
+  const r = Number(v.toPrecision(6));
+  const a = Math.abs(r);
   if (a >= 1e6 || a < 1e-4) throw new TemplateError(`Número fuera del rango admitido para formatear: ${v}`);
-  return String(Number(v.toPrecision(6)));
+  return String(r);
 }
 
 export function formatScalar(s: Scalar): string {
@@ -371,7 +373,9 @@ function evalNode(node: Node, ctx: Context, o: EvalOpts): Scalar {
         return allInt ? int(r) : dbl(r);
       }
       if (nums.length !== 1) throw new TemplateError(`${node.fn}() necesita un argumento`);
-      return int(node.fn === 'ceil' ? Math.ceil(nums[0]) : node.fn === 'floor' ? Math.floor(nums[0]) : Math.round(nums[0]));
+      // round() como std::round, que aleja de cero las mitades (PlaceholderParser.cpp:355 de BS-2273; Orca y Prusa SIN VERIFICAR); «+ 0» quita el -0.
+      const x = nums[0];
+      return int(node.fn === 'ceil' ? Math.ceil(x) : node.fn === 'floor' ? Math.floor(x) : Math.sign(x) * Math.round(Math.abs(x)) + 0);
     }
     case 'bin': {
       if (node.op === '&&') return bool(truthy(evalNode(node.a, ctx, o)) && truthy(evalNode(node.b, ctx, o)));
@@ -398,7 +402,9 @@ function evalNode(node: Node, ctx: Context, o: EvalOpts): Scalar {
         if (a.k === 's' || b.k === 's') {
           if (a.k !== b.k) throw new TemplateError('Comparación entre cadena y número');
           eq = a.v === b.v;
-        } else eq = numOf(a, node.op) === numOf(b, node.op);
+          // Con algún real, iguales si difieren menos de 1e-8 (PlaceholderParser.cpp:520-522 de BS-2273; en OrcaSlicer y PrusaSlicer, SIN VERIFICAR).
+        } else if (a.k === 'd' || b.k === 'd') eq = Math.abs(numOf(a, node.op) - numOf(b, node.op)) < 1e-8;
+        else eq = numOf(a, node.op) === numOf(b, node.op);
         return bool(node.op === '==' ? eq : !eq);
       }
       const x = numOf(a, node.op);

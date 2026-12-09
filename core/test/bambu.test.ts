@@ -69,6 +69,19 @@ describe('intérprete de plantillas', () => {
     expect(evalExpression('nozzle_diameter == 0.4', ctx)).toEqual({ k: 'b', v: true });
   });
 
+  it('igualdad entre reales con tolerancia, round() que aleja de cero y nada que se escribiría «1e+06», como Bambu Studio', () => {
+    const z = ctxOf({ layer_z: '0.6' });
+    expect(expandTemplate('{if layer_z - 0.2 == 0.4}si{else}no{endif}', z)).toBe('si');
+    expect(expandTemplate('{if layer_z - 0.2 != 0.4}si{else}no{endif}', z)).toBe('no');
+    expect(evalExpression('round(-0.5)', ctx)).toEqual(int(-1));
+    expect(evalExpression('round(-2.5)', ctx)).toEqual(int(-3));
+    expect(evalExpression('round(-0.4)', ctx)).toEqual(int(0));
+    expect(evalExpression('round(2.5)', ctx)).toEqual(int(3));
+    expect(() => expandTemplate('{999999.0 + 0.6}', ctx)).toThrow(TemplateError);
+    expect(() => expandTemplate('{1000000.0 - 0.5}', ctx)).toThrow(TemplateError);
+    expect(expandTemplate('{999999.0 + 0.4}', ctx)).toBe('999999');
+  });
+
   it('un índice fuera de rango devuelve el primer elemento (comprobado con archivo real)', () => {
     expect(evalExpression('nozzle_temperature_initial_layer[first_filaments[0]]', ctx)).toEqual(int(220));
   });

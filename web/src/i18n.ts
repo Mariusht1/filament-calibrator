@@ -53,7 +53,7 @@ const en: Record<string, string> = {
   pPa: 'The best K chevron',
   hPa: 'The one with the sharpest corner and fewest defects: no bulge and no gap at the tip. Labels are K ×1000.',
   pVol: 'The last good flow bar',
-  hVol: 'From left to right, the last one with an even surface, before gaps or matte areas show up.',
+  hVol: 'From left to right, the last one with an even surface, before gaps or matte areas show up. If any flow has decimals, the label is the value ×10.',
   pRetract: 'The best retraction band on the tower',
   hRetract: 'A single tower with one band per retraction, bottom to top, separated by a groove: look for the band with the least stringing between the two pillars. The height of each band is on the full-size sheet.',
   skTemp1: 'poor bonding',

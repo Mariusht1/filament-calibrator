@@ -41,3 +41,9 @@ it('el pie no promete que lo guardado dure: Safari lo borra tras 7 días de uso 
   expect(html.match(/data-i18n="remember">([^<]*)/)![1]).toMatch(/Safari.*7 días/);
   expect(label('en', 'bambu', 'remember')).toMatch(/Safari.*7 days/);
 });
+
+it('la pista de caudal dice que, con decimales, la etiqueta de la placa es el valor ×10', () => {
+  const html = readFileSync(join(import.meta.dirname, '..', 'index.html'), 'utf8');
+  expect(html.match(/data-i18n="hVol">([^<]*)/)![1]).toContain('×10');
+  expect(label('en', 'bambu', 'hVol')).toContain('×10');
+});

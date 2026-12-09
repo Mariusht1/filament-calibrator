@@ -41,8 +41,8 @@ export function valueItems(r: Rec, prusa: boolean, paHint: string | undefined, p
   return keys ? all.filter((i) => keys.includes(key[i.id])) : all;
 }
 
-/** «Copiar todo»: una línea `ajuste = valor` por ajuste. */
-export const copyAll = (items: Item[]): string => items.map((i) => i.line).join('\n');
+/** «Copiar todo»: una línea `ajuste = valor` por ajuste; con `names` (sin laminador conocido), `nombre: valor`. */
+export const copyAll = (items: Item[], names?: Record<ValueId, string>): string => items.map((i) => (names ? `${names[i.id]}: ${i.copy}` : i.line)).join('\n');
 
 /** ¿Coincide el valor recomendado con el del perfil? Con la precisión con que se enseña (el caudal va redondeado a 0,1). */
 export const unchanged = (i: Item): boolean => i.before !== undefined && Math.abs(i.before - i.value) < (i.id === 'vol' ? 0.05 : 1e-6);

@@ -18,6 +18,11 @@ it('solo los valores de lo que la placa lleva', () => {
   expect(valueItems(r, false, undefined, undefined, ['temps', 'vol']).map((i) => i.id)).toEqual(['temp', 'vol']);
 });
 
+it('sin laminador conocido (placa abierta por su enlace): «Copiar todo» sin nombres de ajuste', () => {
+  const names = { temp: 'Temperatura', flow: 'Flujo', k: 'K', vol: 'Caudal', retract: 'Retracción' };
+  expect(copyAll(valueItems(r, false, undefined, undefined, ['temps', 'pa']), names)).toBe('Temperatura: 220\nK: 0.02');
+});
+
 it('PrusaSlicer: la K es la orden del firmware, como comentario', () => {
   const items = valueItems(r, true, 'M900 K');
   expect(items.find((i) => i.id === 'k')).toMatchObject({ copy: 'M900 K0.02', line: '# start_filament_gcode: M900 K0.02' });

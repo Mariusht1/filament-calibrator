@@ -162,6 +162,7 @@ const runtime: Record<Lang, Record<string, string>> = {
     findMany: 'Hay {n} placas con el nº {code}. Elige la tuya:',
     // Número de placa y QR
     plateNo: 'Placa nº {code}',
+    whereLink: 'Van en los ajustes del filamento de tu laminador; el enlace no dice cuál, así que los nombres de cada ajuste se ven al soltar aquí el archivo laminado de la placa. Valores sin contrastar aún con una impresión real.',
     readLink: 'Placa nº {code}, abierta desde su enlace. Marca lo que mejor ha salido; para preparar la placa de afinado, pulsa el botón de abajo y suelta aquí el archivo laminado con el que la hiciste. Lo marcado se guarda solo en este navegador.',
     qrAlt: 'Código QR con el enlace a la placa nº {code}',
   },
@@ -235,6 +236,7 @@ const runtime: Record<Lang, Record<string, string>> = {
     findNone: 'Plate no. {code} is not in this browser: only the last 20 plates generated here are kept. If you generated it on another computer or browser, look for it there.',
     findMany: 'There are {n} plates with no. {code}. Choose yours:',
     plateNo: 'Plate no. {code}',
+    whereLink: 'They go in the filament settings of your slicer; the link does not say which one, so the name of each setting shows once you drop the plate’s sliced file here. Values not yet checked against a real print.',
     readLink: 'Plate no. {code}, opened from its link. Mark what came out best; to prepare the fine-tuning plate, press the button below and drop here the sliced file you made it with. Your marks are saved only in this browser.',
     qrAlt: 'QR code with the link to plate no. {code}',
     'w-qr-no-link': 'Some value has too many decimals for the link: there is no QR code on screen or on the sheet (the plate number is printed).',

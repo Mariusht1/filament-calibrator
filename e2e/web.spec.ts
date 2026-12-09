@@ -590,3 +590,15 @@ test('modo taller con una placa sin K: al cerrarlo, las fichas vuelven a su orde
   await page.locator('#taller-close').click();
   await expect.poll(order).toEqual(before);
 });
+
+test('abierta por su enlace: los valores no nombran laminador ni ajustes, que el enlace no dice', async ({ page }) => {
+  await comeBack(page, {});
+  const link = encodeLink({ ...NEW, tests: ['flow'], printer: 'BL-P001', material: 'PLA', k: 0.02, nozzle: 0.4 });
+  await page.goto(`/#${link}`);
+  await expect(page.locator('#read-link')).toContainText(NEW.code);
+  const where = page.locator('#read [data-i18n="where"]');
+  await expect(where).not.toContainText('Bambu');
+  await expect(where).not.toContainText('PrusaSlicer');
+  await expect(page.locator('#values small')).not.toContainText(['filament_flow_ratio']);
+  await expect(page.locator('#values')).not.toContainText('_');
+});

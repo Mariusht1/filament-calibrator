@@ -596,8 +596,10 @@ const recRows = (l: Last, p: Picks): [string, string][] => valueItems(recommend(
 function showValues(last: Last): void {
   const r = recommend(last, picks());
   showEdges(last);
-  // Dónde van los valores depende de con qué se generó la placa, no del fabricante elegido ahora.
-  document.querySelector('[data-i18n="where"]')!.textContent = label(lang, last.brand ?? 'bambu', 'where');
+  // Dónde van los valores depende de con qué se generó la placa, no del fabricante elegido ahora. El enlace no lo lleva:
+  // abierta desde él, ni laminador ni nombres de ajuste.
+  const linked = !!linkOf(last);
+  document.querySelector('[data-i18n="where"]')!.textContent = linked ? t(lang, 'whereLink') : label(lang, last.brand ?? 'bambu', 'where');
   // Nombres de ajuste de PrusaSlicer, leídos de la configuración de un .gcode real.
   const key: Record<ValueId, string> = last.brand === 'prusa'
     ? { temp: 'temperature', flow: 'extrusion_multiplier', k: `${last.paHint ?? 'M572 S'} (start_filament_gcode)`, vol: 'filament_max_volumetric_speed', retract: 'filament_retract_length' }
@@ -605,6 +607,7 @@ function showValues(last: Last): void {
   // «Antes»: el perfil del archivo cargado, solo si es de la impresora y el filamento de esta placa (sin archivo, no hay).
   const items = valueItems(r, last.brand === 'prusa', last.paHint, tpl && sameSource(last, tpl) ? tpl.profile : undefined, keysOf(last));
   shownItems = items;
+  shownNames = linked ? (Object.fromEntries(items.map((i) => [i.id, t(lang, V_LABEL[i.id])])) as Record<ValueId, string>) : undefined;
   $('values').replaceChildren(
     ...items.flatMap((i) => {
       const k = t(lang, V_LABEL[i.id]);
@@ -615,8 +618,10 @@ function showValues(last: Last): void {
       const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'quiet copy', textContent: t(lang, 'copy') });
       btn.setAttribute('aria-label', t(lang, 'copyOne', { what: k }));
       btn.addEventListener('click', () => void copyText(i.copy, t(lang, 'copied', { what: k })));
-      const note = i.id === 'vol' ? `${key.vol} · ${t(lang, 'vVolNote', { pct: MARGIN * 100 })}` : key[i.id];
-      dd.append(btn, Object.assign(document.createElement('small'), { textContent: note, translate: false }));
+      const volNote = t(lang, 'vVolNote', { pct: MARGIN * 100 });
+      const note = linked ? (i.id === 'vol' ? volNote : null) : i.id === 'vol' ? `${key.vol} · ${volNote}` : key[i.id];
+      dd.append(btn);
+      if (note) dd.append(Object.assign(document.createElement('small'), { textContent: note, translate: false }));
       return [Object.assign(document.createElement('dt'), { textContent: k }), dd];
     }),
   );
@@ -624,6 +629,8 @@ function showValues(last: Last): void {
 
 // --- Paso 4: copiar valores (values.ts) ---
 let shownItems: Item[] = [];
+/** Nombres para «Copiar todo» sin laminador conocido (placa abierta desde su enlace). */
+let shownNames: Record<ValueId, string> | undefined;
 async function copyText(text: string, done: string): Promise<void> {
   const note = $('copy-note');
   try {
@@ -636,7 +643,7 @@ async function copyText(text: string, done: string): Promise<void> {
   }
   note.hidden = false;
 }
-$('copy-all').addEventListener('click', () => void copyText(copyAll(shownItems), t(lang, 'copiedAll')));
+$('copy-all').addEventListener('click', () => void copyText(copyAll(shownItems, shownNames), t(lang, 'copiedAll')));
 
 for (const f of FIELDS)
   $(`pick-${f}`).addEventListener('change', () => {

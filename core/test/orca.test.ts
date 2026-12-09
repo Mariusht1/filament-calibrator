@@ -361,6 +361,17 @@ it('ventilador auxiliar en la disposición A: se enciende como en el perfil, sal
   expect(aux({ aux_fan_independent_control: '1' })).toEqual([]);
 });
 
+it('max_layer_z en el cambio de capa es lo impreso hasta esa capa, no la altura final de la placa', () => {
+  const layer = esc(';AFTER_LAYER_CHANGE\n;[layer_z]\nG1 Z{max_layer_z + 1} F600');
+  const edit = (l: string[]) => l.flatMap((x, i) => (x === ';0.4' && l[i - 1] === ';AFTER_LAYER_CHANGE' ? [x, 'G1 Z1.4 F600'] : [x]));
+  const res = generateOrca(loadOrcaTemplate(synthetic(false, { layer_change_gcode: layer }, edit)), { tests: ['flow'], temps: [215, 210] });
+  expect(res.validation.errors).toEqual([]);
+  const lifts = res.gcode.split('\n').filter((l) => / F600$/.test(l) && l.startsWith('G1 Z'));
+  expect(lifts[0]).toBe('G1 Z1.2 F600');
+  // La segunda fila vuelve a la cama, pero lo más alto ya impreso es la primera.
+  expect(lifts.at(-1)).toBe(lifts[4]);
+});
+
 it('solo torre y sin torre con las dos disposiciones de texto', () => {
   for (const A of [true, false])
     for (const tests of [['retract'], ['flow']] as const) checkTemplatePlate(generateOrca(loadOrcaTemplate(synthetic(A)), { tests: [...tests] }), A ? '; CHANGE_LAYER' : ';LAYER_CHANGE');

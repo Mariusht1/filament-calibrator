@@ -322,6 +322,7 @@ export function generateOrca(tpl: OrcaTemplate, opts: OrcaOptions = {}): OrcaRes
     if (/^; max_z_height:/.test(l)) return `; max_z_height: ${maxZ.toFixed(2)}`;
     return l;
   });
+  let topSoFar = 0;
   const layerLines = (t: string, cx: Context) => {
     const out = expand(t, cx);
     return out.every((l) => l.trim() === '') ? [] : out;
@@ -341,6 +342,8 @@ export function generateOrca(tpl: OrcaTemplate, opts: OrcaOptions = {}): OrcaRes
       const cx: Context = new Map(ctx);
       cx.set('layer_num', int(index));
       cx.set('layer_z', dbl(z));
+      // Lo más alto impreso hasta aquí, como en la autocomprobación (y no la altura final de la placa).
+      cx.set('max_layer_z', dbl((topSoFar = Math.max(topSoFar, z))));
       const head = A ? ['; CHANGE_LAYER', `; Z_HEIGHT: ${num(z)}`, `; LAYER_HEIGHT: ${num(h)}`] : [';LAYER_CHANGE', `;Z:${num(z)}`, `;HEIGHT:${num(h)}`];
       return [...head, ...layerLines(tpl.before, cx), ...layerLines(tpl.layerTpl, cx), PROGRESS_MARK];
     },

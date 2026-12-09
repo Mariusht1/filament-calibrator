@@ -74,7 +74,7 @@ export function rulerSvg(): string {
     if (i % 10 === 0) nums.push(`<text x="${i}" y="7.5" font-size="2.6" text-anchor="middle" fill="#000">${i}</text>`);
   }
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" width="58mm" height="9mm" viewBox="-3 -0.5 58 9" font-family="system-ui, sans-serif" role="img" aria-label="50 mm">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="60mm" height="9mm" viewBox="-3 -0.5 60 9" font-family="system-ui, sans-serif" role="img" aria-label="50 mm">` +
     `<rect x="0" y="-0.15" width="50" height="0.3" fill="#000"/><path d="${ticks.join('')}" stroke="#000" stroke-width="0.15" fill="none"/>${nums.join('')}<text x="51" y="2.5" font-size="2.6" fill="#000">mm</text></svg>`
   );
 }

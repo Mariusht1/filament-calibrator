@@ -101,7 +101,7 @@ test('hoja para imprimir: solo ella al imprimir, con la placa en mm y la regla d
   await expect(page.locator('#sh-rows tr').first()).toBeVisible();
   expect(await page.locator('.sheet-tile svg').first().getAttribute('width')).toMatch(/^[\d.]+mm$/);
   const ruler = await page.locator('#sh-ruler svg').boundingBox();
-  expect(ruler!.width).toBeCloseTo((58 / 25.4) * 96, 0); // 58 mm con su margen: 50 mm entre el 0 y el 50
+  expect(ruler!.width).toBeCloseTo((60 / 25.4) * 96, 0); // 60 mm con su margen: 50 mm entre el 0 y el 50
 });
 
 test('«Preparar afinado» durante la animación de abrir: el afinado queda pendiente y se aplica, no se pisa', async ({ page }) => {

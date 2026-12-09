@@ -293,7 +293,7 @@ Contar una impresión real (con fotos) es la aportación más útil. Para códig
 
 ## Licencia y créditos
 
-Copyright (C) 2026 Mario Martin. Software libre bajo [GNU AGPL v3](LICENSE) (AGPL-3.0-only), sin garantía de ningún tipo.
+Copyright (C) 2026 Mario Martin. Software libre bajo [GNU AGPL v3](LICENSE) (AGPL-3.0-only), sin garantía de ningún tipo. El botón y la taza de Buy Me a Coffee (`docs/img/buymeacoffee.png`, `web/src/bmc-cup.svg`) son marca de su titular, quedan fuera de la AGPL y se usan según sus términos.
 
 - Dependencias: fflate, js-md5 y qrcode-generator (MIT).
 - Desarrollo: Vite, Vitest, fast-check y @types/node (MIT); TypeScript y Playwright (Apache-2.0).

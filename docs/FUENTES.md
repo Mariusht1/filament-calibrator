@@ -167,7 +167,7 @@ Para `INVESTIGACION.md` §13 quater, además de **BS-2273**:
 
 ## Imagen de marca de Buy Me a Coffee (8-12-2026)
 
-`docs/img/buymeacoffee.png` es una copia sin modificar de `Buttons & Icons/yellow-button.png` (1090 × 306) del paquete de marca de Buy Me a Coffee, aportado por el autor del proyecto. Solo se usa en los README, como enlace de apoyo. Las condiciones de uso de la marca no se han leído: **SIN VERIFICAR**. El logotipo pertenece a su titular y no queda cubierto por la licencia del proyecto.
+`docs/img/buymeacoffee.png` es una copia sin modificar de `Buttons & Icons/yellow-button.png` (1090 × 306) del paquete de marca de Buy Me a Coffee, aportado por el autor del proyecto. Solo se usa en los README, como enlace de apoyo. Condiciones leídas el 9-12-2026 (buymeacoffee.com/terms, apartado 7, y buymeacoffee.com/brand): los términos conceden sobre logotipos y marcas una licencia «limited, temporary, non-exclusive, non-transferable, non-sublicensable», y la página de marca los ofrece para «promote your page on your website and social channels»; el uso como enlace de apoyo encaja. El logotipo pertenece a su titular y queda fuera de la licencia AGPL del proyecto.
 
 ## Fuentes descartadas
 
@@ -175,7 +175,7 @@ Foros (forum.bambulab.com), all3dp, Tom's Hardware, SFC y PDF de distribuidores 
 
 ## Marca de Buy Me a Coffee
 
-- `web/src/bmc-cup.svg` es el archivo `SVG Files/bmc-logo.svg` del paquete de marca descargado de la página oficial de Buy Me a Coffee (aportado por el usuario el 2026-12-08), sin cambios. Los colores `#FFDD00` y `#0D0C22` salen del mismo paquete. Condiciones de uso de la marca: SIN VERIFICAR.
+- `web/src/bmc-cup.svg` es el archivo `SVG Files/bmc-logo.svg` del paquete de marca descargado de la página oficial de Buy Me a Coffee (aportado por el usuario el 2026-12-08), sin cambios. Los colores `#FFDD00` y `#0D0C22` salen del mismo paquete. Es marca de Buy Me a Coffee y queda fuera de la licencia AGPL del proyecto; condiciones de uso como en el apartado anterior (leídas el 9-12-2026).
 
 ## K de dos pendientes en RepRapFirmware (9-12-2026)
 

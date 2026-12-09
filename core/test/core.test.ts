@@ -65,6 +65,15 @@ describe('constructor de G-code', () => {
     expect(volume).toBeLessThan(nominal * 1.06);
   });
 
+  it('no entra al relleno si su única línea mide cero', () => {
+    const b = new GcodeBuilder(opts);
+    b.setLayer(0.2);
+    b.element('flow', 't');
+    // Con un perímetro, el hueco interior mide justo un ancho de línea en X y en Y.
+    rectFill(b, { x0: 10, y0: 10, x1: 10 + 2.7 * 0.45, y1: 10 + 2.7 * 0.45 }, { w: 0.45, h: 0.2, flow: 1, speed: 80 }, { perimeters: 1, alongX: true });
+    expect(b.toString().trim().split('\n').at(-1)).toBe('G1 X10.225 Y10.225 E0.02862');
+  });
+
   it('el multiplicador de flujo escala E linealmente', () => {
     const run = (flow: number) => {
       const b = new GcodeBuilder(opts);

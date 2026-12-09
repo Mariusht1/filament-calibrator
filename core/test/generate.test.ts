@@ -28,6 +28,16 @@ describe('rótulos de caudal', () => {
   });
 });
 
+it('con la prueba de K, el K de impresión se fija antes de la primera extrusión', () => {
+  const r = generateValidated({ printer: PRINTERS.p1s, material: MATERIALS.pla, nozzle: 0.4, flavor: 'bambu', defaultPA: 0.02 });
+  const lines = r.gcode.split('\n');
+  const body = lines.indexOf('; CALIB_BODY_START');
+  const firstK = lines.findIndex((l, i) => i > body && l.startsWith('M900 K'));
+  const firstE = lines.findIndex((l, i) => i > body && /^G1 X.* E\d/.test(l));
+  expect(lines[firstK]).toBe('M900 K0.02');
+  expect(firstK).toBeLessThan(firstE);
+});
+
 describe('rótulos y chevrons', () => {
   it('con boquilla de 0,8 los rótulos de la fila no tocan los chevrons', () => {
     const gap = (nozzle: number) => {

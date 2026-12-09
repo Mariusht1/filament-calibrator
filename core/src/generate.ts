@@ -149,8 +149,8 @@ export function generateFromPlan(plan: Plan, dialect: Dialect = genericDialect(p
 
   const has = (t: TestId) => plan.tests.includes(t);
   const nRowLayers = rowLayers(plan);
-  // Sin la prueba de K ningún chevron restaura el K: se pone una vez el de impresión.
-  if (!has('pa')) for (const l of flavor.setPA(plan.defaultPA)) b.raw(l);
+  // El K de impresión desde el principio: purga, rótulos y primera capa de la primera fila van antes que el primer chevron.
+  for (const l of flavor.setPA(plan.defaultPA)) b.raw(l);
 
   /** Aparcar sobre el carril, esperar temperatura y purgar. */
   const prime = (lane: Rect, temp: number, id: string) => {

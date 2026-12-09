@@ -120,3 +120,16 @@ Vistas comparando laminados de la línea de órdenes con la placa. Nada verifica
 - En la configuración de la BLOCKS RF50 (`BlocksTechnology/RF50-Klipper`, `main` `9bf8761`, `config/marlin-klipper-compatibility.cfg:27-48`), `M109` es una macro: fija `M104` y espera con `TEMPERATURE_WAIT` entre S y S+5. Al bajar 5 °C la condición ya se cumple y no espera a enfriar. El `M109` nativo de Klipper con control PID sí espera (`klippy/extras/heaters.py:232-235`, Klipper `f7e0207`).
 - La herramienta emite `M109 S` en Klipper y baja de 5 en 5 °C entre filas: en una RF50 cada fila desde la segunda empezaría por encima de su rótulo, al principio de la fila. Deducido del código leído; no medido en impresora.
 - Sin cambio de código: añadir `TEMPERATURE_WAIT SENSOR=extruder MAXIMUM=…` es una orden nueva, sin impresora donde probarla, y obliga a tocar el validador. Lo decide el usuario.
+
+## Lista «conviene» de la auditoría (9-12-2026): lo que queda
+
+Sin hacer, por decisión del usuario:
+
+- Tope del caudal tecleado, cama del X1 Carbon (110 o 120), aviso «no afiliado», `SECURITY.md`, confirmación al olvidar datos, valores sin marcar, enlace de otro archivo, `Auxiliaries` y autoría, y abrir archivos de OrcaSlicer (lectores-2).
+- Borrar `scripts/serve-out.mjs`, `scripts/explore-template.ts`, el estilo `--sunken` y `docs/PROPUESTA-DISENO.md` (sobras-08 y documentacion-11, la parte de borrar).
+- Caudal del H2D con boquilla High Flow (límite por `nozzle_volume_type`): ver «Cuerpo de la placa».
+
+Sin hacer por falta de dato:
+
+- Etiqueta o commit exacto del clon de PrusaSlicer 3.0.0-alpha15 (`docs/FUENTES.md`): SIN VERIFICAR.
+- Las capturas de `docs/img` son solo de escritorio y con una plantilla sintética; no hay capturas de 390 px en los README.

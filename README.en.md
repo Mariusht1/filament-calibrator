@@ -211,7 +211,7 @@ Generating a plate says nothing about the slicer or the printer: no generated pl
 ## Privacy
 
 - Your file is processed **in your browser**: it is not uploaded to any server. No accounts, no Bambu cloud, no credentials.
-- So you can reload the page, the whole file **is kept in your browser for up to 30 days** (after that, it is deleted the next time you open the app). Your choices and marks, and the history of recent plates (up to 20), are kept there too and **do not expire by themselves**. “Forget my data” erases everything but language and theme: press it on a shared computer.
+- So you can reload the page, the whole file **is kept in your browser for up to 30 days** (after that, it is deleted the next time you open the app). Your choices and marks, and the history of recent plates (up to 20), are kept there too and **do not expire by themselves**, unless the browser deletes them: Safari deletes a site's data after 7 days of use without visiting it ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)). “Forget my data” erases everything but language and theme: press it on a shared computer.
 - The command line only works with local files.
 
 ---

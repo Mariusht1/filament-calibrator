@@ -35,3 +35,9 @@ it('inglés: decimales con punto en el dibujo de la portada, «This tool accepts
   expect(t('en', 'unknown')).toMatch(/This tool accepts/);
   expect(label('en', 'bambu', 'shRuler')).toContain('100%');
 });
+
+it('el pie no promete que lo guardado dure: Safari lo borra tras 7 días de uso sin visitar la web', () => {
+  const html = readFileSync(join(import.meta.dirname, '..', 'index.html'), 'utf8');
+  expect(html.match(/data-i18n="remember">([^<]*)/)![1]).toMatch(/Safari.*7 días/);
+  expect(label('en', 'bambu', 'remember')).toMatch(/Safari.*7 days/);
+});

@@ -209,7 +209,7 @@ Generar una placa no dice nada sobre el laminador ni sobre la impresora: ninguna
 ## Privacidad
 
 - Tu archivo se procesa **en tu navegador**: no se sube a ningún servidor. Sin cuentas, sin nube de Bambu, sin credenciales.
-- Para que puedas recargar la página, el archivo completo **se guarda en tu navegador hasta 30 días** (pasado el plazo, se borra la próxima vez que abras la web). Lo que eliges y marcas, y el historial de las últimas placas (hasta 20), también se guardan ahí y **no caducan solos**. «Olvidar mis datos» lo borra todo salvo el idioma y el tema: púlsalo en un equipo ajeno.
+- Para que puedas recargar la página, el archivo completo **se guarda en tu navegador hasta 30 días** (pasado el plazo, se borra la próxima vez que abras la web). Lo que eliges y marcas, y el historial de las últimas placas (hasta 20), también se guardan ahí y **no caducan solos**, salvo que el navegador los borre: Safari borra los datos de una web tras 7 días de uso sin visitarla ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)). «Olvidar mis datos» lo borra todo salvo el idioma y el tema: púlsalo en un equipo ajeno.
 - La línea de órdenes trabaja solo con archivos locales.
 
 ---

@@ -104,7 +104,7 @@ export function renderSvg(segments: Segment[], printer: PrinterDef, opts: Previe
     if (!b) boxes.set(s.elemId, { x0: xa, x1: xb, y0: ya, y1: yb, z: s.z1 });
     else Object.assign(b, { x0: Math.min(b.x0, xa), x1: Math.max(b.x1, xb), y0: Math.min(b.y0, ya), y1: Math.max(b.y1, yb), z: Math.min(b.z, s.z1) });
   }
-  out.push(...groups(top, 'stroke-width="0.35" stroke-linecap="round" opacity="0.8"'));
+  out.push(...groups(top, 'stroke-width="0.35" stroke-linecap="round"'));
   // Un rectángulo transparente por elemento: blanco fácil para el puntero y contorno del resaltado. Los rótulos, debajo.
   const order = [...boxes].sort(([a], [b]) => Number(/label/.test(b)) - Number(/label/.test(a)));
   for (const [id, b] of order)
@@ -113,7 +113,7 @@ export function renderSvg(segments: Segment[], printer: PrinterDef, opts: Previe
   // Vista lateral.
   out.push(`<text x="${pad}" y="${num(sideBase - sideH - 2, 1)}" font-size="3.5" fill="#1b1f24">${escapeXml(opts.labels?.side ?? 'Vista lateral (X-Z), altura máx.')} ${num(maxZ, 2)} mm${zk > 1 ? ` · ${escapeXml(opts.labels?.zoom ?? 'escala vertical ×')}${zk}` : ''}</text>`);
   out.push(`<line x1="${tx(bed.x0)}" y1="${sz(0)}" x2="${tx(bed.x1)}" y2="${sz(0)}" stroke="#aab0ba" stroke-width="0.4"/>`);
-  out.push(...groups(side, 'stroke-width="0.2" opacity="0.8"'));
+  out.push(...groups(side, 'stroke-width="0.2"'));
   // Bandas de retracción de la torre: una raya a cada cambio y la retracción de cada banda a su derecha.
   for (const [i, tw] of (opts.towers ?? []).entries()) {
     for (const [j, b] of tw.bands.entries()) {

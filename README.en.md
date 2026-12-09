@@ -185,10 +185,10 @@ Three levels that are never mixed ([docs/VALIDACION.md](docs/VALIDACION.md)): **
 | Bambu Lab H2D (`.gcode.3mf`) | Yes | Yes | Yes (earlier version) | One plate from an earlier version on nozzle 1, no problems; this does not show that it measures well. Nozzle 2: no |
 | Other Bambu Lab models | Core and synthetic templates only | No | No | No |
 | Prusa XL, one tool (`.gcode` from PrusaSlicer 2.x) | Yes | Yes (one file) | Not applicable; not opened in PrusaSlicer | No |
-| PrusaSlicer 3.0 `.gcode` | Synthetic only | No | No | No |
+| PrusaSlicer 3.0 `.gcode` (read in 3.0.0-alpha15) | Synthetic only | No | No | No |
 | Plain-text `.gcode` from OrcaSlicer and Bambu Studio | Synthetic only | No | No | No |
 
-Accepted formats: `.gcode.3mf` from Bambu Studio and OrcaSlicer, and plain-text `.gcode` from PrusaSlicer (2.x and 3.0), OrcaSlicer and Bambu Studio. `.bgcode` is not accepted. Rejected, among others: plain-text `.gcode` with several nozzles or filaments, absolute extrusion, non-rectangular beds, unsupported firmwares, belt and pellet printers, and profiles that push extra filament on deretraction (`retract_restart_extra` other than 0).
+Accepted formats: `.gcode.3mf` from Bambu Studio and OrcaSlicer, and plain-text `.gcode` from PrusaSlicer (2.x, and 3.0 as read in 3.0.0-alpha15, synthetic files only), OrcaSlicer and Bambu Studio. `.bgcode` is not accepted. Rejected, among others: plain-text `.gcode` with several nozzles or filaments, absolute extrusion, non-rectangular beds, unsupported firmwares, belt and pellet printers, and profiles that push extra filament on deretraction (`retract_restart_extra` other than 0).
 
 ### Bambu Lab profile coverage
 
@@ -211,7 +211,7 @@ Generating a plate says nothing about the slicer or the printer: no generated pl
 ## Privacy
 
 - Your file is processed **in your browser**: it is not uploaded to any server. No accounts, no Bambu cloud, no credentials.
-- So you can reload the page, the whole file **is kept in your browser for up to 30 days** (after that, it is deleted the next time you open the app). Your choices and marks, and the history of recent plates (up to 20), are kept there too and **do not expire by themselves**. “Forget my data” erases everything but language and theme: press it on a shared computer.
+- So you can reload the page, the whole file **is kept in your browser for up to 30 days** (after that, it is deleted the next time you open the app). Your choices and marks, and the history of recent plates (up to 20), are kept there too and **do not expire by themselves**, unless the browser deletes them: Safari deletes a site's data after 7 days of use without visiting it ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)). “Forget my data” erases everything but language and theme: press it on a shared computer.
 - The command line only works with local files.
 
 ---
@@ -297,7 +297,7 @@ A report of a real print (with photos) is the most useful contribution. For code
 
 ## License and credits
 
-Copyright (C) 2026 Mario Martin. Free software under the [GNU AGPL v3](LICENSE) (AGPL-3.0-only), with no warranty of any kind.
+Copyright (C) 2026 Mario Martin. Free software under the [GNU AGPL v3](LICENSE) (AGPL-3.0-only), with no warranty of any kind. The Buy Me a Coffee button and cup (`docs/img/buymeacoffee.png`, `web/src/bmc-cup.svg`) are trademarks of their owner, are excluded from the AGPL and are used under its terms.
 
 - Dependencies: fflate, js-md5 and qrcode-generator (MIT).
 - Development: Vite, Vitest, fast-check and @types/node (MIT); TypeScript and Playwright (Apache-2.0).

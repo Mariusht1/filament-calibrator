@@ -12,7 +12,7 @@ import { SAFE_Z } from '../src/generate.ts';
 import { validateGcode } from '../src/validate.ts';
 import { PlanError, plateFootprint } from '../src/plan.ts';
 import { contextFromConfig, dbl, evalExpression, expandTemplate, formatDouble, int, str, TemplateError, vec, type Context } from '../src/bambu/template.ts';
-import { SLICED_START, START_TEMPLATE, syntheticTemplate, type SyntheticOpts } from './helpers/synthetic.ts';
+import { LAYER_TEMPLATE, SLICED_START, START_TEMPLATE, syntheticTemplate, type SyntheticOpts } from './helpers/synthetic.ts';
 
 const ctxOf = (o: Record<string, unknown>): Context => contextFromConfig(o);
 
@@ -69,6 +69,19 @@ describe('intérprete de plantillas', () => {
     expect(evalExpression('nozzle_diameter == 0.4', ctx)).toEqual({ k: 'b', v: true });
   });
 
+  it('igualdad entre reales con tolerancia, round() que aleja de cero y nada que se escribiría «1e+06», como Bambu Studio', () => {
+    const z = ctxOf({ layer_z: '0.6' });
+    expect(expandTemplate('{if layer_z - 0.2 == 0.4}si{else}no{endif}', z)).toBe('si');
+    expect(expandTemplate('{if layer_z - 0.2 != 0.4}si{else}no{endif}', z)).toBe('no');
+    expect(evalExpression('round(-0.5)', ctx)).toEqual(int(-1));
+    expect(evalExpression('round(-2.5)', ctx)).toEqual(int(-3));
+    expect(evalExpression('round(-0.4)', ctx)).toEqual(int(0));
+    expect(evalExpression('round(2.5)', ctx)).toEqual(int(3));
+    expect(() => expandTemplate('{999999.0 + 0.6}', ctx)).toThrow(TemplateError);
+    expect(() => expandTemplate('{1000000.0 - 0.5}', ctx)).toThrow(TemplateError);
+    expect(expandTemplate('{999999.0 + 0.4}', ctx)).toBe('999999');
+  });
+
   it('un índice fuera de rango devuelve el primer elemento (comprobado con archivo real)', () => {
     expect(evalExpression('nozzle_temperature_initial_layer[first_filaments[0]]', ctx)).toEqual(int(220));
   });
@@ -99,6 +112,10 @@ describe('intérprete de plantillas', () => {
     // (flush_volumetric_speeds no es una opción: la crea el generador y la calculamos nosotros, también real.)
     for (const k of ['filament_max_volumetric_speed', 'nozzle_diameter', 'filament_density']) expect(FLOAT_OPTIONS.has(k), k).toBe(true);
     for (const k of ['nozzle_temperature', 'curr_bed_type']) expect(FLOAT_OPTIONS.has(k), k).toBe(false);
+    // Las 12 de límites por eje, registradas en un bucle (PrintConfig.cpp:5219-5267 de BS-2273), también.
+    for (const ax of 'xyze') for (const k of ['speed', 'acceleration', 'jerk']) expect(FLOAT_OPTIONS.has(`machine_max_${k}_${ax}`), `${k}_${ax}`).toBe(true);
+    expect(expandTemplate('{machine_max_speed_x[0]/4}', contextFromConfig({ machine_max_speed_x: ['500', '200'] }, FLOAT_OPTIONS))).toBe('125');
+    expect(expandTemplate('{machine_max_speed_x[0]/3}', contextFromConfig({ machine_max_speed_x: ['500', '200'] }, FLOAT_OPTIONS))).toBe('166.667');
   });
 
   it('falla ante lo que no entiende en lugar de suponer', () => {
@@ -151,6 +168,15 @@ describe('.gcode.3mf', () => {
     expect(() => readEntries(syntheticTemplate(), 10)).toThrow(/demasiado/);
   });
 
+  it('un ZIP que declara más de 500 MB descomprimidos se rechaza por tamaño', () => {
+    const z = zipSync({ 'a.gcode': [strToU8('G1'), { level: 0 }] });
+    const v = new DataView(z.buffer, z.byteOffset, z.byteLength);
+    // Tamaño sin comprimir en la cabecera local (+22) y en el directorio central (+24): 600 MB.
+    v.setUint32(22, 6e8, true);
+    for (let i = 0; i < z.length - 4; i++) if (v.getUint32(i, true) === 0x02014b50) v.setUint32(i + 24, 6e8, true);
+    expect(() => readEntries(z)).toThrow(/demasiado al descomprimirlo/);
+  });
+
   it('PNG con firma y dimensiones correctas', () => {
     const png = encodePng(2, 3, new Uint8Array(2 * 3 * 4));
     expect([...png.subarray(0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -196,6 +222,25 @@ describe('modo plantilla (archivo sintético)', () => {
     expect(tpl.postStart).toEqual(['; MACHINE_START_GCODE_END', '; filament start gcode', 'M106 S0']);
     expect(tpl.preEnd).toEqual(['; MACHINE_END_GCODE_START', '; filament end gcode']);
     expect(tpl.postEnd).toEqual(['M73 P100 R0']);
+  });
+
+  it('una placa ya generada por la herramienta no vale como plantilla', () => {
+    const first = generateBambu(loadTemplate(syntheticTemplate()), { temps: [220] });
+    expect(() => loadTemplate(first.file!)).toThrow(/ya es una placa generada/);
+  });
+
+  it('la línea del laminador se recorta a 200 caracteres', () => {
+    const e = readEntries(syntheticTemplate());
+    const g = strFromU8(e['Metadata/plate_1.gcode']).replace('; BambuStudio 00.00.00.00', '; BambuStudio 00.00.00.00' + ' '.repeat(5000) + 'x');
+    expect(loadTemplate(zipSync({ ...e, 'Metadata/plate_1.gcode': strToU8(g) })).check.producer.length).toBe(200);
+  });
+
+  it('solo la placa 1: el G-code de otra placa se rechaza, también si es la única', () => {
+    const e = readEntries(syntheticTemplate());
+    const zip = (x: Record<string, Uint8Array>) => zipSync(x);
+    expect(() => loadTemplate(zip({ ...e, 'Metadata/plate_2.gcode': e['Metadata/plate_1.gcode'] }))).toThrow(/otra placa \(plate_2\.gcode\)/);
+    const moved = Object.fromEntries(Object.entries(e).map(([k, v]) => [k.replace('plate_1.', 'plate_2.'), v]));
+    expect(() => loadTemplate(zip(moved))).toThrow(/otra placa \(plate_2\.gcode\).*placa 1/);
   });
 
   it('solo admite el dialecto marlin de Bambu: con otro firmware, M900 no fijaría K', () => {
@@ -301,6 +346,22 @@ describe('modo plantilla (archivo sintético)', () => {
     expect(() => loadTemplate(syntheticTemplate({ config: sinAltura, slicedStart: o.slicedStart }))).toThrow(/hold_chamber_temp_for_flat_print/);
   });
 
+  it('no copia movimientos de la pieza original que rodean al inicio y al final', () => {
+    const tpl = loadTemplate(syntheticTemplate({ slicedStart: ['G1 X1.234 Y5.678 F600', ...SLICED_START], slicedEnd: [';===== fin de prueba =====', 'G1 Z20.5 F900', '', 'G1 Z120 F600', '', 'M104 S0', 'G0 X8.765 Y4.321'] }));
+    const g = generateBambu(tpl, { temps: [220] }).gcode;
+    expect(g).not.toContain('X1.234 Y5.678');
+    expect(g).not.toContain('X8.765 Y4.321');
+  });
+
+  it('rechaza una plantilla sin la holgura del cabezal', () => {
+    expect(() => loadTemplate(syntheticTemplate({ config: { extruder_clearance_max_radius: undefined } }))).toThrow(/holgura/);
+  });
+
+  it('rechaza un cambio de capa que no reproduce el del archivo', () => {
+    const layer = LAYER_TEMPLATE.replace('M991 S0', 'M991 S1');
+    expect(() => loadTemplate(syntheticTemplate({ config: { layer_change_gcode: layer } }))).toThrow(/cambio de capa/);
+  });
+
   it('con dos boquillas y un cambio de capa que usa current_nozzle_id, rechaza si el archivo no dice con cuál se imprimió', () => {
     const layer = '; layer num/total_layer_count: {layer_num+1}/[total_layer_count]\nM73 L{layer_num+1}\nM991 S0 P{layer_num}{if layer_num == 3}\nM106 P{current_nozzle_id} S10{endif}\n';
     // El inicio no distingue la boquilla: las dos candidatas lo reproducen, pero el cambio de capa diría otra cosa.
@@ -308,6 +369,17 @@ describe('modo plantilla (archivo sintético)', () => {
     expect(() => loadTemplate(syntheticTemplate({ config: dual }))).toThrow(/más de una boquilla/);
     // Con una sola boquilla no hay duda.
     expect(() => loadTemplate(syntheticTemplate({ config: { layer_change_gcode: layer } }))).not.toThrow();
+  });
+
+  it('con initial_layer_acceleration 0, la primera capa lleva la aceleración por defecto, como Bambu Studio', () => {
+    const firstLayerAccel = (v: string) => {
+      const g = strFromU8(readEntries(generateBambu(loadTemplate(syntheticTemplate({ config: { initial_layer_acceleration: v } })), { temps: [220] }).file!)['Metadata/plate_1.gcode']).split('\n');
+      const body = g.slice(g.indexOf('; CALIB_BODY_START'));
+      const second = body.findIndex((l, i) => l === '; CHANGE_LAYER' && body.slice(0, i).includes('; CHANGE_LAYER'));
+      return body.slice(0, second).filter((l) => l.startsWith('M204'));
+    };
+    expect(firstLayerAccel('500')).toEqual(['M204 S500']);
+    expect(firstLayerAccel('0')).toEqual(['M204 S10000']);
   });
 
   it('cuerpo como Bambu Studio: aceleración de la pared exterior en los chevrons y ventilador auxiliar desde la capa que pide el perfil', () => {
@@ -790,6 +862,23 @@ describe('modo plantilla (archivo sintético)', () => {
     expect(generateBambu(tpl, {}).validation.errors).toEqual([]);
     const cold = loadTemplate(syntheticTemplate({ modelId: 'C13', config: { nozzle_temperature_range_low: ['330'], nozzle_temperature_range_high: ['350'] } }));
     expect(() => generateBambu(cold, {})).toThrow(/330 °C.*320 °C/);
+  });
+
+  // Cifras copiadas de docs/FUENTES.md y docs/INVESTIGACION.md §5.4: una errata en la tabla de límites tiene que romper esto.
+  it.each([
+    ['BL-P001', 300, 120, 32],
+    ['N1', 300, 80, 28],
+    ['N2S', 300, 100, 28],
+    ['O1D', 350, 120, 40],
+    ['C13', 320, 110, null],
+    ['C12', 300, 100, null],
+    ['C11', 300, 100, null],
+    ['BL-P002', 300, null, null],
+    ['N11', 300, 110, null],
+    ['N7', 300, 110, null],
+    ['N6', 300, 120, null],
+  ] as const)('límites de %s: boquilla %s, cama %s, caudal %s', (modelId, maxNozzleTemp, maxBedTemp, maxVolumetric) => {
+    expect(loadTemplate(syntheticTemplate({ modelId })).printer).toMatchObject({ maxNozzleTemp, maxBedTemp, maxVolumetric });
   });
 
   it('un printer_model_id que coincide con una clave heredada (constructor, __proto__) no trae límites', () => {

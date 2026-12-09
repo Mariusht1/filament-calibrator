@@ -92,6 +92,7 @@ function syntheticPrusa(config: Record<string, string> = {}, edit: (lines: strin
       'M555 X{first_layer_print_min[0]} Y{first_layer_print_min[1]} W{(first_layer_print_max[0]) - (first_layer_print_min[0])}\\nM140 S[first_layer_bed_temperature]\\nM109 S{first_layer_temperature[0]}\\nG28\\nG1 X10 Y-3 Z0.2 F600',
     temperature: '215',
     use_relative_e_distances: '1',
+    use_volumetric_e: '0',
     z_offset: '0',
     ...config,
   };
@@ -193,6 +194,29 @@ describe('plantilla de PrusaSlicer (sintética)', () => {
   it('PrusaSlicer 3.0: el JSON no enmascara un fin distinto', () => {
     const edit = (l: string[]) => withJson()(l.map((x) => (x === 'M104 S0' ? 'M104 S1' : x)));
     expect(() => loadPrusaTemplate(syntheticPrusa({}, edit))).toThrow(/reproducir el fin/);
+  });
+
+  it('no copia un movimiento de la pieza original que sigue al inicio', () => {
+    const edit = (l: string[]) => l.flatMap((x) => (x === 'M572 S0.04' ? [x, 'G1 X1.234 Y5.678 F600'] : [x]));
+    expect(generatePrusa(loadPrusaTemplate(syntheticPrusa({}, edit))).gcode).not.toContain('X1.234 Y5.678');
+  });
+
+  it('rechaza un cambio de capa que no reproduce el del archivo, antes o después del cambio de Z', () => {
+    // La segunda capa: ';BEFORE_LAYER_CHANGE', 'G92 E0.0', ';0.4', 'G1 Z.4', ';AFTER_LAYER_CHANGE', ';0.4'.
+    const at = (from: string, k: number) => (l: string[]) => l.map((x, i) => (i === l.indexOf(from) + k ? ';OTRA' : x));
+    expect(() => loadPrusaTemplate(syntheticPrusa({}, at(';BEFORE_LAYER_CHANGE', 1)))).toThrow(/cambio de capa/);
+    expect(() => loadPrusaTemplate(syntheticPrusa({}, at(';AFTER_LAYER_CHANGE', 1)))).toThrow(/cambio de capa/);
+  });
+
+  it('una placa ya generada por la herramienta no vale como plantilla', () => {
+    const first = generatePrusa(loadPrusaTemplate(syntheticPrusa()));
+    expect(() => loadPrusaTemplate(first.gcode)).toThrow(/ya es una placa generada/);
+  });
+
+  it('texto del archivo con tope: línea del laminador de 200 caracteres y bed_shape de 500', () => {
+    const long = loadPrusaTemplate(syntheticPrusa({}, (l) => [l[0] + ' on' + ' '.repeat(5000) + 'x', ...l.slice(1)]));
+    expect(long.check.producer.length).toBe(200);
+    expect(() => loadPrusaTemplate(syntheticPrusa({ bed_shape: '1'.repeat(501) }))).toThrow(/más de 500 caracteres/);
   });
 
   it('rechaza un archivo de una sola capa que trae plantillas de cambio de capa sin poder contrastarlas', () => {
@@ -530,6 +554,11 @@ describe('reglas de impresoras (Prusa)', () => {
   it('rechaza la extrusión absoluta o sin clave', () => {
     expect(() => loadPrusaTemplate(syntheticPrusa({ use_relative_e_distances: '0' }))).toThrow(/extrusión relativa/);
     expect(() => loadPrusaTemplate(syntheticPrusa({}, noKey('use_relative_e_distances')))).toThrow(/extrusión relativa/);
+  });
+
+  it('rechaza la extrusión volumétrica o sin clave', () => {
+    expect(() => loadPrusaTemplate(syntheticPrusa({ use_volumetric_e: '1' }))).toThrow(/use_volumetric_e/);
+    expect(() => loadPrusaTemplate(syntheticPrusa({}, noKey('use_volumetric_e')))).toThrow(/use_volumetric_e/);
   });
 
   it('rechaza la Z desplazada (z_offset distinto de 0) o sin clave', () => {

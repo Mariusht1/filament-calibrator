@@ -21,6 +21,9 @@ export function explain(e: unknown, lang: Lang): string {
   return `${t(lang, key)} ${t(lang, 'errDetail', { msg: e.message })}`;
 }
 
+/** El mensaje del núcleo cuando `explain` lo deja como detalle en español dentro de un texto inglés; si no, null. */
+export const coreDetail = (e: unknown, lang: Lang): string | null => (e instanceof Error && explain(e, lang) !== e.message ? e.message : null);
+
 /** Errores del validador de una misma regla, en el orden en que aparecen. */
 export interface IssueGroup {
   code: string;

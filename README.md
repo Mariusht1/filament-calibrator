@@ -183,10 +183,10 @@ Tres niveles que no se mezclan ([docs/VALIDACION.md](docs/VALIDACION.md)): **pro
 | Bambu Lab H2D (`.gcode.3mf`) | Sí | Sí | Sí (versión anterior) | Una placa de una versión anterior con la boquilla 1, sin problemas; no demuestra que mida bien. Boquilla 2: no |
 | Otros modelos Bambu Lab | Solo núcleo y plantillas sintéticas | No | No | No |
 | Prusa XL, una herramienta (`.gcode` de PrusaSlicer 2.x) | Sí | Sí (un archivo) | No aplica; sin abrir en PrusaSlicer | No |
-| `.gcode` de PrusaSlicer 3.0 | Solo sintéticos | No | No | No |
+| `.gcode` de PrusaSlicer 3.0 (leído en 3.0.0-alpha15) | Solo sintéticos | No | No | No |
 | `.gcode` de texto de OrcaSlicer y Bambu Studio | Solo sintéticos | No | No | No |
 
-Formatos admitidos: `.gcode.3mf` de Bambu Studio y OrcaSlicer, y `.gcode` de texto de PrusaSlicer (2.x y 3.0), OrcaSlicer y Bambu Studio. No se admite `.bgcode`. Se rechazan, entre otros: `.gcode` de texto con varias boquillas o filamentos, extrusión absoluta, camas no rectangulares, firmwares sin soporte e impresoras de cinta o de granza, y perfiles que empujan filamento de más al desretraer (`retract_restart_extra` distinto de 0).
+Formatos admitidos: `.gcode.3mf` de Bambu Studio y OrcaSlicer, y `.gcode` de texto de PrusaSlicer (2.x, y 3.0 leído en 3.0.0-alpha15, solo con archivos sintéticos), OrcaSlicer y Bambu Studio. No se admite `.bgcode`. Se rechazan, entre otros: `.gcode` de texto con varias boquillas o filamentos, extrusión absoluta, camas no rectangulares, firmwares sin soporte e impresoras de cinta o de granza, y perfiles que empujan filamento de más al desretraer (`retract_restart_extra` distinto de 0).
 
 ### Cobertura de perfiles Bambu Lab
 
@@ -209,7 +209,7 @@ Generar una placa no dice nada sobre el laminador ni sobre la impresora: ninguna
 ## Privacidad
 
 - Tu archivo se procesa **en tu navegador**: no se sube a ningún servidor. Sin cuentas, sin nube de Bambu, sin credenciales.
-- Para que puedas recargar la página, el archivo completo **se guarda en tu navegador hasta 30 días** (pasado el plazo, se borra la próxima vez que abras la web). Lo que eliges y marcas, y el historial de las últimas placas (hasta 20), también se guardan ahí y **no caducan solos**. «Olvidar mis datos» lo borra todo salvo el idioma y el tema: púlsalo en un equipo ajeno.
+- Para que puedas recargar la página, el archivo completo **se guarda en tu navegador hasta 30 días** (pasado el plazo, se borra la próxima vez que abras la web). Lo que eliges y marcas, y el historial de las últimas placas (hasta 20), también se guardan ahí y **no caducan solos**, salvo que el navegador los borre: Safari borra los datos de una web tras 7 días de uso sin visitarla ([WebKit](https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/)). «Olvidar mis datos» lo borra todo salvo el idioma y el tema: púlsalo en un equipo ajeno.
 - La línea de órdenes trabaja solo con archivos locales.
 
 ---
@@ -293,7 +293,7 @@ Contar una impresión real (con fotos) es la aportación más útil. Para códig
 
 ## Licencia y créditos
 
-Copyright (C) 2026 Mario Martin. Software libre bajo [GNU AGPL v3](LICENSE) (AGPL-3.0-only), sin garantía de ningún tipo.
+Copyright (C) 2026 Mario Martin. Software libre bajo [GNU AGPL v3](LICENSE) (AGPL-3.0-only), sin garantía de ningún tipo. El botón y la taza de Buy Me a Coffee (`docs/img/buymeacoffee.png`, `web/src/bmc-cup.svg`) son marca de su titular, quedan fuera de la AGPL y se usan según sus términos.
 
 - Dependencias: fflate, js-md5 y qrcode-generator (MIT).
 - Desarrollo: Vite, Vitest, fast-check y @types/node (MIT); TypeScript y Playwright (Apache-2.0).

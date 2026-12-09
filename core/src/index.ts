@@ -13,7 +13,6 @@ export { legendMarkdown } from './legend.ts';
 export { profileOf, type ProfileValues } from './profile.ts';
 export { ICONS, iconSvg, type IconKey } from './icons.ts';
 export { decodeLink, encodeLink, linkId, plateCode, plateNumber, type PlateLink } from './link.ts';
-export { qrMatrix, qrSvg } from './qr.ts';
 export { extrusionLength, filamentArea } from './geom.ts';
 export { loadTemplate, generateBambu, verifyFile } from './bambu/assemble.ts';
 export type { BambuTemplate, BambuResult, BambuOptions } from './bambu/assemble.ts';

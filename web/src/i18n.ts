@@ -14,6 +14,7 @@ const en: Record<string, string> = {
   pick: 'Choose a File',
   repick: 'Use Another File',
   private: 'It is not sent anywhere: it is processed in your browser.',
+  noJs: 'This site needs JavaScript: without it, choosing a file does nothing.',
   howTitle: 'How to get the file',
   how1: 'Pick the printer, the plate and the filament in your slicer.',
   how2: 'Slice a small part and export it: .gcode.3mf or text .gcode, no binary G-code.',
@@ -37,13 +38,13 @@ const en: Record<string, string> = {
   generate: 'Generate Again',
   s3: 'Your Plate',
   download: 'Download .gcode.3mf',
-  legend: 'Download Reading Sheet',
+  legend: 'Download Reading Sheet (Spanish)',
   sendtitle: 'How to Send It',
   send1: 'Open the file in Bambu Studio and check the preview.',
   send2: 'Press “Print plate” with “Flow Dynamics Calibration” unticked and timelapse off.',
   send3: 'Stay by the printer during the start and the first layers.',
   footer: 'Free software (AGPL-3.0). No accounts, no server.',
-  remember: 'Your whole file and your choices are remembered only in this browser. The file expires after 30 days; your choices, your marks and the plate history do not expire by themselves. They are not sent anywhere. If this is not your computer, press “Forget my data”.',
+  remember: 'Your whole file and your choices are remembered only in this browser. The file expires after 30 days; your choices, your marks and the plate history do not expire by themselves, unless the browser deletes them (Safari does after 7 days of use without visiting this site). They are not sent anywhere. If this is not your computer, press “Forget my data”.',
   forget: 'Forget my data',
   s4: 'Read the Result',
   pTemps: 'The row that came out best',
@@ -53,9 +54,9 @@ const en: Record<string, string> = {
   pPa: 'The best K chevron',
   hPa: 'The one with the sharpest corner and fewest defects: no bulge and no gap at the tip. Labels are K ×1000.',
   pVol: 'The last good flow bar',
-  hVol: 'From left to right, the last one with an even surface, before gaps or matte areas show up.',
+  hVol: 'From left to right, the last one with an even surface, before gaps or matte areas show up. If any flow has decimals, the label is the value ×10.',
   pRetract: 'The best retraction band on the tower',
-  hRetract: 'A single tower with one band per retraction, bottom to top, separated by a groove: look for the band with the least stringing between the two pillars. The height of each band is on the reading sheet.',
+  hRetract: 'A single tower with one band per retraction, bottom to top, separated by a groove: look for the band with the least stringing between the two pillars. The height of each band is on the full-size sheet.',
   skTemp1: 'poor bonding',
   skOk: 'good',
   skTemp2: 'stringing',
@@ -89,6 +90,10 @@ const en: Record<string, string> = {
   findLabel: 'Its number (4 or 8 digits). Only the last 20 plates of this browser.',
   findGo: 'Open plate',
   platesTitle: 'History: open another plate',
+  // Bandas de la torre en el dibujo de la portada
+  plBand1: '0.2',
+  plBand2: '0.8',
+  plBand3: '1.6',
 };
 
 const runtime: Record<Lang, Record<string, string>> = {
@@ -105,14 +110,14 @@ const runtime: Record<Lang, Record<string, string>> = {
     reading: 'Leyendo el archivo…',
     generating: 'Generando…',
     ok: 'Validación de seguridad correcta. Sin probar aún en impresora.',
-    blocked: 'La validación de seguridad ha fallado y la descarga está bloqueada. Cambia los valores marcados y genera de nuevo.',
+    blocked: 'La validación de seguridad ha fallado y la descarga está bloqueada. Si los errores de abajo vienen de tus valores, cámbialos y genera de nuevo; si no, este perfil todavía no se admite.',
     stale: 'Has cambiado los valores y esta placa ya no los refleja: la descarga está bloqueada. Pulsa «Generar de nuevo» para obtener la placa nueva.',
     oneFile: 'Suelta un solo archivo. No se ha abierto ninguno.',
     stRows: 'filas',
     stFil: 'm de filamento',
     stTime: 'min de movimiento, sin calentamientos',
     stZ: 'mm de alto',
-    badList: 'Escribe números separados por comas, por ejemplo: {example}',
+    badList: 'Separa los valores con coma y espacio (o con punto y coma), por ejemplo: {example}',
     unknown: 'No reconozco este archivo. Admite el archivo de placa laminada (.gcode.3mf) o el G-code de texto (.gcode, no .bgcode) que exporta tu laminador.',
     md5Bad: 'La suma MD5 que guarda tu archivo no coincide con su G-code: puede estar dañado o editado a mano. Vuelve a exportarlo desde el laminador.',
     tooBig: 'El archivo pasa de 300 MB y no se lee. Lamina una pieza pequeña: solo hacen falta el inicio, el final y los ajustes.',
@@ -145,7 +150,7 @@ const runtime: Record<Lang, Record<string, string>> = {
     restored: 'recuperado de tu navegador',
     refineReady: 'Valores de afinado cargados en el paso 2. Revisa la vista previa y descarga.',
     noStorage: 'Tu navegador no deja guardar datos: los resultados valen mientras no cierres ni recargues esta pestaña.',
-    refineLater: 'Valores de afinado guardados. Suelta de nuevo tu archivo y se cargarán solos.',
+    refineLater: 'Valores de afinado guardados en este navegador. Suelta aquí tu archivo y se cargarán solos; en otro equipo hay que marcar las fichas otra vez.',
     doc: 'Calibrador de filamento',
     // --- Extremos e historial (paso 4) ---
     edge: 'Has marcado un extremo de la placa en: {tests}. El óptimo puede estar fuera del rango probado; la placa de afinado se desplaza hacia ese lado.',
@@ -157,7 +162,8 @@ const runtime: Record<Lang, Record<string, string>> = {
     findMany: 'Hay {n} placas con el nº {code}. Elige la tuya:',
     // Número de placa y QR
     plateNo: 'Placa nº {code}',
-    readLink: 'Placa nº {code}, abierta desde su enlace. Marca lo que mejor ha salido; para preparar la placa de afinado, pulsa el botón de abajo y suelta el archivo laminado con el que la hiciste.',
+    whereLink: 'Van en los ajustes del filamento de tu laminador; el enlace no dice cuál, así que los nombres de cada ajuste se ven al soltar aquí el archivo laminado de la placa. Valores sin contrastar aún con una impresión real.',
+    readLink: 'Placa nº {code}, abierta desde su enlace. Marca lo que mejor ha salido; para preparar la placa de afinado, pulsa el botón de abajo y suelta aquí el archivo laminado con el que la hiciste. Lo marcado se guarda solo en este navegador.',
     qrAlt: 'Código QR con el enlace a la placa nº {code}',
   },
   en: {
@@ -173,7 +179,7 @@ const runtime: Record<Lang, Record<string, string>> = {
     reading: 'Reading the file…',
     generating: 'Generating…',
     ok: 'Safety validation passed. Not yet tested on a printer.',
-    blocked: 'Safety validation failed and the download is blocked. Change the flagged values and generate again.',
+    blocked: 'Safety validation failed and the download is blocked. If the errors below come from your values, change them and generate again; if not, this profile is not supported yet.',
     stale: 'You changed the values and this plate no longer reflects them: the download is blocked. Press “Generate Again” to get the new plate.',
     oneFile: 'Drop a single file. None was opened.',
     'err-plan': 'The plate could not be planned with these settings and this printer’s limits, so nothing was generated.',
@@ -186,8 +192,8 @@ const runtime: Record<Lang, Record<string, string>> = {
     stFil: 'm of filament',
     stTime: 'min of motion, heating not included',
     stZ: 'mm tall',
-    badList: 'Enter numbers separated by commas, for example: {example}',
-    unknown: 'This file is not recognised. It accepts the plate sliced file (.gcode.3mf) or the text G-code (.gcode, not .bgcode) exported by your slicer.',
+    badList: 'Separate the values with a comma and a space (or with a semicolon), for example: {example}',
+    unknown: 'This file is not recognised. This tool accepts the plate sliced file (.gcode.3mf) or the text G-code (.gcode, not .bgcode) exported by your slicer.',
     md5Bad: 'The MD5 checksum stored in your file does not match its G-code: it may be damaged or edited by hand. Export it again from the slicer.',
     tooBig: 'The file is over 300 MB and is not read. Slice a small part: only the start, the end and the settings are needed.',
     tplHelp: 'Slice a small part in your slicer for your printer and export the sliced file again.',
@@ -219,7 +225,7 @@ const runtime: Record<Lang, Record<string, string>> = {
     restored: 'restored from your browser',
     refineReady: 'Fine-tuning values loaded in step 2. Check the preview and download.',
     noStorage: 'Your browser will not store data: results last only until you close or reload this tab.',
-    refineLater: 'Fine-tuning values saved. Drop your file again and they will load by themselves.',
+    refineLater: 'Fine-tuning values saved in this browser. Drop your file here and they will load by themselves; on another computer you have to mark the chips again.',
     doc: 'Filament calibrator',
     // --- Extremos e historial (paso 4) ---
     edge: 'You marked an end of the plate in: {tests}. The best value may be outside the tested range; the fine-tuning plate shifts towards that side.',
@@ -230,10 +236,11 @@ const runtime: Record<Lang, Record<string, string>> = {
     findNone: 'Plate no. {code} is not in this browser: only the last 20 plates generated here are kept. If you generated it on another computer or browser, look for it there.',
     findMany: 'There are {n} plates with no. {code}. Choose yours:',
     plateNo: 'Plate no. {code}',
-    readLink: 'Plate no. {code}, opened from its link. Mark what came out best; to prepare the fine-tuning plate, press the button below and drop the sliced file you made it with.',
+    whereLink: 'They go in the filament settings of your slicer; the link does not say which one, so the name of each setting shows once you drop the plate’s sliced file here. Values not yet checked against a real print.',
+    readLink: 'Plate no. {code}, opened from its link. Mark what came out best; to prepare the fine-tuning plate, press the button below and drop here the sliced file you made it with. Your marks are saved only in this browser.',
     qrAlt: 'QR code with the link to plate no. {code}',
     'w-qr-no-link': 'Some value has too many decimals for the link: there is no QR code on screen or on the sheet (the plate number is printed).',
-    // Avisos destacados del núcleo, por código (ver PROMINENT en main.ts). El detalle va en la hoja de lectura, en español.
+    // Avisos destacados del núcleo, por código (ver prominentCodes). El detalle va en la hoja de lectura, en español.
     'w-trimmed': 'The matrix did not fit on the bed and was trimmed: check the preview.',
     'w-tower-behind': 'The tower did not fit to the right of the rows and was placed behind them.',
     'w-retract-trimmed': 'The tower has a height limit, so some retraction bands were dropped.',
@@ -243,6 +250,8 @@ const runtime: Record<Lang, Record<string, string>> = {
     'w-bed-over-printer': 'The filament asks for a bed temperature above the printer maximum: the download will be blocked.',
     'w-needs-hardened': 'This filament asks for a hardened nozzle.',
     'w-aux-fan': 'Your profile uses the auxiliary fan and the plate does not turn it on (its settings cannot be reproduced): you calibrate with less cooling than you print with.',
+    'w-no-timelapse': 'The file has no timelapse G-code: start it with timelapse turned off.',
+    'w-disable-flow-cali': 'Start it with “Flow Dynamics Calibration” unticked, so the printer does not replace the K values of the test.',
     'w-no-cruise': 'The highest volumetric flows do not reach cruise speed: read those bars as a rough guide.',
   },
 };
@@ -280,7 +289,7 @@ Object.assign(en, {
   shK: 'K',
   shVol: 'Volumetric flow (mm³/s)',
   shRetract: 'Retraction, bottom to top',
-  shRuler: 'This ruler must measure 50 mm on paper. If it does not, print again at 100 % (no “Fit to page”).',
+  shRuler: 'This ruler must measure 50 mm on paper. If it does not, print again at 100% (no “Fit to page”).',
 });
 Object.assign(runtime.es, { shTile: 'Hoja {i} de {n} de la placa nº {code}, a tamaño real. Recorta por la línea de puntos y une por las flechas.' });
 Object.assign(runtime.en, { shTile: 'Sheet {i} of {n} of plate no. {code}, full size. Cut along the dotted line and join at the arrows.' });
@@ -319,7 +328,7 @@ const text: Record<Lang, Record<string, string>> = {
     send1: 'Abre el archivo en tu laminador y comprueba la vista previa.',
     send2: 'Pásalo a la impresora como cualquier otro G-code.',
     where:
-      'Van en los ajustes del filamento de tu laminador; bajo cada valor está el nombre interno del ajuste. El K va en el G-code de inicio del filamento, con la orden de K de tu firmware. Valores sin contrastar aún con una impresión real.',
+      'Van en los ajustes del filamento de tu laminador; bajo cada valor está el nombre interno del ajuste. El K va en el ajuste pressure_advance del filamento; si tu laminador no lo tiene, en el G-code de inicio del filamento, con la orden de K de tu firmware. Valores sin contrastar aún con una impresión real.',
   },
   en: {
     disclaimer:
@@ -328,7 +337,7 @@ const text: Record<Lang, Record<string, string>> = {
     send1: 'Open the file in your slicer and check the preview.',
     send2: 'Send it to the printer like any other G-code.',
     where:
-      'They go in the filament settings of your slicer; the internal setting name is under each value. K goes in the filament start G-code, with the K command of your firmware. Values not yet checked against a real print.',
+      'They go in the filament settings of your slicer; the internal setting name is under each value. K goes in the filament pressure_advance setting; if your slicer does not have it, in the filament start G-code, with the K command of your firmware. Values not yet checked against a real print.',
   },
 };
 
@@ -353,6 +362,11 @@ export function t(lang: Lang, key: string, vars: Record<string, string | number>
   return runtime[lang][key].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k]));
 }
 
+// Avisos que el usuario debe ver siempre (el resto va a «Detalles técnicos»). Con un .gcode de texto, «Cómo enviarlo» no
+// habla de timelapse ni de Flow Dynamics: esos dos avisos, si el archivo los trae, también van a la vista.
+const PROMINENT = ['qr-no-link', 'trimmed', 'tower-behind', 'retract-trimmed', 'tower-cooling-unread', 'temp-out-of-range', 'temp-over-printer', 'bed-over-printer', 'needs-hardened', 'no-cruise', 'aux-fan'];
+export const prominentCodes = (brand: Brand): Set<string> => new Set(brand === 'text' ? [...PROMINENT, 'no-timelapse', 'disable-flow-cali'] : PROMINENT);
+
 /** Texto de un aviso del núcleo: en inglés, el general de su código; si no lo hay, el del núcleo antes que romper la vista. */
 export const warningText = (lang: Lang, w: { code: string; message: string }): string => (lang === 'en' && runtime.en[`w-${w.code}`]) || w.message;
 
@@ -360,6 +374,7 @@ export const warningText = (lang: Lang, w: { code: string; message: string }): s
 Object.assign(en, {
   version: 'Version',
   sourceCode: 'Source code',
+  licenses: 'Third-party licenses',
   coffee: 'Buy me a coffee',
   share: 'Image to Share',
 });

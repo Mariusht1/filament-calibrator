@@ -49,6 +49,8 @@ export function rectFill(b: GcodeBuilder, r: Rect, s: LineStyle, o: FillOpts): v
   const z = (o.alongX ? R.x1 : R.y1) - sp / 2;
   const lo = Math.min(a, z);
   const hi = Math.max(a, z);
+  // Una sola línea de longitud cero no rellena nada: solo llevaría la boquilla al centro sin extruir.
+  if (n === 1 && hi - lo < 1e-9) return;
   for (let i = 0; i < n; i++) {
     const c = (o.alongX ? R.y0 : R.x0) + sp * (i + 0.5);
     const from = i % 2 === 0 ? lo : hi;

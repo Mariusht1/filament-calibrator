@@ -62,8 +62,8 @@ const CELL = 0.5;
 const STEP = 0.25;
 const EPS = 1e-6;
 
-/** Órdenes que el simulador conoce y que no mueven ejes. */
-const PASSIVE = new Set(['M107', 'M106', 'M84', 'M400', 'M900', 'M572', 'G4', 'M73', 'M204', 'G21', 'M991']);
+/** Órdenes que el simulador conoce y que no mueven ejes. M84 (motores) y G4 (pausa) no: dentro del cuerpo no tienen sitio. */
+const PASSIVE = new Set(['M107', 'M106', 'M400', 'M900', 'M572', 'M73', 'M204', 'G21', 'M991', 'SET_PRESSURE_ADVANCE', 'SET_VELOCITY_LIMIT']);
 
 /**
  * Simula el G-code y comprueba que es seguro. Trabaja sobre el texto final, no sobre el plan:
@@ -177,6 +177,7 @@ export function validateGcode(gcode: string, ctx: ValidationContext): Validation
     else if (c === 'G92') {
       if ('E' in args) lastE = args.E;
       if ('X' in args || 'Y' in args || 'Z' in args) err('g92-xyz', lineNo, 'G92 sobre X/Y/Z no admitido.');
+      else if (inBody && !('E' in args)) err('g92-no-e', lineNo, 'G92 sin E dentro del cuerpo: puede fijar la posición de todos los ejes.');
     } else if (c === 'G28') {
       x = NaN;
       y = NaN;
@@ -191,6 +192,9 @@ export function validateGcode(gcode: string, ctx: ValidationContext): Validation
         stats.maxNozzleTemp = Math.max(stats.maxNozzleTemp, tN);
         if (printer.maxNozzleTemp !== null && tN > printer.maxNozzleTemp)
           err('nozzle-temp', lineNo, `Boquilla a ${tN} °C: supera el máximo del modelo (${printer.maxNozzleTemp} °C).`);
+        // Sin máximo del modelo, el del filamento, como en el plan (solo en el cuerpo: el inicio es de la máquina).
+        else if (inBody && printer.maxNozzleTemp === null && tN > material.tempMax)
+          err('nozzle-over-material', lineNo, `Boquilla a ${tN} °C: supera el máximo del filamento (${material.tempMax} °C) y no se conoce el del modelo.`);
       }
     } else if (c === 'M140' || c === 'M190') {
       const tB = c === 'M190' ? Math.max(args.S ?? -Infinity, args.R ?? -Infinity) : args.S;
@@ -224,6 +228,8 @@ export function validateGcode(gcode: string, ctx: ValidationContext): Validation
       }
       const movesXY = ('X' in args || 'Y' in args) && !(nxp === x && nyp === y);
       const movesZ = 'Z' in args && nzp !== z;
+      // Ni extrusión (sin XY no se mide el caudal) ni retracción (no se lleva la cuenta): no se simula.
+      if (inBody && !movesXY && movesZ && e !== 0) err('z-with-e', lineNo, 'Movimiento solo en Z con extrusión o retracción: no se simula.');
       const kind: SegKind = movesXY ? (e > EPS ? 'extrude' : 'travel') : movesZ ? 'z' : e < 0 ? 'retract' : 'unretract';
       const seg: Segment = { kind, x0: x, y0: y, z0: z, x1: nxp, y1: nyp, z1: nzp, e, f, line: lineNo, inBody, elemType, elemId };
       if (movesXY || movesZ || e !== 0) segments.push(seg);
@@ -253,7 +259,7 @@ export function validateGcode(gcode: string, ctx: ValidationContext): Validation
       z = nzp;
     } else if (inBody && (c === 'M220' || c === 'M221')) {
       if (args.S !== 100) err('speed-factor', lineNo, `${c} con S distinto de 100 (o sin S): cambia velocidad o caudal sin que se simule.`);
-    } else if (inBody && !PASSIVE.has(c) && !c.startsWith('SET_')) {
+    } else if (inBody && !PASSIVE.has(c)) {
       // Fuera del cuerpo (inicio y fin de máquina) hay decenas de órdenes propias del firmware.
       err('unsupported-command', lineNo, `Orden "${c}" no simulada dentro del cuerpo.`);
     }

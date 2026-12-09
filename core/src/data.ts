@@ -7,8 +7,8 @@ import { rect } from './geom.ts';
  *  - Geometría, velocidades, retracción, nozzle_height: perfiles de máquina BBL 02.09.00.83
  *    (%APPDATA%\BambuStudio\system\BBL\machine), herencia resuelta.
  *  - accel: default_acceleration de "0.20mm Standard @BBL <modelo>".
- *  - maxNozzleTemp / maxBedTemp / maxVolumetric: fichas oficiales de bambulab.com (29-11-2026).
- *    null = SIN VERIFICAR (no hay ficha localizada).
+ *  - maxNozzleTemp / maxBedTemp: fichas oficiales de bambulab.com (29-11-2026); null = SIN VERIFICAR (no hay ficha localizada).
+ *  - maxVolumetric: SIN VERIFICAR (no consta de qué ficha sale, salvo el de H2D; docs/FUENTES.md).
  */
 
 const RETRACT_XP: Record<string, number> = { '0.2': 0.4, '0.4': 0.8, '0.6': 1.4, '0.8': 3 };

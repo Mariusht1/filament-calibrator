@@ -248,6 +248,8 @@ export function resolvePlan(input: CalibInput): Plan {
   // La lista por defecto no pasa del máximo de la impresora.
   const temps = [...(input.temps ?? defaultTemps({ ...material, tempMax: Math.min(material.tempMax, top) }))];
   checkList('temps', temps, 1);
+  // La orden redondea a entero y la hoja no: con decimales saldrían filas iguales rotuladas como distintas.
+  if (temps.some((t) => !Number.isInteger(t))) throw new PlanError('Las temperaturas deben ser números enteros.');
   const towerTemp = on('retract') ? (input.towerTemp ?? temps[0]) : null;
   if (towerTemp !== null && !temps.includes(towerTemp)) throw new PlanError(`La temperatura de la torre (${towerTemp} °C) no está en la lista de temperaturas.`);
   for (const t of temps) {
@@ -297,8 +299,10 @@ export function resolvePlan(input: CalibInput): Plan {
   // --- Velocidades, limitadas por la máquina y por el caudal del material ---
   const speeds: Speeds = { ...BASE_SPEEDS, ...input.speeds };
   const capXY = printer.maxSpeedXY;
+  // El caudal lo limita el menor de los dos máximos: el del filamento y el del hotend, si se conoce.
+  const Mcap = Math.min(M, printer.maxVolumetric ?? M);
   // Los parches de flujo m se imprimen a la misma velocidad con m veces el caudal: el tope cuenta el mayor.
-  const capVol = M / (lineW * layerH * Math.max(1, ...(on('flow') ? flowMults : [])));
+  const capVol = Mcap / (lineW * layerH * Math.max(1, ...(on('flow') ? flowMults : [])));
   for (const k of ['firstLayer', 'normal', 'pa', 'travel'] as const) {
     if (speeds[k] > capXY) {
       warn('speed-clamped', `Velocidad "${k}" recortada de ${speeds[k]} a ${capXY} mm/s (máximo del modelo).`);
@@ -308,12 +312,12 @@ export function resolvePlan(input: CalibInput): Plan {
   for (const k of ['firstLayer', 'normal', 'pa'] as const) {
     if (speeds[k] > capVol) {
       const v = Math.floor(capVol);
-      warn('speed-clamped-flow', `Velocidad "${k}" recortada de ${speeds[k]} a ${v} mm/s para no superar ${M} mm³/s del material.`);
+      warn('speed-clamped-flow', `Velocidad "${k}" recortada de ${speeds[k]} a ${v} mm/s para no superar ${Mcap} mm³/s${Mcap < M ? ' del hotend' : ' del material'}.`);
       speeds[k] = v;
     }
   }
   const purgeW = 2 * nozzle;
-  speeds.purge = Math.min(speeds.purge, Math.max(1, Math.floor(M / (purgeW * firstLayerH))));
+  speeds.purge = Math.min(speeds.purge, Math.max(1, Math.floor(Mcap / (purgeW * firstLayerH))));
   speeds.z = Math.min(speeds.z, printer.maxSpeedZ);
 
   // --- Prueba de caudal ---
@@ -413,7 +417,8 @@ export function resolvePlan(input: CalibInput): Plan {
     if ((tooWide || drop < 0) && canNarrow) {
       // Se quita de donde más columnas sobran.
       const which = slack.indexOf(Math.max(...slack));
-      if (which === 0) plan.paValues = resample(plan.paValues, plan.paValues.length - 1, 3);
+      // A milésimas, un rango estrecho repite valores: dos chevrons iguales no dicen nada.
+      if (which === 0) plan.paValues = [...new Set(resample(plan.paValues, plan.paValues.length - 1, 3))];
       else if (which === 1) plan.flowMults = trimEnds(plan.flowMults, plan.flowMults.length - 1);
       else plan.volFlows = resample(plan.volFlows, plan.volFlows.length - 1, 1);
     } else if (drop >= 0) {
@@ -430,6 +435,8 @@ export function resolvePlan(input: CalibInput): Plan {
   if (plan.flowMults.length < base.flow) trimmed.push(`parches de flujo ${base.flow} → ${plan.flowMults.length}`);
   if (plan.paValues.length < base.pa) trimmed.push(`chevrons de K ${base.pa} → ${plan.paValues.length} (K reubicados a milésimas, igual que sus etiquetas)`);
   if (plan.volFlows.length < base.vol) trimmed.push(`barras de caudal ${base.vol} → ${plan.volFlows.length}`);
+  if (on('pa') && new Set(plan.paValues.map((k) => Math.round(k * 1000))).size < plan.paValues.length)
+    warn('pa-labels-repeated', 'Hay chevrons de K con el mismo rótulo (se rotula en milésimas): distínguelos por su posición; la hoja trae el valor exacto de cada uno.');
   if (trimmed.length > 0) warn('trimmed', `La matriz no cabía y se ha recortado: ${trimmed.join('; ')}.`);
   if (placed.towerPlace === 'behind' && on('retract')) warn('tower-behind', 'La torre no cabía a la derecha de las filas y se ha colocado detrás.');
 

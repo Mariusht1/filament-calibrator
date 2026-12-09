@@ -38,15 +38,15 @@
           <option value="light" data-i18n="themeLight">Claro</option>
           <option value="dark" data-i18n="themeDark">Oscuro</option>
         </select>
-        <button type="button" id="lang" class="quiet" aria-label="Switch to English">EN</button>
+        <button type="button" id="lang" class="quiet" aria-label="Switch to English" lang="en">EN</button>
       </div>
     </header>
 
     <main id="main">
-      <nav id="steps" class="steps" aria-labelledby="steps-title" hidden>
+      <nav id="steps" class="steps" aria-labelledby="steps-title">
         <span id="steps-title" class="vh" data-i18n="stepsTitle">Pasos</span>
         <ol>
-          <li><span class="st-n" aria-hidden="true">1</span> <span data-i18n="st1">Archivo</span> <span class="vh st-s"></span></li>
+          <li data-st="current" aria-current="step"><span class="st-n" aria-hidden="true">1</span> <span data-i18n="st1">Archivo</span> <span class="vh st-s"></span></li>
           <li><span class="st-n" aria-hidden="true">2</span> <span data-i18n="st2">Pruebas</span> <span class="vh st-s"></span></li>
           <li><span class="st-n" aria-hidden="true">3</span> <span data-i18n="st3">Placa</span> <span class="vh st-s"></span></li>
           <li><span class="st-n" aria-hidden="true">4</span> <span data-i18n="st4">Lectura</span> <span class="vh st-s"></span></li>
@@ -64,7 +64,7 @@
           <section class="source" aria-labelledby="h-template">
             <h2 id="h-template"><span class="step" aria-hidden="true">1</span> <span data-i18n="s1">Tu archivo laminado</span></h2>
             <div class="drop">
-              <!-- Esquema de la placa: cama con rejilla, tres filas con sus valores, la torre a su derecha y la vista lateral (sin escala común). Solo cifras y unidades: no necesita traducción. -->
+              <!-- Esquema de la placa: cama con rejilla, tres filas con sus valores, la torre a su derecha y la vista lateral (sin escala común). Solo cifras y unidades; los decimales de la vista lateral cambian con el idioma. -->
               <svg class="plate when-empty" viewBox="0 0 240 184" aria-hidden="true">
                 <defs>
                   <g id="plate-row" fill="none" stroke-width="2">
@@ -93,9 +93,9 @@
                   <path class="p-tower" d="M196 140h6v36h-6zM214 140h6v36h-6zM193 173.6h30v2.8h-30z" />
                   <path class="p-cut" d="M196 171.5h24M196 167h24M196 162.5h24M196 158h24M196 153.5h24M196 149h24M196 144.5h24" />
                   <g class="p-num p-band" text-anchor="end">
-                    <text x="190" y="175">0,2</text>
-                    <text x="190" y="161.5">0,8</text>
-                    <text x="190" y="144">1,6</text>
+                    <text x="190" y="175" data-i18n="plBand1">0,2</text>
+                    <text x="190" y="161.5" data-i18n="plBand2">0,8</text>
+                    <text x="190" y="144" data-i18n="plBand3">1,6</text>
                   </g>
                   <path class="p-dim" d="M228 140v36M226 140h4M226 176h4" />
                   <text class="p-num" x="232" y="160" transform="rotate(90 232 160)" text-anchor="middle">33 mm</text>
@@ -131,6 +131,7 @@
               <p class="fine when-empty" data-i18n="formats">Admite .gcode.3mf y .gcode de texto (no .bgcode)</p>
               <p id="file-name" class="mono" translate="no"></p>
               <p id="file-note" class="fine" data-i18n="private">No se envía a ningún sitio: se procesa en tu navegador.</p>
+              <noscript><p class="msg error" data-i18n="noJs">Esta web necesita JavaScript: sin él, elegir un archivo no hace nada.</p></noscript>
             </div>
             <p id="template-error" class="msg error" role="alert" hidden></p>
             <div id="detected" class="card" hidden>
@@ -179,7 +180,7 @@
             <p class="help" data-i18n="s2help">Valores propuestos a partir de tu perfil de filamento. Cámbialos solo si quieres otro rango.</p>
             <div class="field t-temp">
               <label for="temps" data-i18n="temps">Temperaturas en °C: una fila por valor</label>
-              <input id="temps" name="temps" class="mono" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="230, 225, 220…" />
+              <input id="temps" name="temps" class="mono" autocomplete="off" spellcheck="false" placeholder="230, 225, 220…" />
             </div>
             <fieldset id="what" class="what">
               <legend data-i18n="what">Qué imprimir</legend>
@@ -188,7 +189,7 @@
                 <div id="opt-flow">
                   <div class="field t-flow">
                     <label for="flow" data-i18n="flow">Multiplicadores de flujo</label>
-                    <input id="flow" name="flow" class="mono" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.96, 1, 1.04…" />
+                    <input id="flow" name="flow" class="mono" autocomplete="off" spellcheck="false" placeholder="0.96, 1, 1.04…" />
                   </div>
                 </div>
               </div>
@@ -197,7 +198,7 @@
                 <div id="opt-pa">
                   <div class="field t-pa">
                     <label for="pa" data-i18n="pa">Valores de K (pressure advance)</label>
-                    <input id="pa" name="pa" class="mono" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0, 0.01, 0.02…" />
+                    <input id="pa" name="pa" class="mono" autocomplete="off" spellcheck="false" placeholder="0, 0.01, 0.02…" />
                   </div>
                 </div>
               </div>
@@ -206,7 +207,7 @@
                 <div id="opt-vol">
                   <div class="field t-vol">
                     <label for="vol" data-i18n="vol">Caudales en mm³/s</label>
-                    <input id="vol" name="vol" class="mono" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="10, 15, 20…" />
+                    <input id="vol" name="vol" class="mono" autocomplete="off" spellcheck="false" placeholder="10, 15, 20…" />
                   </div>
                 </div>
               </div>
@@ -219,7 +220,7 @@
                   </div>
                   <div class="field t-tower">
                     <label for="retract" data-i18n="retract">Retracciones de la torre en mm, de abajo arriba</label>
-                    <input id="retract" name="retract" class="mono" inputmode="decimal" autocomplete="off" spellcheck="false" placeholder="0.4, 0.8, 1.2…" />
+                    <input id="retract" name="retract" class="mono" autocomplete="off" spellcheck="false" placeholder="0.4, 0.8, 1.2…" />
                   </div>
                 </div>
               </div>
@@ -262,7 +263,7 @@
           </figure>
           <details id="tech" hidden>
             <summary id="tech-summary"></summary>
-            <ul id="warnings" class="list"></ul>
+            <ul id="warnings" class="list" lang="es"></ul>
           </details>
           <div class="card send">
             <h3 data-i18n="sendtitle">Cómo enviarlo</h3>
@@ -317,7 +318,7 @@
           <fieldset class="choice t-vol" aria-describedby="hint-vol">
             <legend><span data-i18n="pVol">La última barra de caudal buena</span></legend>
             <div id="pick-vol" class="chips"></div>
-            <p id="hint-vol" class="fine" data-i18n="hVol">De izquierda a derecha, la última con superficie uniforme, antes de que aparezcan huecos o zonas mates.</p>
+            <p id="hint-vol" class="fine" data-i18n="hVol">De izquierda a derecha, la última con superficie uniforme, antes de que aparezcan huecos o zonas mates. Si algún caudal lleva decimales, la etiqueta es el valor ×10.</p>
             <span class="sketch" aria-hidden="true">
               <svg viewBox="0 0 200 40"><g class="sk-f"><rect x="5.0" y="5" width="12" height="30"/><rect x="27.2" y="5" width="12" height="30"/><rect x="49.4" y="5" width="12" height="30"/><rect x="71.6" y="5" width="12" height="30"/><rect x="93.8" y="5" width="12" height="30"/></g><g class="sk-s sk-w12 sk-gaps sk-dim"><path d="M122.0 5V35"/><path d="M144.2 5V35"/><path d="M166.4 5V35"/><path d="M188.6 5V35"/></g><rect class="sk-mark" x="91.3" y="2.5" width="17" height="35" rx="2"/><path class="sk-s sk-thin" d="M4 38H196"/><path class="sk-f" d="M196 38l-4 -2v4z"/></svg>
               <span class="sk-l"><span data-i18n="skVol1">uniforme</span><span class="sk-ok" data-i18n="skVolOk">la última buena</span><span data-i18n="skVol2">huecos o mates</span></span>
@@ -369,7 +370,7 @@
         <dialog id="taller" class="taller" aria-labelledby="taller-title">
           <div class="taller-head">
             <h2 id="taller-title" data-i18n="s4">Leer el resultado</h2>
-            <p id="taller-pos" class="mono"></p>
+            <p id="taller-pos" class="mono" role="status"></p>
             <button type="button" id="taller-close" data-i18n="tallerClose">Cerrar</button>
           </div>
           <div id="taller-body" class="taller-body"></div>
@@ -419,9 +420,9 @@
 
     <footer>
       <p data-i18n="footer">Software libre (AGPL-3.0). Sin cuentas ni servidor.</p>
-      <p class="fine version"><span data-i18n="version">Versión</span> <span translate="no">__VERSION__</span> · <a href="https://github.com/Mariusht1/filament-calibrator" data-i18n="sourceCode">Código fuente</a></p>
+      <p class="fine version"><span data-i18n="version">Versión</span> <span translate="no">__VERSION__</span> · <a href="https://github.com/Mariusht1/filament-calibrator" data-i18n="sourceCode">Código fuente</a> · <a href="/THIRD-PARTY-LICENSES.txt" data-i18n="licenses">Licencias de terceros</a></p>
       <p><a class="coffee" href="https://buymeacoffee.com/mariusht1"><span class="coffee-cup" aria-hidden="true"><i></i><i></i><i></i></span><span data-i18n="coffee">Invítame a un café</span></a></p>
-      <p class="fine" data-i18n="remember">Tu archivo completo y lo que eliges se recuerdan solo en este navegador. El archivo caduca a los 30 días; lo que eliges y marcas y el historial de placas no caducan solos. No se envían a ningún sitio. Si el equipo no es tuyo, pulsa «Olvidar mis datos».</p>
+      <p class="fine" data-i18n="remember">Tu archivo completo y lo que eliges se recuerdan solo en este navegador. El archivo caduca a los 30 días; lo que eliges y marcas y el historial de placas no caducan solos, salvo que el navegador los borre (Safari lo hace tras 7 días de uso sin visitar esta web). No se envían a ningún sitio. Si el equipo no es tuyo, pulsa «Olvidar mis datos».</p>
       <button type="button" id="forget" class="forget" data-i18n="forget">Olvidar mis datos</button>
     </footer>
     <script type="module" src="./src/main.ts"></script>

@@ -15,7 +15,7 @@ it('la página inglesa lleva todos los textos en inglés, su idioma, su URL y lo
   expect(en).toContain('<meta property="og:locale" content="en_US" />');
   expect(en).toContain('hreflang="es" href="https://filament-calibrator.pages.dev/"');
   expect(en).toMatch(/<meta name="description" content="Drop a sliced file/);
-  expect(en).toContain('aria-label="Cambiar a español">ES');
+  expect(en).toContain('aria-label="Cambiar a español" lang="es">ES');
   expect(en).not.toContain('="./assets/');
   expect(en).toContain('="../assets/');
   expect(en).toContain('<script src="../theme.js"></script>');

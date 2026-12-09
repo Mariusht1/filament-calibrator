@@ -10,7 +10,7 @@
  */
 import type { CalibInput, FlavorId, GenerateResult, MaterialDef, PrinterDef, Warning } from './types.ts';
 import {
-  arr, assignmentCtx, auxFanOf, BED_KEYS, derivedStatic, FEATURES, findBlock, geometryCtx, hms, isProgress, lines, materialFromConfig, MESH_MARGIN, need,
+  arr, assignmentCtx, auxFanIgnored, auxFanOf, BED_KEYS, derivedStatic, FEATURES, findBlock, geometryCtx, hms, isProgress, lines, materialFromConfig, MESH_MARGIN, need,
   numAt, printerFromConfig, PROGRESS_MARK, stampProgress, type Config,
 } from './bambu/assemble.ts';
 import { Gcode3mfError } from './bambu/gcode3mf.ts';
@@ -260,7 +260,7 @@ function load(text: string): OrcaTemplate {
 
   return {
     config, printer, material, nozzle, layout, zone, flavor, baseCtx, start, end, before, layerTpl, prefix, preStart, postStart, preEnd, postEnd, tail,
-    check: { startLines: s.length, endLines: e.length, layerChangeLines, producer: producer ?? '(desconocido)' },
+    check: { startLines: s.length, endLines: e.length, layerChangeLines, producer: (producer ?? '(desconocido)').slice(0, 200) },
   };
 }
 
@@ -313,6 +313,10 @@ export function generateOrca(tpl: OrcaTemplate, opts: OrcaOptions = {}): OrcaRes
   const startLines = expand(tpl.start, ctx);
   const endLines = expand(tpl.end, ctx);
   warnings.push(...inheritedWarnings([...tpl.preStart, ...startLines, ...tpl.postStart]));
+  // La regla del segundo ventilador (M106 P10) se leyó en Bambu Studio, no en OrcaSlicer: con él no se emite nada, como antes.
+  const auxFan = A && numAt(c, 'aux_fan_independent_control') !== 1 && numAt(c, 'sync_auxiliary_fan_to_second_fan') !== 1 ? auxFanOf(c, 0, tpl.layerTpl) : undefined;
+  if (!auxFan && (auxFanOf(c, 0, tpl.layerTpl) || auxFanIgnored(c, 0, tpl.layerTpl)))
+    warnings.push({ code: 'aux-fan', message: 'Tu perfil usa el ventilador auxiliar y la placa no lo enciende (no sabe reproducir sus ajustes): se calibra con menos refrigeración que al imprimir.' });
   const noM73 = String(c.disable_m73 ?? '0') === '1';
   const initialAccel = numAt(c, 'initial_layer_acceleration');
 
@@ -322,6 +326,7 @@ export function generateOrca(tpl: OrcaTemplate, opts: OrcaOptions = {}): OrcaRes
     if (/^; max_z_height:/.test(l)) return `; max_z_height: ${maxZ.toFixed(2)}`;
     return l;
   });
+  let topSoFar = 0;
   const layerLines = (t: string, cx: Context) => {
     const out = expand(t, cx);
     return out.every((l) => l.trim() === '') ? [] : out;
@@ -341,6 +346,8 @@ export function generateOrca(tpl: OrcaTemplate, opts: OrcaOptions = {}): OrcaRes
       const cx: Context = new Map(ctx);
       cx.set('layer_num', int(index));
       cx.set('layer_z', dbl(z));
+      // Lo más alto impreso hasta aquí, como en la autocomprobación (y no la altura final de la placa).
+      cx.set('max_layer_z', dbl((topSoFar = Math.max(topSoFar, z))));
       const head = A ? ['; CHANGE_LAYER', `; Z_HEIGHT: ${num(z)}`, `; LAYER_HEIGHT: ${num(h)}`] : [';LAYER_CHANGE', `;Z:${num(z)}`, `;HEIGHT:${num(h)}`];
       return [...head, ...layerLines(tpl.before, cx), ...layerLines(tpl.layerTpl, cx), PROGRESS_MARK];
     },
@@ -358,8 +365,7 @@ export function generateOrca(tpl: OrcaTemplate, opts: OrcaOptions = {}): OrcaRes
       const a = Math.min(outer, numAt(c, 'machine_max_acceleration_extruding') ?? Infinity);
       return a === tpl.printer.accel ? null : flavor.accel(a);
     },
-    // La regla del segundo ventilador (M106 P10) se leyó en Bambu Studio, no en OrcaSlicer: con él no se emite nada, como antes.
-    auxFan: A && numAt(c, 'aux_fan_independent_control') !== 1 && numAt(c, 'sync_auxiliary_fan_to_second_fan') !== 1 ? auxFanOf(c, 0, tpl.layerTpl) : undefined,
+    auxFan,
     feature: (type) => {
       const role = FEATURES[type] ?? 'Outer wall';
       return A ? [`; FEATURE: ${role}`, `; LINE_WIDTH: ${num(plan.lineW)}`] : [`;TYPE:${role}`, `;WIDTH:${num(plan.lineW)}`];

@@ -626,6 +626,13 @@ input[aria-invalid='true'] {
 .p-tower {
   fill: var(--c-tower);
 }
+/* En el móvil el dibujo va tras el botón: si no, «Elegir archivo» queda bajo el pliegue. */
+@media (max-width: 59.99rem) {
+  .plate {
+    order: 1;
+    margin: var(--s4) 0 0;
+  }
+}
 @media (min-width: 60rem) {
   body[data-state='empty'] .drop {
     min-height: 31rem;
@@ -1228,6 +1235,7 @@ body[data-working] #file-name {
 .test select {
   color: var(--ink);
   width: 100%;
+  height: var(--tap); /* WebKit no aplica min-height a un select nativo */
   min-height: var(--tap);
   padding: 0 var(--s3);
   border: 1px solid var(--line-strong);
@@ -1421,6 +1429,7 @@ footer .version a {
   gap: var(--s2);
 }
 #theme {
+  height: var(--tap);
   min-height: var(--tap);
   padding: 0 var(--s2);
   border: 1px solid transparent;

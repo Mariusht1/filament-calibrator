@@ -75,6 +75,26 @@ describe('validador de seguridad', () => {
     expect(codes(wrap(['G1 E-0.5 F1800', 'G1 E0.8 F1800']))).toContain('unretract-excess');
   });
 
+  // Cada regla, sola: el G-code salta exactamente con su código (apagar una regla tiene que romper su fila).
+  const bare = (body: string[], head = ['G90', 'M83', 'M104 S220']) => [...head, '; CALIB_BODY_START', ...body, '; CALIB_BODY_END'].join('\n');
+  it.each([
+    ['g92-xyz', wrap(['G92 X0 Y0'])],
+    ['negative-e-move', wrap(['G1 X60 Y50 E-0.8 F2400'])],
+    ['no-feedrate', bare(['G1 Z3', 'G1 X50 Y50'])],
+    ['extrude-unknown-pos', bare(['G1 Z3 F720', 'G1 X50 Y50 E1 F2400'])],
+    ['exclude-zone', bare(['G1 Z3 F720', 'G1 X10 Y10 F15000'])],
+    ['extrude-z-change', wrap(['G1 X60 Y50 Z0.4 E0.4 F2400'])],
+    ['absolute-e', bare(['G1 Z3 F720', 'G1 X50 Y50 F15000', 'G1 Z0.2 F720', 'G1 X60 Y50 E0.4 F2400'], ['G90', 'M104 S220'])],
+  ])('regla %s', (code, g) => {
+    expect(codes(g)).toEqual([code]);
+  });
+
+  it('bloquea un movimiento solo en Z que extruye o retrae', () => {
+    expect(codes(wrap(['G1 X60 Y50 E0.4 F2400', 'G1 Z0.6 E50 F720']))).toContain('z-with-e');
+    expect(codes(wrap(['G1 X60 Y50 E0.4 F2400', 'G1 Z0.6 E-5 F720']))).toContain('z-with-e');
+    expect(codes(wrap(['G1 X60 Y50 E0.4 F2400', 'G1 Z0.6 F720']))).toEqual([]);
+  });
+
   it('bloquea velocidad o caudal por encima de los límites del modelo', () => {
     expect(codes(wrap(['G1 X60 Y50 F36000']))).toContain('speed-xy'); // 600 mm/s > 500
     expect(codes(wrap(['G1 Z5 F3000']))).toContain('speed-z'); // 50 mm/s > 20
@@ -122,7 +142,23 @@ describe('validador de seguridad', () => {
     expect(codes(wrap(['G2 X300 Y300 I5 J5 E5 F2400']))).toContain('unsupported-command');
     expect(codes(wrap(['M211 S0']))).toContain('unsupported-command');
     expect(codes(wrap(['G1X300Y300F15000']))).toContain('unsupported-command');
-    expect(codes(wrap(['M73 P50 R3', 'SET_VELOCITY_LIMIT ACCEL=500']))).toEqual([]);
+    expect(codes(wrap(['M73 P50 R3', 'SET_VELOCITY_LIMIT ACCEL=500', 'SET_PRESSURE_ADVANCE ADVANCE=0.04']))).toEqual([]);
+  });
+
+  it('rechaza dentro del cuerpo órdenes que no se simulan: SET_ fuera de la lista, G92 sin E, M84 y G4', () => {
+    for (const l of ['SET_KINEMATIC_POSITION Z=10', 'SET_GCODE_OFFSET Z=-2 MOVE=1', 'SET_HEATER_TEMPERATURE HEATER=extruder TARGET=500', 'M84', 'G4 S86400'])
+      expect(codes(wrap([l])), l).toContain('unsupported-command');
+    expect(codes(wrap(['G92']))).toContain('g92-no-e');
+    expect(codes(wrap(['G92 E0']))).toEqual([]);
+    // Fuera del cuerpo son del inicio y del fin de la máquina.
+    expect(codes(wrap([], ['M104 S220', 'G92', 'M84', 'G4 S1', 'SET_GCODE_OFFSET Z=0']))).toEqual([]);
+  });
+
+  it('sin máximo del modelo, bloquea en el cuerpo una boquilla por encima del máximo del filamento', () => {
+    const p1s = { ...ctx, printer: PRINTERS.p1s };
+    expect(codes(wrap(['M109 S500'], ['M104 S220']), p1s)).toContain('nozzle-over-material');
+    expect(codes(wrap([`M104 S${MATERIALS.pla.tempMax}`]), p1s)).toEqual([]);
+    expect(codes(wrap([], ['M104 S500']), p1s)).toEqual([]);
   });
 
   it('rechaza un marcador de cuerpo duplicado', () => {

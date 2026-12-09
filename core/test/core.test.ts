@@ -6,6 +6,7 @@ import { FLAVORS, inheritedFactors, inheritedWarnings, unsupportedMachine } from
 import { extrusionLength, filamentArea, isAxisRect, maxOffset, num, rectsOverlap, segIntersectsRect } from '../src/geom.ts';
 import { defaultTemps, findPosition, PlanError, resolvePlan } from '../src/plan.ts';
 import { bandsThatFit, cooledSpeed, towerHeight, towerLayerCount, TOWER_MAX_H } from '../src/tower.ts';
+import { generateValidated } from '../src/index.ts';
 
 const opts = {
   filamentDiameter: 1.75,
@@ -63,6 +64,15 @@ describe('constructor de G-code', () => {
     // El solape perímetro-relleno (15 % de un ancho) y los enlaces del zigzag añaden un poco.
     expect(volume).toBeGreaterThan(nominal * 0.97);
     expect(volume).toBeLessThan(nominal * 1.06);
+  });
+
+  it('no entra al relleno si su única línea mide cero', () => {
+    const b = new GcodeBuilder(opts);
+    b.setLayer(0.2);
+    b.element('flow', 't');
+    // Con un perímetro, el hueco interior mide justo un ancho de línea en X y en Y.
+    rectFill(b, { x0: 10, y0: 10, x1: 10 + 2.7 * 0.45, y1: 10 + 2.7 * 0.45 }, { w: 0.45, h: 0.2, flow: 1, speed: 80 }, { perimeters: 1, alongX: true });
+    expect(b.toString().trim().split('\n').at(-1)).toBe('G1 X10.225 Y10.225 E0.02862');
   });
 
   it('el multiplicador de flujo escala E linealmente', () => {
@@ -225,6 +235,32 @@ describe('plan y colocación', () => {
         expect(t).toBeLessThanOrEqual(m.tempMax);
       }
     }
+  });
+
+  it('rechaza temperaturas con decimales', () => {
+    expect(() => resolvePlan({ printer: PRINTERS.x1c, material: MATERIALS.pla, nozzle: 0.4, temps: [220.2, 220.4, 219.5] })).toThrow(/enteros/);
+    expect(() => resolvePlan({ printer: PRINTERS.x1c, material: MATERIALS.pla, nozzle: 0.4, temps: [220, 215] })).not.toThrow();
+  });
+
+  it('con un filamento de más caudal que el hotend, la placa por defecto pasa su validador', () => {
+    for (const [printer, nozzle] of [[PRINTERS.x1c, 0.8], [PRINTERS.a1mini, 0.8]] as const) {
+      const r = generateValidated({ printer, material: { ...MATERIALS.pla, maxVolumetric: printer.maxVolumetric! + 3 }, nozzle });
+      expect(r.validation.errors.map((e) => e.code), printer.id).not.toContain('volumetric');
+    }
+  });
+
+  it('al recortar los K no repite valores, y avisa si dos rótulos de K coinciden', () => {
+    const ks = Array.from({ length: 9 }, (_, i) => 0.023 + i * 0.0005);
+    const trimmed = resolvePlan({ printer: PRINTERS.a1mini, material: MATERIALS.pla, nozzle: 0.4, paValues: ks });
+    expect(new Set(trimmed.paValues).size).toBe(trimmed.paValues.length);
+    const codes = resolvePlan({ printer: PRINTERS.p1s, material: MATERIALS.pla, nozzle: 0.4, paValues: ks }).warnings.map((w) => w.code);
+    expect(codes).toContain('pa-labels-repeated');
+    expect(resolvePlan({ printer: PRINTERS.p1s, material: MATERIALS.pla, nozzle: 0.4 }).warnings.map((w) => w.code)).not.toContain('pa-labels-repeated');
+  });
+
+  it('la purga no supera el caudal máximo del filamento', () => {
+    const p = resolvePlan({ printer: PRINTERS.p1s, material: { ...MATERIALS.pla, maxVolumetric: 2 }, nozzle: 0.4 });
+    expect(p.speeds.purge * 2 * p.nozzle * p.firstLayerH).toBeLessThanOrEqual(2);
   });
 
   it('valores por defecto del encargo en P1S + PLA', () => {

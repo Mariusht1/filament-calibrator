@@ -3,7 +3,7 @@ import { GcodeBuilder, type LineStyle } from './builder.ts';
 import { chevron, chevronSpan, DIGIT_GAP, label, labelCentered, purge, purgeStart, rectFill, textWidth } from './elements.ts';
 import { cmd, FLAVORS } from './flavor.ts';
 import { num, round } from './geom.ts';
-import { BAR_W, barLineWidth, CHEVRON_GAP, FLOW_LAYERS, HEADER_H, headerStrip, LABEL_H, LANE_W, numberDigitGap, PA_LAYERS, PATCH_W, resolvePlan, TOWER_LANE_GAP, TOWER_LANE_H, VOL_LAYERS } from './plan.ts';
+import { BAR_GAP, BAR_W, barLineWidth, CHEVRON_GAP, FLOW_LAYERS, HEADER_H, headerStrip, LABEL_H, LANE_W, numberDigitGap, PA_LAYERS, PATCH_W, resolvePlan, TOWER_LANE_GAP, TOWER_LANE_H, VOL_LAYERS } from './plan.ts';
 import { BASE_BRIM, generateTower, TOWER_W, towerHeight, towerLayerCount } from './tower.ts';
 
 export const BODY_START = '; CALIB_BODY_START';
@@ -92,6 +92,13 @@ export function paLabelStep(plan: Plan): number {
   return Math.max(1, Math.ceil((widest + DIGIT_GAP) / pitch));
 }
 
+/** Lo mismo para las barras de caudal: con dos cifras caben todas; con tres (décimas), una de cada dos. */
+export function volLabelStep(plan: Plan): number {
+  const vol = volLabeler(plan.volFlows);
+  const widest = Math.max(...plan.volFlows.map((q) => textWidth(vol.fn(q))));
+  return Math.max(1, Math.ceil((widest + DIGIT_GAP) / (BAR_W + BAR_GAP)));
+}
+
 export function generateFromPlan(plan: Plan, dialect: Dialect = genericDialect(plan)): GenerateResult {
   const flavor = FLAVORS[plan.flavor];
   const L = plan.layout;
@@ -113,6 +120,7 @@ export function generateFromPlan(plan: Plan, dialect: Dialect = genericDialect(p
   const zOf = (i: number) => round(h1 + i * plan.layerH, 3);
   const first: LineStyle = { w: plan.lineW, h: h1, flow: 1, speed: plan.speeds.firstLayer };
   const vol = volLabeler(plan.volFlows);
+  const volStep = volLabelStep(plan);
   const labelStep = paLabelStep(plan);
   const paSpan = chevronSpan(L.elemH, plan.paWalls, plan.lineW);
   const barLineW = barLineWidth(plan.nozzle);
@@ -141,8 +149,8 @@ export function generateFromPlan(plan: Plan, dialect: Dialect = genericDialect(p
 
   const has = (t: TestId) => plan.tests.includes(t);
   const nRowLayers = rowLayers(plan);
-  // Sin la prueba de K ningún chevron restaura el K: se pone una vez el de impresión.
-  if (!has('pa')) for (const l of flavor.setPA(plan.defaultPA)) b.raw(l);
+  // El K de impresión desde el principio: purga, rótulos y primera capa de la primera fila van antes que el primer chevron.
+  for (const l of flavor.setPA(plan.defaultPA)) b.raw(l);
 
   /** Aparcar sobre el carril, esperar temperatura y purgar. */
   const prime = (lane: Rect, temp: number, id: string) => {
@@ -164,7 +172,8 @@ export function generateFromPlan(plan: Plan, dialect: Dialect = genericDialect(p
   (nRowLayers ? plan.temps : []).forEach((temp, r) => {
     const rowY = L.origin.y + HEADER_H + r * L.rowPitch;
     const elemY = rowY + LABEL_H;
-    const labelY = rowY + 0.75;
+    // Con línea ancha (boquilla 0,8) el rótulo baja lo justo para dejar hasta los chevrons el hueco de la de 0,6 (0,075 mm).
+    const labelY = rowY + 0.75 - Math.max(0, plan.lineW - 0.675);
     const ox = L.origin.x;
     const lane: Rect = { x0: ox + L.purgeX, y0: elemY, x1: ox + L.purgeX + LANE_W, y1: elemY + L.elemH };
 
@@ -188,7 +197,10 @@ export function generateFromPlan(plan: Plan, dialect: Dialect = genericDialect(p
           plan.paValues.forEach((k, i) => {
             if (i % labelStep === 0) labelCentered(b, paLabel(k), ox + L.paX[i], paSpan, labelY, first);
           });
-        if (has('vol')) plan.volFlows.forEach((q, i) => labelCentered(b, vol.fn(q), ox + L.barsX[i], BAR_W, labelY, first));
+        if (has('vol'))
+          plan.volFlows.forEach((q, i) => {
+            if (i % volStep === 0) labelCentered(b, vol.fn(q), ox + L.barsX[i], BAR_W, labelY, first);
+          });
         if (r === 0) {
           // Una vez, en la franja delantera: las siglas t(emperatura), FL(ujo), PA, CA(udal) y el número de placa.
           const y = L.origin.y + 0.75;
@@ -254,7 +266,7 @@ export function generateFromPlan(plan: Plan, dialect: Dialect = genericDialect(p
       y: rowY,
       flow: has('flow') ? plan.flowMults.map((m) => ({ value: m, label: flowLabel(m) })) : [],
       pa: has('pa') ? plan.paValues.map((k, i) => ({ value: k, label: i % labelStep === 0 ? paLabel(k) : null })) : [],
-      vol: has('vol') ? plan.volFlows.map((q, i) => ({ value: q, speed: plan.volSpeeds[i], label: vol.fn(q) })) : [],
+      vol: has('vol') ? plan.volFlows.map((q, i) => ({ value: q, speed: plan.volSpeeds[i], label: i % volStep === 0 ? vol.fn(q) : null })) : [],
     });
   });
 

@@ -38,7 +38,7 @@ export function legendMarkdown(legend: Legend, plan: Plan, version?: string): st
       o.push('');
       if (has('flow')) o.push(`- **Flujo** (multiplicador; etiqueta = ×100): ${r.flow.map((f) => num(f.value, 3)).join(' · ')}`);
       if (has('pa')) o.push(`- **K** (etiqueta = K×1000 donde la hay): ${r.pa.map((p) => num(p.value, 4) + (p.label === null ? '' : ` [${p.label}]`)).join(' · ')}`);
-      if (has('vol')) o.push(`- **Caudal** (mm³/s → mm/s): ${r.vol.map((v) => `${num(v.value, 1)} → ${num(v.speed, 0)} [${v.label}]`).join(' · ')}`);
+      if (has('vol')) o.push(`- **Caudal** (mm³/s → mm/s): ${r.vol.map((v) => `${num(v.value, 1)} → ${num(v.speed, 0)}` + (v.label === null ? '' : ` [${v.label}]`)).join(' · ')}`);
       o.push('');
     }
   }

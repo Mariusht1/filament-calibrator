@@ -3,8 +3,55 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { generateValidated, legendMarkdown, MATERIALS, PlanError, PRINTERS, renderSvg, TOWER_W, type CalibInput } from '../src/index.ts';
 import { ICONS, iconSvg } from '../src/icons.ts';
+import { DIGIT_GAP, textWidth } from '../src/elements.ts';
+import { BAR_W } from '../src/plan.ts';
+import { round } from '../src/geom.ts';
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
+
+describe('rótulos de caudal', () => {
+  // Hueco entre los rótulos vecinos que se imprimen, medido sobre la posición de cada barra.
+  const gaps = (volFlows: number[]) => {
+    const r = generateValidated({ printer: PRINTERS.a1mini, material: MATERIALS.pla, nozzle: 0.8, tests: ['vol'], temps: [220], volFlows });
+    expect(r.validation.errors).toEqual([]);
+    const boxes = r.legend.rows[0].vol.flatMap((v, i) => {
+      if (v.label === null) return [];
+      const c = r.plan.layout.barsX[i] + BAR_W / 2;
+      return [[c - textWidth(v.label) / 2, c + textWidth(v.label) / 2]];
+    });
+    return { n: boxes.length, min: Math.min(...boxes.slice(1).map((b, i) => b[0] - boxes[i][1])) };
+  };
+  it('con tres cifras no se pisan; con dos se rotulan todas', () => {
+    const three = gaps([11, 16.3, 21.7, 27]);
+    expect(three.min).toBeGreaterThanOrEqual(DIGIT_GAP);
+    expect(gaps([11, 16, 21, 27])).toMatchObject({ n: 4 });
+  });
+});
+
+it('con la prueba de K, el K de impresión se fija antes de la primera extrusión', () => {
+  const r = generateValidated({ printer: PRINTERS.p1s, material: MATERIALS.pla, nozzle: 0.4, flavor: 'bambu', defaultPA: 0.02 });
+  const lines = r.gcode.split('\n');
+  const body = lines.indexOf('; CALIB_BODY_START');
+  const firstK = lines.findIndex((l, i) => i > body && l.startsWith('M900 K'));
+  const firstE = lines.findIndex((l, i) => i > body && /^G1 X.* E\d/.test(l));
+  expect(lines[firstK]).toBe('M900 K0.02');
+  expect(firstK).toBeLessThan(firstE);
+});
+
+describe('rótulos y chevrons', () => {
+  it('con boquilla de 0,8 los rótulos de la fila no tocan los chevrons', () => {
+    const gap = (nozzle: number) => {
+      const r = generateValidated({ printer: PRINTERS.p1s, material: MATERIALS.pla, nozzle, tests: ['pa'], temps: [220] });
+      expect(r.validation.errors).toEqual([]);
+      const first = r.validation.segments.filter((s) => s.kind === 'extrude' && s.z1 === r.plan.firstLayerH);
+      const top = Math.max(...first.filter((s) => s.elemId === 'r0-labels').flatMap((s) => [s.y0, s.y1]));
+      const bottom = Math.min(...first.filter((s) => s.elemId.startsWith('r0-pa')).flatMap((s) => [s.y0, s.y1]));
+      return round(bottom - top - r.plan.lineW, 3);
+    };
+    expect(gap(0.6)).toBeGreaterThan(0);
+    expect(gap(0.8)).toBeGreaterThan(0);
+  });
+});
 
 describe('generación completa', () => {
   it('P1S + PLA: estructura del cuerpo', () => {
@@ -78,6 +125,13 @@ describe('generación completa', () => {
     expect(svg.startsWith('<svg')).toBe(true);
     expect(svg).toContain('#f6c3bd'); // zona excluida
     expect(svg).toContain('Vista lateral');
+  });
+
+  it('la vista previa dibuja placas de más de 130 000 tramos sin desbordar la pila', () => {
+    const r = generateValidated({ printer: PRINTERS.p1s, material: MATERIALS.pla, nozzle: 0.4, temps: [220] });
+    const s = r.validation.segments.find((x) => x.inBody && x.kind === 'extrude')!;
+    const many = Array.from({ length: 200_000 }, () => s);
+    expect(renderSvg(many, PRINTERS.p1s).startsWith('<svg')).toBe(true);
   });
 
   it('la vista previa escapa el id de elemento leído del archivo, también con NUL (el separador interno)', () => {

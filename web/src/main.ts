@@ -2,8 +2,6 @@ import {
   FLAVORS,
   iconSvg,
   legendMarkdown,
-  qrMatrix,
-  qrSvg,
   renderSvg,
   retractLimit,
   TESTS,
@@ -11,15 +9,16 @@ import {
   type BambuOptions,
   type TestId,
 } from '../../core/src/index.ts';
+import { qrMatrix, qrSvg } from '../../core/src/qr.ts';
 import type { Info, Result } from './engine.ts';
 import { work } from './work.ts';
 import { VERSION } from './version.ts';
 import { shareSvg, toPng, type ShareColors } from './share.ts';
-import { applyLang, label, langFromPath, t, warningText, type Brand, type Lang } from './i18n.ts';
-import { explain, groupIssues, issueMarks } from './errors.ts';
+import { applyLang, label, langFromPath, prominentCodes, t, warningText, type Brand, type Lang } from './i18n.ts';
+import { coreDetail, explain, groupIssues, issueMarks } from './errors.ts';
 import { chipFor, matches, samePlate, type Chip } from './chips.ts';
 import { createStage, errorItems } from './stage.ts';
-import { downloadAllowed, parseList, pickOne, sniff } from './parse.ts';
+import { downloadAllowed, parseList, pickOne, sentences, sniff } from './parse.ts';
 import { forgetFile, loadFile, saveFile } from './persist.ts';
 import { codeOf, fromHash, linkLast, linkOf, printerOf, sameSource, shareNames } from './link.ts';
 import { cleanStore, MARGIN, plateSig, recommend, refine, restorePicks, type Key, type Last, type Picks, type Store } from './read.ts';
@@ -37,9 +36,8 @@ const OPTION: Record<Field, keyof BambuOptions> = { temps: 'temps', flow: 'flowM
 const STORE = 'bfc:v1';
 /** Tope de tamaño: por encima, ni se lee (un vídeo soltado por error colgaría la pestaña). */
 const MAX_BYTES = 300e6;
-// Avisos que ya están dichos en «Cómo enviarlo», y los que el usuario debe ver siempre.
+// Avisos que ya están dichos en «Cómo enviarlo» (los que el usuario debe ver siempre, en prominentCodes).
 const IN_STEPS = new Set(['no-timelapse', 'disable-flow-cali', 'prusa-untested']);
-const PROMINENT = new Set(['qr-no-link', 'trimmed', 'tower-behind', 'retract-trimmed', 'tower-cooling-unread', 'temp-out-of-range', 'temp-over-printer', 'bed-over-printer', 'needs-hardened', 'no-cruise', 'aux-fan']);
 
 /** La plantilla vive en el worker (work.ts); aquí, lo que se enseña de ella. */
 type Template = Info;
@@ -47,6 +45,9 @@ let tpl: Template | null = null;
 let result: Result | null = null;
 /** Se han tocado los campos del paso 2 desde la última generación: la placa mostrada no los refleja. Solo se limpia al leerlos para generar. */
 let dirty = false;
+/** Generaciones pedidas al worker que aún no han vuelto: mientras haya alguna, la placa mostrada tampoco es la de los campos. */
+let busy = 0;
+const behind = () => dirty || busy > 0;
 /** K con el que se imprime lo que no es la prueba de K: el elegido al preparar el afinado; sin él, el del perfil. */
 let printK: number | undefined;
 /** Número (4 cifras) de la placa de una versión anterior que se está rehaciendo (saldrá con otro); null si no es el caso. */
@@ -86,6 +87,7 @@ function save(patch: Store): void {
   mem = { ...mem, ...patch };
   try {
     localStorage.setItem(STORE, JSON.stringify(load()));
+    mem = {}; // ya escrito: si quedara, taparía para siempre lo que guarde otra pestaña
   } catch {
     $('store-warn').hidden = false; // sin almacenamiento: los valores siguen en memoria
   }
@@ -104,6 +106,7 @@ function setLang(l: Lang): void {
   const b = $<HTMLButtonElement>('lang');
   b.textContent = t(l, 'other');
   b.setAttribute('aria-label', t(l, 'switchLang'));
+  b.lang = l === 'es' ? 'en' : 'es'; // el nombre del botón está en el otro idioma
   save({ lang: l });
   showName();
   findClear();
@@ -116,6 +119,12 @@ const show = (el: HTMLElement, text: string | null) => {
   el.hidden = text === null;
   el.textContent = text ?? '';
 };
+/** Como `show`, con el mensaje del núcleo (`core`, en español) marcado con lang="es" dentro del texto inglés. */
+function showError(el: HTMLElement, text: string, core: string | null): void {
+  show(el, text);
+  const at = core ? text.indexOf(core) : -1;
+  if (at >= 0) el.replaceChildren(text.slice(0, at), Object.assign(document.createElement('span'), { lang: 'es', textContent: core }), text.slice(at + core!.length));
+}
 const li = (text: string) => Object.assign(document.createElement('li'), { textContent: text });
 
 function showSummary(tp: Template): void {
@@ -173,14 +182,14 @@ function showResult(r: Result, focusErrors = false): void {
   );
   // Si los campos se han tocado desde que se generó, la placa ya no es la de la pantalla: sin descarga ni hoja de lectura.
   // Va aquí dentro (y no en un manejador aparte) porque setLang vuelve a llamar a showResult. Un fallo del validador manda sobre el aviso.
-  const stale = dirty && v.ok;
+  const stale = behind() && v.ok;
   const status = $('status');
   status.textContent = t(lang, !v.ok ? 'blocked' : stale ? 'stale' : 'ok');
   status.className = `msg ${v.ok && !stale ? 'ok' : 'error'}`;
 
   const errs = $('errors');
-  // El núcleo escribe sus mensajes en español: en inglés, los errores van por su código y los avisos
-  // destacados con un texto general por código (sin repetir).
+  // El núcleo escribe sus mensajes en español: en inglés, cada error lleva su código y el mensaje del núcleo, y los
+  // avisos destacados un texto general por código (sin repetir).
   // Agrupados por regla, todos; los que tienen posición se resaltan en la vista previa al pasar o enfocar.
   errs.replaceChildren(...errorItems(groups, lang === 'es', t(lang, 'line'), t(lang, 'pvMarked'), new Set(marks.map((m) => m.id))));
   errs.hidden = v.ok;
@@ -188,27 +197,28 @@ function showResult(r: Result, focusErrors = false): void {
   // Los pasos de «Cómo enviarlo» de Bambu ya dicen esos avisos; los de texto no, así que ahí se enseñan.
   const inSteps = brand() === 'text' ? new Set(['prusa-untested']) : IN_STEPS;
   const all = [...r.warnings, ...v.warnings.filter((w) => !r.warnings.some((x) => x.code === w.code))].filter((w) => !inSteps.has(w.code));
-  const notes = all.filter((w) => PROMINENT.has(w.code)).map((w) => warningText(lang, w));
+  const prominent = prominentCodes(brand());
+  const notes = all.filter((w) => prominent.has(w.code)).map((w) => warningText(lang, w));
   // El núcleo ya lo detecta (check.md5Ok); la placa generada lleva su propio MD5, pero el archivo de partida puede estar dañado.
   if (tpl?.md5Bad) notes.unshift(t(lang, 'md5Bad'));
   if (oldCode) notes.unshift(t(lang, 'newNumber', { old: oldCode, code: r.plan.code }));
   $('notes').replaceChildren(...[...new Set(notes)].map(li));
-  const tech = all.filter((w) => !PROMINENT.has(w.code));
+  const tech = all.filter((w) => !prominent.has(w.code));
   $('warnings').replaceChildren(...tech.map((w) => li(w.message)));
   $('tech').hidden = tech.length === 0;
   $('tech-summary').textContent = t(lang, 'tech', { n: tech.length });
 
   // QR de la placa, para abrirla con el móvil sin imprimir. Lo dibuja el núcleo a partir del enlace (sin estilos en línea).
   const link = r.plan.link;
-  $('qr-box').hidden = !link;
+  $('qr-box').hidden = !link || !r.file; // sin archivo (validación fallida) no hay placa que abrir
   if (link) {
     $('qr-img').innerHTML = qrSvg(qrMatrix(link.slice(link.indexOf('#') + 1)), t(lang, 'qrAlt', { code: r.plan.code }));
     $('qr-code').textContent = t(lang, 'plateNo', { code: r.plan.code });
   }
 
-  $<HTMLButtonElement>('download').disabled = !downloadAllowed(r.file, dirty);
-  $<HTMLButtonElement>('legend').disabled = dirty;
-  $<HTMLButtonElement>('print-sheet').disabled = dirty;
+  $<HTMLButtonElement>('download').disabled = !downloadAllowed(r.file, behind());
+  $<HTMLButtonElement>('legend').disabled = !downloadAllowed(r.file, behind());
+  $<HTMLButtonElement>('print-sheet').disabled = !downloadAllowed(r.file, behind());
   $('result').hidden = false;
   // Lista de envío con lo que se lee del archivo: la placa de cama elegida al laminar (si el laminador la guarda) y el filamento.
   const bed = tpl?.profile.bed;
@@ -266,7 +276,8 @@ function fieldError(input: HTMLInputElement | null, text: string | null): void {
   input.focus();
 }
 
-async function generate(opts: BambuOptions, focusErrors = false): Promise<boolean> {
+/** `keep`: la placa generada no pasa al paso 4 (allí sigue la que se abrió a propósito). */
+async function generate(opts: BambuOptions, focusErrors = false, keep = false): Promise<boolean> {
   if (!tpl) return false;
   const btn = $<HTMLButtonElement>('generate');
   // Deshabilitado, un segundo clic no puede capturar «Generando…» como etiqueta; y la etiqueta se repone por clave, no de lo leído.
@@ -274,10 +285,12 @@ async function generate(opts: BambuOptions, focusErrors = false): Promise<boolea
   btn.textContent = t(lang, 'generating');
   // En el worker la generación ya no es instantánea: si mientras tanto se abre otro archivo, este resultado se descarta.
   const seq = openSeq;
-  await paint();
+  busy++;
   try {
     // El fabricante elegido decide con qué se leyó la plantilla; aquí se sigue el tipo de la plantilla (lo decide el worker).
-    const r = await work({ op: 'run', opts: { ...opts, defaultPA: opts.defaultPA ?? printK, version: VERSION } }, () => t(lang, 'workerFail'));
+    const r = await paint()
+      .then(() => work({ op: 'run', opts: { ...opts, defaultPA: opts.defaultPA ?? printK, version: VERSION } }, () => t(lang, 'workerFail')))
+      .finally(() => busy--);
     if (seq !== openSeq) return false;
     result = r;
     downloaded = false;
@@ -285,7 +298,7 @@ async function generate(opts: BambuOptions, focusErrors = false): Promise<boolea
     fieldError(null, null);
     showResult(result, focusErrors);
     // Rehaciendo una placa anterior, el paso 4 sigue con la impresa hasta que se descargue la nueva.
-    if (!oldCode) record();
+    if (!oldCode && !keep) record();
     showRead();
     return true;
   } catch (e) {
@@ -294,12 +307,14 @@ async function generate(opts: BambuOptions, focusErrors = false): Promise<boolea
     $('result').hidden = true;
     // Un error de campo anterior pudo dejar el mensaje dentro de una prueba que ahora está oculta.
     $('generate').before($('settings-error'));
-    show($('settings-error'), explain(e, lang));
+    showError($('settings-error'), explain(e, lang), coreDetail(e, lang));
     showSteps();
     return false;
   } finally {
-    btn.disabled = false;
-    btn.textContent = label(lang, brand(), 'generate');
+    if (!busy) {
+      btn.disabled = false;
+      btn.textContent = label(lang, brand(), 'generate');
+    }
   }
 }
 
@@ -308,7 +323,11 @@ function record(): void {
   if (!result?.file) return;
   const p = result.plan;
   const last: Last = { printer: p.printer.name, material: p.material.name, brand: brand(), paHint: FLAVORS[p.flavor].paHint, temps: p.temps, flow: p.flowMults, pa: p.paValues, vol: p.volFlows, retract: p.retractLens, tests: p.tests, ...(p.towerTemp === null ? {} : { towerTemp: p.towerTemp }), ...(printK === undefined ? {} : { k: printK }), code: p.code, nozzle: p.nozzle, ...(p.head === undefined ? {} : { head: p.head }) };
-  save({ last, history: remember(load().history, last, Date.now()), opened: undefined });
+  const s = load();
+  // La placa de un enlace reproducida con su archivo (el mismo número): lo marcado en ella pasa a esta, que tiene otra firma.
+  const kept = linkOf(s.last) && codeOf(s.last!) === p.code ? restorePicks(s.last!, s.picks) : null;
+  const history = remember(s.history, last, Date.now());
+  save({ last, history: kept ? withPicks(history, last, kept) : history, ...(kept && { picks: { sig: plateSig(last), picks: kept } }), opened: undefined });
 }
 
 /** Cuenta las aperturas: si mientras se lee una el usuario suelta otro archivo, la anterior se abandona. */
@@ -375,11 +394,13 @@ async function openFileNow(src: File | { name: string; bytes: Uint8Array }, rest
     tpl = null;
     document.body.dataset.state = 'empty';
     applyLang(lang, 'bambu');
-    void forgetFile(); // lo recordado debe coincidir con lo que se ve: un archivo rechazado no deja al anterior para la próxima recarga
+    const msg = explain(e, lang);
+    // Si no arranca el proceso de cálculo, el archivo no tiene la culpa: ni se olvida ni se pide laminarlo de nuevo.
+    const browser = msg === t(lang, 'workerFail');
+    if (!browser) void forgetFile(); // lo recordado debe coincidir con lo que se ve: un archivo rechazado no deja al anterior para la próxima recarga
     shown = { name: file.name, restored: false };
     showName();
-    const msg = explain(e, lang);
-    showReject(msg === t(lang, 'unknown') || msg === t(lang, 'tooBig') ? msg : `${msg} ${t(lang, help)}`);
+    showReject(browser || msg === t(lang, 'unknown') || msg === t(lang, 'tooBig') ? msg : sentences(msg, t(lang, help)), coreDetail(e, lang));
     return;
   }
   // Se deja terminar la animación antes de enseñar el resultado (un archivo rechazado, en cambio, se dice enseguida).
@@ -417,9 +438,12 @@ async function openFileNow(src: File | { name: string; bytes: Uint8Array }, rest
   }
   setTests(first.tests ?? TESTS);
   towerPick = first.towerTemp;
-  const done = await generate(first);
+  // Al recargar con una placa de otro filamento abierta a propósito (número o historial), el paso 4 sigue con ella.
+  const done = await generate(first, false, restored && !!s.opened && !sameSource(s.last, tpl));
   if (my !== openSeq) return;
   if (done && result) {
+    // Con otra generación ya en vuelo («Preparar afinado» pulsado mientras tanto), los campos ya son los de esa.
+    if (busy) return;
     const p = (result as Result).plan;
     fillFields({ temps: p.temps, flow: p.flowMults, pa: p.paValues, vol: p.volFlows, retract: p.retractLens });
     // Los campos de texto se acaban de reponer; las casillas y la temperatura de la torre tocadas durante la generación, no.
@@ -433,8 +457,8 @@ async function openFileNow(src: File | { name: string; bytes: Uint8Array }, rest
 }
 
 /** El rechazo de un archivo, a la vista: con la página bajada (paso 2 o 3) quedaría arriba, fuera de la pantalla. */
-function showReject(msg: string): void {
-  show($('template-error'), msg);
+function showReject(msg: string, core: string | null = null): void {
+  showError($('template-error'), msg, core);
   $('template-error').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
@@ -572,8 +596,10 @@ const recRows = (l: Last, p: Picks): [string, string][] => valueItems(recommend(
 function showValues(last: Last): void {
   const r = recommend(last, picks());
   showEdges(last);
-  // Dónde van los valores depende de con qué se generó la placa, no del fabricante elegido ahora.
-  document.querySelector('[data-i18n="where"]')!.textContent = label(lang, last.brand ?? 'bambu', 'where');
+  // Dónde van los valores depende de con qué se generó la placa, no del fabricante elegido ahora. El enlace no lo lleva:
+  // abierta desde él, ni laminador ni nombres de ajuste.
+  const linked = !!linkOf(last);
+  document.querySelector('[data-i18n="where"]')!.textContent = linked ? t(lang, 'whereLink') : label(lang, last.brand ?? 'bambu', 'where');
   // Nombres de ajuste de PrusaSlicer, leídos de la configuración de un .gcode real.
   const key: Record<ValueId, string> = last.brand === 'prusa'
     ? { temp: 'temperature', flow: 'extrusion_multiplier', k: `${last.paHint ?? 'M572 S'} (start_filament_gcode)`, vol: 'filament_max_volumetric_speed', retract: 'filament_retract_length' }
@@ -581,6 +607,7 @@ function showValues(last: Last): void {
   // «Antes»: el perfil del archivo cargado, solo si es de la impresora y el filamento de esta placa (sin archivo, no hay).
   const items = valueItems(r, last.brand === 'prusa', last.paHint, tpl && sameSource(last, tpl) ? tpl.profile : undefined, keysOf(last));
   shownItems = items;
+  shownNames = linked ? (Object.fromEntries(items.map((i) => [i.id, t(lang, V_LABEL[i.id])])) as Record<ValueId, string>) : undefined;
   $('values').replaceChildren(
     ...items.flatMap((i) => {
       const k = t(lang, V_LABEL[i.id]);
@@ -591,8 +618,10 @@ function showValues(last: Last): void {
       const btn = Object.assign(document.createElement('button'), { type: 'button', className: 'quiet copy', textContent: t(lang, 'copy') });
       btn.setAttribute('aria-label', t(lang, 'copyOne', { what: k }));
       btn.addEventListener('click', () => void copyText(i.copy, t(lang, 'copied', { what: k })));
-      const note = i.id === 'vol' ? `${key.vol} · ${t(lang, 'vVolNote', { pct: MARGIN * 100 })}` : key[i.id];
-      dd.append(btn, Object.assign(document.createElement('small'), { textContent: note, translate: false }));
+      const volNote = t(lang, 'vVolNote', { pct: MARGIN * 100 });
+      const note = linked ? (i.id === 'vol' ? volNote : null) : i.id === 'vol' ? `${key.vol} · ${volNote}` : key[i.id];
+      dd.append(btn);
+      if (note) dd.append(Object.assign(document.createElement('small'), { textContent: note, translate: false }));
       return [Object.assign(document.createElement('dt'), { textContent: k }), dd];
     }),
   );
@@ -600,6 +629,8 @@ function showValues(last: Last): void {
 
 // --- Paso 4: copiar valores (values.ts) ---
 let shownItems: Item[] = [];
+/** Nombres para «Copiar todo» sin laminador conocido (placa abierta desde su enlace). */
+let shownNames: Record<ValueId, string> | undefined;
 async function copyText(text: string, done: string): Promise<void> {
   const note = $('copy-note');
   try {
@@ -612,21 +643,36 @@ async function copyText(text: string, done: string): Promise<void> {
   }
   note.hidden = false;
 }
-$('copy-all').addEventListener('click', () => void copyText(copyAll(shownItems), t(lang, 'copiedAll')));
+$('copy-all').addEventListener('click', () => void copyText(copyAll(shownItems, shownNames), t(lang, 'copiedAll')));
+
+/**
+ * La placa guardada, si es la que MUESTRA el paso 4: lo marcado vale para ella. Si otra pestaña guardó otra entre medias,
+ * no se mezclan: se vuelve a pintar con la guardada y null.
+ */
+function readLast(): Last | null {
+  const last = load().last;
+  if (!last) return null;
+  if (plateSig(last) === $('read').dataset.sig) return last;
+  showRead();
+  return null;
+}
 
 for (const f of FIELDS)
   $(`pick-${f}`).addEventListener('change', () => {
-    const last = load().last;
+    const last = readLast();
     if (!last) return;
-    // Lo marcado vale para la placa que MUESTRA la pantalla. Si otra pestaña guardó otra placa entre medias, no se
-    // mezclan: se vuelve a pintar con la guardada.
-    if (plateSig(last) !== $('read').dataset.sig) return showRead();
+    // Un afinado de esta placa guardado a la espera del archivo se hizo con las marcas de antes: se descarta (hay que volver a pulsarlo).
+    const r = load().refine;
+    if (r && plateSig(r.from ?? last) === plateSig(last)) {
+      save({ refine: undefined });
+      $('refine-note').hidden = true;
+    }
     save({ picks: { sig: plateSig(last), picks: picks() }, history: withPicks(load().history, last, picks()) }); // para recuperarlo si recarga la página
     showValues(last);
   });
 
 $('refine').addEventListener('click', async () => {
-  const last = load().last;
+  const last = readLast();
   if (!last) return;
   const only = $<HTMLSelectElement>('refine-only').value as (typeof SINGLE)[number] | '';
   const raw = only ? refineOne(last, picks(), only) : refine(last, picks());
@@ -744,7 +790,7 @@ $('hist-pick').addEventListener('change', () => {
 
 // Imagen para compartir (share.ts): PNG si el navegador deja leer el lienzo, si no SVG; se comparte si se puede, si no se descarga.
 $('share').addEventListener('click', async () => {
-  const last = load().last;
+  const last = readLast();
   if (!last) return;
   const p = picks();
   const keys = keysOf(last);
@@ -771,7 +817,7 @@ $('share').addEventListener('click', async () => {
 const baseName = () => `calibracion-${result!.plan.printer.id}-${result!.plan.material.id}`;
 $('download').addEventListener('click', () => {
   const file = result?.file;
-  if (!file || !downloadAllowed(file, dirty)) return;
+  if (!file || !downloadAllowed(file, behind())) return;
   if (typeof file === 'string') download(file, `${baseName()}.gcode`, 'text/plain');
   else download(file, `${baseName()}.gcode.3mf`, 'application/octet-stream');
   downloaded = true;
@@ -784,9 +830,9 @@ $('download').addEventListener('click', () => {
   showRead();
   showSteps();
 });
-$('legend').addEventListener('click', () => result && !dirty && download(legendMarkdown(result.legend, result.plan, VERSION),`${baseName()}.md`, 'text/markdown'));
+$('legend').addEventListener('click', () => result && downloadAllowed(result.file, behind()) && download(legendMarkdown(result.legend, result.plan, VERSION),`${baseName()}.md`, 'text/markdown'));
 $('print-sheet').addEventListener('click', () => {
-  if (!result || dirty) return;
+  if (!result || !downloadAllowed(result.file, behind())) return;
   fillSheet(result, lang, VERSION, plain);
   window.print();
 });
@@ -841,7 +887,9 @@ const stage = createStage((el) => {
   const c = chipFor(el);
   if (!c || !inSync()) return;
   const input = radios(c.field)[c.i];
-  if (!input || input.checked || input.closest('fieldset')!.hidden) return;
+  if (!input || input.closest('fieldset')!.hidden) return;
+  stage.highlight((id) => matches(id, c)); // la ficha queda fuera de la pantalla: lo marcado se ve en la vista previa
+  if (input.checked) return;
   input.checked = true;
   input.dispatchEvent(new Event('change', { bubbles: true })); // el manejador de siempre guarda y recalcula
 });
@@ -863,10 +911,8 @@ for (const [id, fn] of [['read', hoverChip], ['errors', hoverErr]] as const) {
 
 // --- Barra de los cuatro pasos (steps.ts): hecho / actual / pendiente, dicho también en texto y con aria-current ---
 function showSteps(): void {
-  const states = stepStates({ file: !!tpl, plate: !!result && downloadAllowed(result.file, dirty), downloaded, reading: !!load().last });
-  const nav = $('steps');
-  nav.hidden = false;
-  nav.querySelectorAll('li').forEach((item, i) => {
+  const states = stepStates({ file: !!tpl, plate: !!result && downloadAllowed(result.file, behind()), downloaded, reading: !!load().last });
+  $('steps').querySelectorAll('li').forEach((item, i) => {
     const s = states[i];
     item.dataset.st = s;
     if (s === 'current') item.setAttribute('aria-current', 'step');

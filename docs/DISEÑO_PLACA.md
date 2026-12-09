@@ -1,9 +1,9 @@
 # Diseño de la placa de calibración
 
-Estado: ver [`VALIDACION.md`](VALIDACION.md). Resumen: probado con tests, abierto en Bambu Studio e impreso una vez en un P1S sin incidentes; que la placa **mida** algo útil sigue sin verificar.
+Estado: ver [`VALIDACION.md`](VALIDACION.md). Resumen: probado con tests, la placa actual (torre única) solo está probada con tests; versiones anteriores se abrieron en Bambu Studio y se imprimieron sin incidentes en un P1S (30-11-2026) y en una H2D con la boquilla 1 (8-12-2026); que la placa **mida** algo útil sigue sin verificar.
 Hay dos salidas: G-code genérico (inicio y fin genéricos; no debe imprimirse en Bambu Lab) y `.gcode.3mf` para Bambu Lab a partir de una plantilla laminada por el usuario (ver [`VALIDACION.md`](VALIDACION.md)).
 
-En el modo plantilla, además de lo descrito aquí: cada capa lleva el cambio de capa de la máquina (`; CHANGE_LAYER`, `M73 L`, `M991`), el progreso `M73 P R`, y **sí se fija la aceleración** con `M204 S` (500 mm/s² en primera capa según la plantilla; la del perfil estándar en el resto), con lo que el supuesto del cálculo de crucero pasa a ser la aceleración realmente pedida.
+En el modo plantilla, además de lo descrito aquí: cada capa lleva el cambio de capa de la máquina (`; CHANGE_LAYER`, `M73 L`, `M991`), el progreso `M73 P R`, y **sí se fija la aceleración** con `M204 S` (`initial_layer_acceleration` en primera capa; `default_acceleration` en el resto; los chevrons de K con `outer_wall_acceleration` y la torre de retracción con `inner_wall_acceleration`, y después se restaura la del perfil), con lo que el supuesto del cálculo de crucero pasa a ser la aceleración realmente pedida.
 
 Las fuentes de los valores de máquina y material están en [`INVESTIGACION.md`](INVESTIGACION.md).
 
@@ -23,7 +23,7 @@ Con una boquilla solo hay una temperatura a la vez. Cada prueba (**flujo**, **K*
 | Altura de capa y de primera capa | boquilla / 2 (0,1 · 0,2 · 0,3 · 0,4) | Perfiles de proceso estándar |
 | Extrusión | relativa (`M83`); `E = flujo × ancho × alto × longitud / (π·(Ø/2)²)` | Encargo |
 | Retracción | `retraction_length` del perfil por boquilla; a `retraction_speed` y `deretraction_speed` | Perfil de máquina, o del filamento si lo anula (`INVESTIGACION.md` §13 quater) |
-| Salto en Z | `z_hop` del perfil (0,4) | Perfil de máquina |
+| Salto en Z | `z_hop` del perfil (0,4) | Perfil de máquina, o del filamento si lo anula |
 | Velocidades | 1.ª capa 40, resto 80, viajes 250, K 120 mm/s | Encargo |
 
 Las velocidades se recortan al máximo del modelo y al caudal máximo del material (`velocidad ≤ caudal / (ancho × alto)`), con aviso.
@@ -73,7 +73,7 @@ En el modo plantilla la aceleración se fija con `M204 S` (ver arriba), así que
 
 **Visto en la primera placa impresa**: las cinco barras (7 – 17 mm³/s) salieron completas a todas las temperaturas; la prueba aún no ha encontrado un límite.
 
-Los caudales se recortan al máximo del hotend según ficha oficial y a la velocidad máxima del modelo, con aviso.
+Los caudales se recortan al máximo del hotend de `OFFICIAL_LIMITS` (solo X1 Carbon, A1, A1 mini y H2D; las tres primeras cifras, **SIN VERIFICAR**: `docs/FUENTES.md`) y a la velocidad máxima del modelo, con aviso.
 
 ## Torre de retracción
 
@@ -171,7 +171,7 @@ El MD5 del `.gcode.3mf` se recalcula al empaquetar y se comprueba en los tests.
 ## Uso
 
 ```
-node cli/calib.ts --printer p1s --material pla --nozzle 0.4 -o out/calib.gcode --svg out/calib.svg --legend out/calib.md
-node cli/calib.ts --template pieza.gcode.3mf --tests retract --temps 270,260,250 --tower-temp 270 -o out/torre.gcode.3mf
+node cli/calib.ts --printer p1s --material pla --nozzle 0.4 -o calib.gcode --svg calib.svg --legend calib.md
+node cli/calib.ts --template pieza.gcode.3mf --tests retract --temps 270,260,250 --tower-temp 270 -o torre.gcode.3mf
 npm test
 ```

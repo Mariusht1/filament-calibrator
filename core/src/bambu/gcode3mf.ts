@@ -24,8 +24,12 @@ export function gcodeMd5(gcodeBytes: Uint8Array): string {
   return md5(gcodeBytes).toUpperCase();
 }
 
-/** Tope de lo descomprimido: un ZIP pequeño puede declarar gigas y colgar la pestaña. Cifra elegida sin dato detrás. */
-export const MAX_UNZIPPED = 1e9;
+/**
+ * Tope de lo descomprimido: un ZIP pequeño puede declarar gigas y colgar la pestaña. Por debajo de lo que el TextDecoder
+ * de Chromium y Node convierten en una cadena (medido en la auditoría: en Chromium 530 MB bien y 540 MB vacío; en Node,
+ * error), para que un G-code mayor se rechace con este motivo y no con otro falso.
+ */
+export const MAX_UNZIPPED = 5e8;
 
 export function readEntries(bytes: Uint8Array, max = MAX_UNZIPPED): Entries {
   let raw: Entries;

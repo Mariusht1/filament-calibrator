@@ -20,7 +20,21 @@ Archivos de OR leídos: `src/libslic3r/GCodeWriter.cpp`, `src/libslic3r/GCode.cp
 
 Límites de la X1E (`C13`), de BS-2273 `resources/printers/C13.json` (leído el 9-12-2026): `nozzle_temp_range` [0, 320] en la línea 16; `bed_temperature_limit` 110 y `nozzle_max_temperature` 320 en las líneas 52-53. Es un dato del programa, no una ficha de especificaciones; no se ha leído el código que consume esas claves. Caudal máximo: sin fuente. Uso: `OFFICIAL_LIMITS` en `core/src/bambu/assemble.ts` (`INVESTIGACION.md` §5.4).
 
-Nombre de fábrica (`printer_model`) → `printer_model_id`, para la ruta de `.gcode` de texto (`MODEL_IDS` en `core/src/bambu/assemble.ts`), de BS-2273 `resources/profiles/BBL/machine/<nombre>.json` (leído el 9-12-2026), claves `name` y `model_id`: `Bambu Lab X1 Carbon.json:3,12` (`BL-P001`), `Bambu Lab A1 mini.json:3,14` (`N1`), `Bambu Lab A1.json:3,13` (`N2S`), `Bambu Lab H2D.json:3,14` (`O1D`), `Bambu Lab X1E.json:3,12` (`C13`). Los perfiles de boquilla de cada modelo (`<nombre> 0.4 nozzle.json`) llevan ese mismo `printer_model`. Solo las filas de `OFFICIAL_LIMITS`.
+Límites de P1S, P1P, X1, P3C, P2S y X2D, de BS-2273 `resources/printers/<id>.json` (leído el 9-12-2026). Son un dato del programa, no una ficha de especificaciones:
+- P1S (`C12.json`): `nozzle_temp_range` [0, 300] en la línea 11; `bed_temperature_limit` 100 en la 45.
+- P1P (`C11.json`): `nozzle_temp_range` [0, 300] en la 11; `bed_temperature_limit` 100 en la 44.
+- X1 (`BL-P002.json`): `nozzle_temp_range` [0, 300] en la 16; ninguna clave de cama, así que la cama queda **SIN VERIFICAR** (`null`).
+- P3C (`N11.json`): `nozzle_temp_range` [0, 300] en la 18; `bed_temp_range` [0, 110] en la 25.
+- P2S (`N7.json`): `nozzle_temp_range` [0, 300] en la 17; `bed_temp_range` [0, 110] en la 22.
+- X2D (`N6.json`): `nozzle_temp_range` [0, 300] en la 19; `bed_temp_range` [0, 120] en la 24.
+
+No se ha leído el código que consume esas claves. Caudal máximo de los seis: sin fuente (`null`).
+
+Caudales máximos de X1 Carbon (32 mm³/s), A1 y A1 mini (28 mm³/s) en `OFFICIAL_LIMITS`: **SIN VERIFICAR**. No consta qué ficha los da, y la tabla de `INVESTIGACION.md` §5.4 no los recoge. Se mantienen porque recortar el caudal es el lado seguro.
+
+Nombre de fábrica (`printer_model`) → `printer_model_id`, para la ruta de `.gcode` de texto (`MODEL_IDS` en `core/src/bambu/assemble.ts`), de BS-2273 `resources/profiles/BBL/machine/<nombre>.json` (leído el 9-12-2026), claves `name` y `model_id`: `Bambu Lab X1 Carbon.json:3,12` (`BL-P001`), `Bambu Lab A1 mini.json:3,14` (`N1`), `Bambu Lab A1.json:3,13` (`N2S`), `Bambu Lab H2D.json:3,14` (`O1D`), `Bambu Lab X1E.json:3,12` (`C13`), `Bambu Lab P1S.json:3,12` (`C12`), `Bambu Lab P1P.json:3,13` (`C11`), `Bambu Lab X1.json:3,12` (`BL-P002`), `Bambu Lab P3C.json:3,14` (`N11`), `Bambu Lab P2S.json:3,14` (`N7`), `Bambu Lab X2D.json:3,15` (`N6`). Los perfiles de boquilla de cada modelo (`<nombre> 0.4 nozzle.json`) llevan ese mismo `printer_model`. Solo las filas de `OFFICIAL_LIMITS`.
+
+Extrusión volumétrica de PrusaSlicer (`use_volumetric_e`), de PrusaSlicer etiqueta `version_2.9.7` de GitHub (copia descargada; su commit no se ha comprobado), leído el 9-12-2026: `src/libslic3r/PrintConfig.cpp:3809-3818` (con la opción activa, la E sale en mm³ y la ayuda propone `M200 D[filament_diameter_0]` en el inicio) y `src/libslic3r/Extruder.cpp:25-31` (sin ella, la E se divide por la sección del filamento). Uso: `loadPrusaTemplate` rechaza el archivo si la clave no es 0 o falta.
 
 ### Lectura de OrcaSlicer para la ruta de `.gcode` de texto (2-12-2026)
 
@@ -78,6 +92,8 @@ Fichas técnicas: <https://bambulab.com/en/h2d/tech-specs>, <https://bambulab.co
 | **ELLIS-PA** | <https://ellis3dp.com/Print-Tuning-Guide/articles/pressure_linear_advance/pattern_method.html> |
 | **ELLIS-EM** | <https://ellis3dp.com/Print-Tuning-Guide/articles/extrusion_multiplier.html> |
 | **ELLIS-RETR** | <https://ellis3dp.com/Print-Tuning-Guide/articles/retraction.html> |
+| **WEBKIT-ITP** | <https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/> (24-3-2020, leído el 9-12-2026): desde Safari 13.1 e iOS/iPadOS 13.4, IndexedDB, LocalStorage y el resto del almacenamiento escribible por script de un sitio se borran tras siete días de uso de Safari sin interacción con él; una web añadida a la pantalla de inicio lleva su propia cuenta. Respalda el aviso del pie y del README sobre lo guardado en el navegador. Sin probar en un Safari real. |
+| **CF-PAGES-404** | <https://developers.cloudflare.com/pages/configuration/serving-pages/> (leído el 9-12-2026): un `404.html` es la página de «no encontrado»; si no hay ni el recurso ni un `404.html`, Pages sirve el `index.html` de la raíz. Respalda `web/public/404.html`. SIN VERIFICAR en la web publicada hasta publicar (comprobar que `/assets/<inexistente>` da 404). |
 | **BLAPI** (terceros) | <https://github.com/BambuTools/bambulabs_api/blob/c34af6d7b0e1ee24c4a54003913e3570d8635931/bambulabs_api/mqtt_client.py#L492-L514> |
 | **AGPL** | Texto de la licencia del proyecto (hasta el 30-11-2026 y de nuevo desde el 01-12-2026): GNU AGPL v3, 19-11-2007, tal como lo sirve la API de licencias de GitHub (`licenses/agpl-3.0`), leído el 01-12-2026 |
 
@@ -151,7 +167,11 @@ Para `INVESTIGACION.md` §13 quater, además de **BS-2273**:
 
 ## Imagen de marca de Buy Me a Coffee (8-12-2026)
 
-`docs/img/buymeacoffee.png` es una copia sin modificar de `Buttons & Icons/yellow-button.png` (1090 × 306) del paquete de marca de Buy Me a Coffee, aportado por el autor del proyecto. Solo se usa en los README, como enlace de apoyo. Las condiciones de uso de la marca no se han leído: **SIN VERIFICAR**. El logotipo pertenece a su titular y no queda cubierto por la licencia del proyecto.
+`docs/img/buymeacoffee.png` es una copia sin modificar de `Buttons & Icons/yellow-button.png` (1090 × 306) del paquete de marca de Buy Me a Coffee, aportado por el autor del proyecto. Solo se usa en los README, como enlace de apoyo. Condiciones leídas el 9-12-2026 (buymeacoffee.com/terms, apartado 7, y buymeacoffee.com/brand): los términos conceden sobre logotipos y marcas una licencia «limited, temporary, non-exclusive, non-transferable, non-sublicensable», y la página de marca los ofrece para «promote your page on your website and social channels»; el uso como enlace de apoyo encaja. El logotipo pertenece a su titular y queda fuera de la licencia AGPL del proyecto.
+
+## PrusaSlicer 3.0.0-alpha15
+
+Las reglas de la 3.0 de `core/src/prusa.ts` y `core/test/prusa.test.ts` citan `3.0.0-alpha15` (`GCode.cpp:208-209`, el clon de 3.0-alpha15). Es una versión alfa, y solo se prueba con archivos sintéticos. Etiqueta y commit exactos del clon leído: no anotados, **SIN VERIFICAR**; se anotarán al volver a leerlo.
 
 ## Fuentes descartadas
 
@@ -159,7 +179,7 @@ Foros (forum.bambulab.com), all3dp, Tom's Hardware, SFC y PDF de distribuidores 
 
 ## Marca de Buy Me a Coffee
 
-- `web/src/bmc-cup.svg` es el archivo `SVG Files/bmc-logo.svg` del paquete de marca descargado de la página oficial de Buy Me a Coffee (aportado por el usuario el 2026-12-08), sin cambios. Los colores `#FFDD00` y `#0D0C22` salen del mismo paquete. Condiciones de uso de la marca: SIN VERIFICAR.
+- `web/src/bmc-cup.svg` es el archivo `SVG Files/bmc-logo.svg` del paquete de marca descargado de la página oficial de Buy Me a Coffee (aportado por el usuario el 2026-12-08), sin cambios. Los colores `#FFDD00` y `#0D0C22` salen del mismo paquete. Es marca de Buy Me a Coffee y queda fuera de la licencia AGPL del proyecto; condiciones de uso como en el apartado anterior (leídas el 9-12-2026).
 
 ## K de dos pendientes en RepRapFirmware (9-12-2026)
 

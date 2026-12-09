@@ -101,7 +101,7 @@ test('hoja para imprimir: solo ella al imprimir, con la placa en mm y la regla d
   await expect(page.locator('#sh-rows tr').first()).toBeVisible();
   expect(await page.locator('.sheet-tile svg').first().getAttribute('width')).toMatch(/^[\d.]+mm$/);
   const ruler = await page.locator('#sh-ruler svg').boundingBox();
-  expect(ruler!.width).toBeCloseTo((58 / 25.4) * 96, 0); // 58 mm con su margen: 50 mm entre el 0 y el 50
+  expect(ruler!.width).toBeCloseTo((60 / 25.4) * 96, 0); // 60 mm con su margen: 50 mm entre el 0 y el 50
 });
 
 test('«Preparar afinado» durante la animación de abrir: el afinado queda pendiente y se aplica, no se pisa', async ({ page }) => {
@@ -314,7 +314,8 @@ test('portada: el número de 8 cifras abre la placa, se marca y el afinado pide 
   await expect(page.locator('#values')).toContainText('0,96');
   expect((await store(page)).history[0].picks.flow).toBe(0);
   await page.click('#refine');
-  await expect(page.locator('#refine-note')).toContainText('Suelta de nuevo tu archivo');
+  await expect(page.locator('#refine-note')).toContainText('en este navegador');
+  await expect(page.locator('#refine-note')).toContainText('en otro equipo');
   expect(errors).toEqual([]);
 });
 
@@ -398,4 +399,221 @@ test('4 cifras repetidas con el mismo filamento y la misma hora: los botones ens
   const [x, y] = await page.locator('#find-list button').allTextContents();
   expect(x).not.toBe(y);
   expect(y).toContain('0,01 / 0,02');
+});
+
+test('validación fallida: sin hoja, sin impresión ni QR; el aviso no pide valores marcados y el inglés dice el error', async ({ page }) => {
+  await openGood(page);
+  await page.fill('#temps', '400');
+  await page.click('#generate');
+  await expect(page.locator('#errors')).toBeVisible();
+  await expect(page.locator('#download')).toBeDisabled();
+  await expect(page.locator('#legend')).toBeDisabled();
+  await expect(page.locator('#print-sheet')).toBeDisabled();
+  await expect(page.locator('#qr-box')).toBeHidden();
+  await expect(page.locator('#status')).not.toContainText('marcados');
+  await page.click('#lang');
+  await expect(page.locator('#errors li li').first()).toHaveAttribute('lang', 'es');
+  await expect(page.locator('#errors li li').first()).toContainText('°C');
+});
+
+test('en inglés, lo que queda en español va marcado con lang="es", y el botón de idioma con el suyo', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#lang')).toHaveAttribute('lang', 'en');
+  await page.goto('/en/');
+  await expect(page.locator('#lang')).toHaveAttribute('lang', 'es');
+  await page.setInputFiles('#file', { name: 'roto.gcode.3mf', mimeType: 'application/octet-stream', buffer: Buffer.from('PK\u0003\u0004 roto') });
+  await expect(page.locator('#template-error')).toBeVisible();
+  await expect(page.locator('#template-error span[lang="es"]')).not.toBeEmpty();
+  await expect(page.locator('#warnings')).toHaveAttribute('lang', 'es');
+});
+
+test('si el proceso de cálculo no arranca, no se olvida el archivo ni se pide laminar de nuevo', async ({ page }) => {
+  await openGood(page);
+  await page.route(/worker/, (r) => r.abort());
+  await page.reload();
+  await expect(page.locator('#template-error')).toContainText('Recarga la página.');
+  await expect(page.locator('#template-error')).not.toContainText('Lamina');
+  await page.unroute(/worker/);
+  await page.reload();
+  await expect(page.locator('#result')).toBeVisible(); // el archivo sigue recordado
+});
+
+test('modo taller: al llegar a la última o la primera prueba el foco pasa al otro botón y la posición se anuncia', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openGood(page);
+  await page.locator('#taller-open').click();
+  await expect(page.locator('#taller-pos')).toHaveAttribute('role', 'status');
+  await page.locator('#taller-next').focus();
+  for (let i = 0; i < 6; i++) if (await page.locator('#taller-next').isEnabled()) await page.keyboard.press('Enter');
+  await expect(page.locator('#taller-next')).toBeDisabled();
+  await expect(page.locator('#taller-prev')).toBeFocused();
+  for (let i = 0; i < 6; i++) if (await page.locator('#taller-prev').isEnabled()) await page.keyboard.press('Enter');
+  await expect(page.locator('#taller-next')).toBeFocused();
+});
+
+test('vista previa sin acercar: las flechas desplazan la página en vez de no hacer nada', async ({ page }) => {
+  await openGood(page);
+  await page.locator('#pv-stage').focus();
+  const y = await page.evaluate(() => scrollY);
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y);
+});
+
+test('los selectores miden lo mismo que los campos (44 px), también en el motor de Safari', async ({ page }) => {
+  await openGood(page);
+  for (const id of ['#theme', '#tower-temp', '#refine-only']) expect((await page.locator(id).boundingBox())!.height, id).toBeGreaterThanOrEqual(43.5);
+});
+
+test('un toque en la vista previa marca la ficha y resalta lo tocado', async ({ page }) => {
+  await openGood(page);
+  await page.locator('#pv-stage').scrollIntoViewIfNeeded();
+  const b = (await page.locator('#preview rect[data-el="r0-flow0"]').boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(page.locator('#pick-flow input').first()).toBeChecked();
+  await expect(page.locator('#preview svg')).toHaveClass(/pv-hl/);
+  await expect(page.locator('#preview [data-el="r0-flow0"].on').first()).toBeAttached();
+});
+
+test('en el móvil, «Elegir archivo» está en la primera pantalla', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  await expect(page.locator('label.pick')).toBeInViewport({ ratio: 1 });
+});
+
+test('dos pestañas: lo que marca una no borra la placa ni las marcas que guardó la otra', async ({ page, context }) => {
+  await openGood(page);
+  const first = (await store(page)).last.code as string;
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(other.locator('#result')).toBeVisible(); // el archivo recordado
+  await expect(other.locator('#download')).toBeEnabled();
+  await other.fill('#temps', '215, 210');
+  await other.click('#generate');
+  await expect(other.locator('#download')).toBeEnabled();
+  const second = (await store(other)).last.code as string;
+  expect(second).not.toBe(first);
+  await other.locator('#pick-temps label').first().click();
+  await page.locator('#pick-flow label').first().click();
+  const h = (await store(page)).history as { last: { code: string }; picks?: { temps: number } }[];
+  expect(h.map((e) => e.last.code)).toEqual([second, first]);
+  expect(h[0].picks?.temps).toBe(0);
+});
+
+test('cambiar de idioma mientras se genera no vuelve a dejar descargar la placa anterior', async ({ page }) => {
+  await slowRun(page);
+  await openGood(page);
+  await page.fill('#temps', '215, 210');
+  await expect(page.locator('#download')).toBeDisabled();
+  await page.click('#generate');
+  await page.click('#lang');
+  expect(await page.locator('#download').isDisabled()).toBe(true);
+  expect(await page.locator('#legend').isDisabled()).toBe(true);
+  await expect(page.locator('#download')).toBeEnabled(); // llega la placa nueva
+  expect((await store(page)).last.temps).toEqual([215, 210]);
+});
+
+test('«Preparar afinado» mientras llega la primera placa: los campos acaban con los valores de la placa mostrada', async ({ page }) => {
+  await slowRun(page);
+  await openGood(page);
+  await page.locator('#pick-temps label').first().click();
+  await page.setInputFiles('#file', { ...synthetic, name: 'otro.gcode.3mf' });
+  await expect(page.locator('#settings')).toBeVisible(); // la primera generación, en vuelo
+  await page.click('#refine');
+  await expect(page.locator('#refine-note')).toHaveText(/./);
+  await expect(page.locator('#download')).toBeEnabled();
+  const { last } = await store(page);
+  await expect(page.locator('#temps')).toHaveValue(last.temps.join(', '));
+});
+
+test('abierta por su enlace en un navegador sin historial: al soltar su archivo, lo marcado sigue marcado', async ({ page }) => {
+  await openGood(page);
+  const { last } = await store(page);
+  const link = encodeLink({ ...last, printer: 'BL-P001', material: 'PLA', k: 0.02 });
+  await page.evaluate(() => new Promise((done) => (indexedDB.deleteDatabase('bfc').onsuccess = done)));
+  await page.evaluate(() => localStorage.clear());
+  await page.goto('about:blank');
+  await page.goto(`/#${link}`);
+  await expect(page.locator('#read-link')).toContainText(last.code);
+  await page.locator('#pick-temps label').first().click();
+  await page.locator('#pick-flow label').last().click();
+  await page.setInputFiles('#file', synthetic);
+  await expect(page.locator('#download')).toBeEnabled();
+  await expect(page.locator('#read-link')).toHaveText(`Placa nº ${last.code}`); // la misma placa
+  await expect(page.locator('#pick-temps input').first()).toBeChecked();
+  await expect(page.locator('#pick-flow input').last()).toBeChecked();
+  expect((await store(page)).history[0].picks.temps).toBe(0);
+  await expect(page.locator('#values small').first()).toHaveText('nozzle_temperature'); // con el archivo, ya con nombres de ajuste
+});
+
+test('una placa de otro filamento abierta por su número sigue en el paso 4 al recargar', async ({ page }) => {
+  await openGood(page);
+  await page.evaluate((e) => {
+    const s = JSON.parse(localStorage.getItem('bfc:v1')!);
+    localStorage.setItem('bfc:v1', JSON.stringify({ ...s, history: [...s.history, { at: 1, last: e }] }));
+  }, NEW);
+  await page.reload();
+  await expect(page.locator('#result')).toBeVisible();
+  await page.click('#plates-box summary');
+  await page.locator('#plates button').filter({ hasText: NEW.code }).click();
+  await expect(page.locator('#read-link')).toHaveText(`Placa nº ${NEW.code}`);
+  await page.locator('#pick-flow label').first().click();
+  await page.reload();
+  await expect(page.locator('#result')).toBeVisible(); // el archivo recordado, de otro filamento, ya generado
+  await expect(page.locator('#read-link')).toHaveText(`Placa nº ${NEW.code}`);
+  await expect(page.locator('#pick-flow input').first()).toBeChecked();
+});
+
+test('afinado guardado sin archivo: cambiar después la marca lo descarta, no se aplica el viejo', async ({ page }) => {
+  await openGood(page);
+  const before = await page.locator('#temps').inputValue();
+  await page.evaluate(() => new Promise((done) => (indexedDB.deleteDatabase('bfc').onsuccess = done)));
+  await page.reload();
+  await page.locator('#pick-temps label').first().click();
+  await page.click('#refine');
+  await expect(page.locator('#refine-note')).toContainText('en este navegador');
+  await page.locator('#pick-temps label').last().click();
+  await expect(page.locator('#refine-note')).toBeHidden();
+  expect((await store(page)).refine).toBeUndefined();
+  await page.setInputFiles('#file', synthetic);
+  await expect(page.locator('#result')).toBeVisible();
+  await expect(page.locator('#temps')).toHaveValue(before);
+});
+
+test('modo taller con una placa sin K: al cerrarlo, las fichas vuelven a su orden', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openGood(page);
+  const order = () => page.locator('#read .picks > fieldset').evaluateAll((fs) => fs.map((f) => f.className));
+  const before = await order();
+  await box(page, 'pa').uncheck();
+  await page.click('#generate');
+  await expect(page.locator('#download')).toBeEnabled();
+  await page.locator('#taller-open').click();
+  await page.locator('#taller-close').click();
+  await expect.poll(order).toEqual(before);
+});
+
+test('abierta por su enlace: los valores no nombran laminador ni ajustes, que el enlace no dice', async ({ page }) => {
+  await comeBack(page, {});
+  const link = encodeLink({ ...NEW, tests: ['flow'], printer: 'BL-P001', material: 'PLA', k: 0.02, nozzle: 0.4 });
+  await page.goto(`/#${link}`);
+  await expect(page.locator('#read-link')).toContainText(NEW.code);
+  const where = page.locator('#read [data-i18n="where"]');
+  await expect(where).not.toContainText('Bambu');
+  await expect(where).not.toContainText('PrusaSlicer');
+  await expect(page.locator('#values small')).not.toContainText(['filament_flow_ratio']);
+  await expect(page.locator('#values')).not.toContainText('_');
+});
+
+test('dos pestañas: «Preparar afinado» en una no mezcla sus marcas con la placa que guardó la otra', async ({ page, context }) => {
+  await openGood(page);
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(other.locator('#result')).toBeVisible();
+  await other.fill('#temps', '215, 210');
+  await other.click('#generate');
+  await expect(other.locator('#download')).toBeEnabled();
+  const second = (await store(other)).last.code as string;
+  await page.click('#refine');
+  await expect(page.locator('#read-link')).toHaveText(`Placa nº ${second}`); // se vuelve a pintar con la guardada
+  await expect(page.locator('#refine-note')).toBeHidden();
 });

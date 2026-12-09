@@ -114,6 +114,7 @@ export function createStage(onPick: (dataEl: string) => void) {
   stage.addEventListener('keydown', (e) => {
     if (e.target !== stage || !svg()) return;
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (step && !zoomed(cur, full)) return; // sin acercar no hay nada que mover: la flecha desplaza la página
     if (step) cur = panBy(cur, full, step[0] * cur[2] * 0.1, step[1] * cur[3] * 0.1);
     else if (e.key === '+' || e.key === '=') cur = zoomAt(cur, full, 1.25, cur[0] + cur[2] / 2, cur[1] + cur[3] / 2);
     else if (e.key === '-' || e.key === '_') cur = zoomAt(cur, full, 0.8, cur[0] + cur[2] / 2, cur[1] + cur[3] / 2);
@@ -167,6 +168,7 @@ export function errorItems(groups: IssueGroup[], es: boolean, lineWord: string, 
   return groups.map((g, i) => {
     const li = document.createElement('li');
     const head = Object.assign(document.createElement('strong'), { textContent: g.code === 'more-errors' ? g.issues[0].message : `${g.code}${g.issues.length > 1 ? ` ×${g.issues.length}` : ''}`, translate: false });
+    if (!es && g.code === 'more-errors') head.lang = 'es';
     li.append(head);
     if (marked.has(`e${i}`)) {
       li.dataset.mark = `e${i}`;
@@ -174,10 +176,14 @@ export function errorItems(groups: IssueGroup[], es: boolean, lineWord: string, 
       li.append(` · ${markedNote}`);
     }
     if (g.code === 'more-errors') return li;
-    // En inglés el código ya está en la cabecera: cada error dice su línea (o, sin línea, el mensaje del núcleo).
-    const item = (msg: string, line: number) => (es ? `${msg}${line > 0 ? ` (${lineWord} ${line})` : ''}` : line > 0 ? `${lineWord} ${line}` : msg);
+    // El mensaje del núcleo siempre (en inglés también: el código solo no dice qué cambiar), marcado como español.
+    const item = (msg: string, line: number) => {
+      const li = Object.assign(document.createElement('li'), { textContent: `${msg}${line > 0 ? ` (${lineWord} ${line})` : ''}` });
+      if (!es) li.lang = 'es';
+      return li;
+    };
     const ul = document.createElement('ul');
-    ul.append(...g.issues.map((e) => Object.assign(document.createElement('li'), { textContent: item(e.message, e.line) })));
+    ul.append(...g.issues.map((e) => item(e.message, e.line)));
     li.append(ul);
     return li;
   });

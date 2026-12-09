@@ -10,6 +10,9 @@ export function parseList(s: string, integers = false): number[] | undefined | n
   return tokens.every((x) => ok.test(x)) ? tokens.map((x) => Number(x.replace(',', '.'))) : null;
 }
 
+/** Dos frases seguidas, con punto entre ellas aunque la primera (un mensaje del núcleo) no lo lleve. */
+export const sentences = (a: string, b: string): string => `${a}${/[.!?…]$/.test(a) ? '' : '.'} ${b}`;
+
 export { sniff } from '../../core/src/sniff.ts';
 
 /** La descarga solo se permite con un archivo que haya pasado el validador y con los campos sin tocar desde que se generó. */

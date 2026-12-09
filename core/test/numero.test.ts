@@ -166,3 +166,8 @@ describe('enlace, hoja de lectura y QR de pantalla', () => {
     expect(svg).toContain('aria-label="a &quot;&lt;b&gt;&quot;"');
   });
 });
+
+it('el índice del núcleo no reexporta el QR: el worker lo importa y no lo usa (la página lo toma de qr.ts)', async () => {
+  const core = await import('../src/index.ts');
+  expect('qrSvg' in core || 'qrMatrix' in core).toBe(false);
+});

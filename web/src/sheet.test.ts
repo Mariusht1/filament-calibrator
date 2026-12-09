@@ -57,3 +57,13 @@ it('la regla mide 50 mm en el papel: una raya por milímetro, del 0 al 50', () =
   expect(d).toMatch(/^M0 0/);
   expect(d).toContain('M50 0');
 });
+
+it('la vista previa pinta los trazos con el color pleno: con opacidad, caudal y torre no llegan a 3:1 sobre la cama', () => {
+  const svg = renderSvg(segs, PRINTERS.p1s);
+  expect(attrs(svg, 'g').filter((a) => a.opacity !== undefined)).toEqual([]);
+});
+
+it('la regla deja sitio al «mm» del final (de x = 51 a unos 55,7 con letra de 2,6)', () => {
+  const [x, , w] = attrs(rulerSvg(), 'svg')[0].viewBox.split(' ').map(Number);
+  expect(x + w).toBeGreaterThanOrEqual(57);
+});

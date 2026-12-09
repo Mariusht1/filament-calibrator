@@ -44,7 +44,8 @@ export function renderSvg(segments: Segment[], printer: PrinterDef, opts: Previe
   const W = bed.x1 - bed.x0;
   const H = bed.y1 - bed.y0;
   const body = segments.filter((s) => s.inBody);
-  const maxZ = Math.max(1, ...body.filter((s) => s.kind === 'extrude').map((s) => s.z1));
+  // reduce y no Math.max(...): con más de ~110 000 tramos, pasarlos como argumentos desborda la pila.
+  const maxZ = body.reduce((m, s) => (s.kind === 'extrude' && s.z1 > m ? s.z1 : m), 1);
   // La placa mide unos milímetros y la cama cientos: sin alargar la escala vertical las bandas de una torre no se distinguen.
   const zk = Math.min(8, Math.max(1, Math.floor(24 / maxZ)));
   const sideH = Math.ceil(maxZ * zk) + 6;

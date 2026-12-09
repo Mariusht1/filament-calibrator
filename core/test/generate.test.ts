@@ -127,6 +127,13 @@ describe('generación completa', () => {
     expect(svg).toContain('Vista lateral');
   });
 
+  it('la vista previa dibuja placas de más de 130 000 tramos sin desbordar la pila', () => {
+    const r = generateValidated({ printer: PRINTERS.p1s, material: MATERIALS.pla, nozzle: 0.4, temps: [220] });
+    const s = r.validation.segments.find((x) => x.inBody && x.kind === 'extrude')!;
+    const many = Array.from({ length: 200_000 }, () => s);
+    expect(renderSvg(many, PRINTERS.p1s).startsWith('<svg')).toBe(true);
+  });
+
   it('la vista previa escapa el id de elemento leído del archivo, también con NUL (el separador interno)', () => {
     const r = generateValidated({ printer: PRINTERS.p1s, material: MATERIALS.pla, nozzle: 0.4, temps: [220] });
     const s = r.validation.segments.find((x) => x.inBody && x.kind === 'extrude')!;

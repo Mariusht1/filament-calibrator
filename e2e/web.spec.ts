@@ -542,6 +542,7 @@ test('abierta por su enlace en un navegador sin historial: al soltar su archivo,
   await expect(page.locator('#pick-temps input').first()).toBeChecked();
   await expect(page.locator('#pick-flow input').last()).toBeChecked();
   expect((await store(page)).history[0].picks.temps).toBe(0);
+  await expect(page.locator('#values small').first()).toHaveText('nozzle_temperature'); // con el archivo, ya con nombres de ajuste
 });
 
 test('una placa de otro filamento abierta por su número sigue en el paso 4 al recargar', async ({ page }) => {

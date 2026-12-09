@@ -498,3 +498,16 @@ test('dos pestaÃ±as: lo que marca una no borra la placa ni las marcas que guardÃ
   expect(h.map((e) => e.last.code)).toEqual([second, first]);
   expect(h[0].picks?.temps).toBe(0);
 });
+
+test('cambiar de idioma mientras se genera no vuelve a dejar descargar la placa anterior', async ({ page }) => {
+  await slowRun(page);
+  await openGood(page);
+  await page.fill('#temps', '215, 210');
+  await expect(page.locator('#download')).toBeDisabled();
+  await page.click('#generate');
+  await page.click('#lang');
+  expect(await page.locator('#download').isDisabled()).toBe(true);
+  expect(await page.locator('#legend').isDisabled()).toBe(true);
+  await expect(page.locator('#download')).toBeEnabled(); // llega la placa nueva
+  expect((await store(page)).last.temps).toEqual([215, 210]);
+});

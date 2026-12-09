@@ -45,6 +45,9 @@ let tpl: Template | null = null;
 let result: Result | null = null;
 /** Se han tocado los campos del paso 2 desde la última generación: la placa mostrada no los refleja. Solo se limpia al leerlos para generar. */
 let dirty = false;
+/** Generaciones pedidas al worker que aún no han vuelto: mientras haya alguna, la placa mostrada tampoco es la de los campos. */
+let busy = 0;
+const behind = () => dirty || busy > 0;
 /** K con el que se imprime lo que no es la prueba de K: el elegido al preparar el afinado; sin él, el del perfil. */
 let printK: number | undefined;
 /** Número (4 cifras) de la placa de una versión anterior que se está rehaciendo (saldrá con otro); null si no es el caso. */
@@ -179,7 +182,7 @@ function showResult(r: Result, focusErrors = false): void {
   );
   // Si los campos se han tocado desde que se generó, la placa ya no es la de la pantalla: sin descarga ni hoja de lectura.
   // Va aquí dentro (y no en un manejador aparte) porque setLang vuelve a llamar a showResult. Un fallo del validador manda sobre el aviso.
-  const stale = dirty && v.ok;
+  const stale = behind() && v.ok;
   const status = $('status');
   status.textContent = t(lang, !v.ok ? 'blocked' : stale ? 'stale' : 'ok');
   status.className = `msg ${v.ok && !stale ? 'ok' : 'error'}`;
@@ -213,9 +216,9 @@ function showResult(r: Result, focusErrors = false): void {
     $('qr-code').textContent = t(lang, 'plateNo', { code: r.plan.code });
   }
 
-  $<HTMLButtonElement>('download').disabled = !downloadAllowed(r.file, dirty);
-  $<HTMLButtonElement>('legend').disabled = !downloadAllowed(r.file, dirty);
-  $<HTMLButtonElement>('print-sheet').disabled = !downloadAllowed(r.file, dirty);
+  $<HTMLButtonElement>('download').disabled = !downloadAllowed(r.file, behind());
+  $<HTMLButtonElement>('legend').disabled = !downloadAllowed(r.file, behind());
+  $<HTMLButtonElement>('print-sheet').disabled = !downloadAllowed(r.file, behind());
   $('result').hidden = false;
   // Lista de envío con lo que se lee del archivo: la placa de cama elegida al laminar (si el laminador la guarda) y el filamento.
   const bed = tpl?.profile.bed;
@@ -281,10 +284,12 @@ async function generate(opts: BambuOptions, focusErrors = false): Promise<boolea
   btn.textContent = t(lang, 'generating');
   // En el worker la generación ya no es instantánea: si mientras tanto se abre otro archivo, este resultado se descarta.
   const seq = openSeq;
-  await paint();
+  busy++;
   try {
     // El fabricante elegido decide con qué se leyó la plantilla; aquí se sigue el tipo de la plantilla (lo decide el worker).
-    const r = await work({ op: 'run', opts: { ...opts, defaultPA: opts.defaultPA ?? printK, version: VERSION } }, () => t(lang, 'workerFail'));
+    const r = await paint()
+      .then(() => work({ op: 'run', opts: { ...opts, defaultPA: opts.defaultPA ?? printK, version: VERSION } }, () => t(lang, 'workerFail')))
+      .finally(() => busy--);
     if (seq !== openSeq) return false;
     result = r;
     downloaded = false;
@@ -305,8 +310,10 @@ async function generate(opts: BambuOptions, focusErrors = false): Promise<boolea
     showSteps();
     return false;
   } finally {
-    btn.disabled = false;
-    btn.textContent = label(lang, brand(), 'generate');
+    if (!busy) {
+      btn.disabled = false;
+      btn.textContent = label(lang, brand(), 'generate');
+    }
   }
 }
 
@@ -780,7 +787,7 @@ $('share').addEventListener('click', async () => {
 const baseName = () => `calibracion-${result!.plan.printer.id}-${result!.plan.material.id}`;
 $('download').addEventListener('click', () => {
   const file = result?.file;
-  if (!file || !downloadAllowed(file, dirty)) return;
+  if (!file || !downloadAllowed(file, behind())) return;
   if (typeof file === 'string') download(file, `${baseName()}.gcode`, 'text/plain');
   else download(file, `${baseName()}.gcode.3mf`, 'application/octet-stream');
   downloaded = true;
@@ -793,9 +800,9 @@ $('download').addEventListener('click', () => {
   showRead();
   showSteps();
 });
-$('legend').addEventListener('click', () => result && downloadAllowed(result.file, dirty) && download(legendMarkdown(result.legend, result.plan, VERSION),`${baseName()}.md`, 'text/markdown'));
+$('legend').addEventListener('click', () => result && downloadAllowed(result.file, behind()) && download(legendMarkdown(result.legend, result.plan, VERSION),`${baseName()}.md`, 'text/markdown'));
 $('print-sheet').addEventListener('click', () => {
-  if (!result || !downloadAllowed(result.file, dirty)) return;
+  if (!result || !downloadAllowed(result.file, behind())) return;
   fillSheet(result, lang, VERSION, plain);
   window.print();
 });
@@ -874,7 +881,7 @@ for (const [id, fn] of [['read', hoverChip], ['errors', hoverErr]] as const) {
 
 // --- Barra de los cuatro pasos (steps.ts): hecho / actual / pendiente, dicho también en texto y con aria-current ---
 function showSteps(): void {
-  const states = stepStates({ file: !!tpl, plate: !!result && downloadAllowed(result.file, dirty), downloaded, reading: !!load().last });
+  const states = stepStates({ file: !!tpl, plate: !!result && downloadAllowed(result.file, behind()), downloaded, reading: !!load().last });
   $('steps').querySelectorAll('li').forEach((item, i) => {
     const s = states[i];
     item.dataset.st = s;

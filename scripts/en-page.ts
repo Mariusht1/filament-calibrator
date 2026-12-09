@@ -39,7 +39,7 @@ export function englishPage(html: string): string {
   out = once(out, /(<link rel="canonical" href=")[^"]*/, `$1${SITE}en/`);
   out = once(out, /<meta property="og:locale" content="es_ES" \/>\s*<meta property="og:locale:alternate" content="en_US" \/>/, '<meta property="og:locale" content="en_US" />\n    <meta property="og:locale:alternate" content="es_ES" />');
   // El botón de idioma, como lo deja setLang en inglés.
-  out = once(out, /(<button type="button" id="lang" class="quiet" aria-label=")[^"]*(">)[^<]*/, `$1${esc(t('en', 'switchLang'))}$2${esc(t('en', 'other'))}`);
+  out = once(out, /(<button type="button" id="lang" class="quiet" aria-label=")[^"]*(" lang=")[^"]*(">)[^<]*/, `$1${esc(t('en', 'switchLang'))}$2es$3${esc(t('en', 'other'))}`);
   // Una carpeta más abajo: los recursos compilados están en ../assets.
   out = out.replaceAll('="./assets/', '="../assets/');
   // El tema se aplica antes de pintar con un script de web/public, que se copia a la raíz.

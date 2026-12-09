@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Gcode3mfError, OrcaError, PlanError, PrusaError, TemplateError, type Segment } from '../../core/src/index.ts';
-import { explain, groupIssues, issueMarks } from './errors.ts';
+import { coreDetail, explain, groupIssues, issueMarks } from './errors.ts';
 
 describe('errores del validador agrupados por regla', () => {
   const i = (code: string, line: number) => ({ code, line, message: `${code}@${line}` });
@@ -39,4 +39,11 @@ it('un Error plano o un valor cualquiera no se envuelve (main.ts los compara por
   expect(explain(new Error('x'), 'en')).toBe('x');
   expect(explain(new Error('x'), 'es')).toBe('x');
   expect(explain('texto', 'en')).toBe('texto');
+});
+
+it('el detalle en español solo existe cuando explain lo deja dentro del texto inglés', () => {
+  const e = new PlanError('Mensaje del núcleo');
+  expect(coreDetail(e, 'en')).toBe('Mensaje del núcleo');
+  expect(coreDetail(e, 'es')).toBeNull();
+  expect(coreDetail(new Error('Already in English'), 'en')).toBeNull();
 });

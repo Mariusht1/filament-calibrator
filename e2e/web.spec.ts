@@ -414,3 +414,14 @@ test('validación fallida: sin hoja, sin impresión ni QR; el aviso no pide valo
   await expect(page.locator('#errors li li').first()).toHaveAttribute('lang', 'es');
   await expect(page.locator('#errors li li').first()).toContainText('°C');
 });
+
+test('en inglés, lo que queda en español va marcado con lang="es", y el botón de idioma con el suyo', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#lang')).toHaveAttribute('lang', 'en');
+  await page.goto('/en/');
+  await expect(page.locator('#lang')).toHaveAttribute('lang', 'es');
+  await page.setInputFiles('#file', { name: 'roto.gcode.3mf', mimeType: 'application/octet-stream', buffer: Buffer.from('PK\u0003\u0004 roto') });
+  await expect(page.locator('#template-error')).toBeVisible();
+  await expect(page.locator('#template-error span[lang="es"]')).not.toBeEmpty();
+  await expect(page.locator('#warnings')).toHaveAttribute('lang', 'es');
+});

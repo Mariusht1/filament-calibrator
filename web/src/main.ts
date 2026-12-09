@@ -15,7 +15,7 @@ import { work } from './work.ts';
 import { VERSION } from './version.ts';
 import { shareSvg, toPng, type ShareColors } from './share.ts';
 import { applyLang, label, langFromPath, t, warningText, type Brand, type Lang } from './i18n.ts';
-import { explain, groupIssues, issueMarks } from './errors.ts';
+import { coreDetail, explain, groupIssues, issueMarks } from './errors.ts';
 import { chipFor, matches, samePlate, type Chip } from './chips.ts';
 import { createStage, errorItems } from './stage.ts';
 import { downloadAllowed, parseList, pickOne, sniff } from './parse.ts';
@@ -103,6 +103,7 @@ function setLang(l: Lang): void {
   const b = $<HTMLButtonElement>('lang');
   b.textContent = t(l, 'other');
   b.setAttribute('aria-label', t(l, 'switchLang'));
+  b.lang = l === 'es' ? 'en' : 'es'; // el nombre del botón está en el otro idioma
   save({ lang: l });
   showName();
   findClear();
@@ -115,6 +116,12 @@ const show = (el: HTMLElement, text: string | null) => {
   el.hidden = text === null;
   el.textContent = text ?? '';
 };
+/** Como `show`, con el mensaje del núcleo (`core`, en español) marcado con lang="es" dentro del texto inglés. */
+function showError(el: HTMLElement, text: string, core: string | null): void {
+  show(el, text);
+  const at = core ? text.indexOf(core) : -1;
+  if (at >= 0) el.replaceChildren(text.slice(0, at), Object.assign(document.createElement('span'), { lang: 'es', textContent: core }), text.slice(at + core!.length));
+}
 const li = (text: string) => Object.assign(document.createElement('li'), { textContent: text });
 
 function showSummary(tp: Template): void {
@@ -293,7 +300,7 @@ async function generate(opts: BambuOptions, focusErrors = false): Promise<boolea
     $('result').hidden = true;
     // Un error de campo anterior pudo dejar el mensaje dentro de una prueba que ahora está oculta.
     $('generate').before($('settings-error'));
-    show($('settings-error'), explain(e, lang));
+    showError($('settings-error'), explain(e, lang), coreDetail(e, lang));
     showSteps();
     return false;
   } finally {
@@ -378,7 +385,7 @@ async function openFileNow(src: File | { name: string; bytes: Uint8Array }, rest
     shown = { name: file.name, restored: false };
     showName();
     const msg = explain(e, lang);
-    showReject(msg === t(lang, 'unknown') || msg === t(lang, 'tooBig') ? msg : `${msg} ${t(lang, help)}`);
+    showReject(msg === t(lang, 'unknown') || msg === t(lang, 'tooBig') ? msg : `${msg} ${t(lang, help)}`, coreDetail(e, lang));
     return;
   }
   // Se deja terminar la animación antes de enseñar el resultado (un archivo rechazado, en cambio, se dice enseguida).
@@ -432,8 +439,8 @@ async function openFileNow(src: File | { name: string; bytes: Uint8Array }, rest
 }
 
 /** El rechazo de un archivo, a la vista: con la página bajada (paso 2 o 3) quedaría arriba, fuera de la pantalla. */
-function showReject(msg: string): void {
-  show($('template-error'), msg);
+function showReject(msg: string, core: string | null = null): void {
+  showError($('template-error'), msg, core);
   $('template-error').scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 

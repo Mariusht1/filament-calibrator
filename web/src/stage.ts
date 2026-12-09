@@ -167,6 +167,7 @@ export function errorItems(groups: IssueGroup[], es: boolean, lineWord: string, 
   return groups.map((g, i) => {
     const li = document.createElement('li');
     const head = Object.assign(document.createElement('strong'), { textContent: g.code === 'more-errors' ? g.issues[0].message : `${g.code}${g.issues.length > 1 ? ` ×${g.issues.length}` : ''}`, translate: false });
+    if (!es && g.code === 'more-errors') head.lang = 'es';
     li.append(head);
     if (marked.has(`e${i}`)) {
       li.dataset.mark = `e${i}`;

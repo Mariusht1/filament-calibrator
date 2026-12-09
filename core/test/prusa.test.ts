@@ -92,6 +92,7 @@ function syntheticPrusa(config: Record<string, string> = {}, edit: (lines: strin
       'M555 X{first_layer_print_min[0]} Y{first_layer_print_min[1]} W{(first_layer_print_max[0]) - (first_layer_print_min[0])}\\nM140 S[first_layer_bed_temperature]\\nM109 S{first_layer_temperature[0]}\\nG28\\nG1 X10 Y-3 Z0.2 F600',
     temperature: '215',
     use_relative_e_distances: '1',
+    use_volumetric_e: '0',
     z_offset: '0',
     ...config,
   };
@@ -530,6 +531,11 @@ describe('reglas de impresoras (Prusa)', () => {
   it('rechaza la extrusión absoluta o sin clave', () => {
     expect(() => loadPrusaTemplate(syntheticPrusa({ use_relative_e_distances: '0' }))).toThrow(/extrusión relativa/);
     expect(() => loadPrusaTemplate(syntheticPrusa({}, noKey('use_relative_e_distances')))).toThrow(/extrusión relativa/);
+  });
+
+  it('rechaza la extrusión volumétrica o sin clave', () => {
+    expect(() => loadPrusaTemplate(syntheticPrusa({ use_volumetric_e: '1' }))).toThrow(/use_volumetric_e/);
+    expect(() => loadPrusaTemplate(syntheticPrusa({}, noKey('use_volumetric_e')))).toThrow(/use_volumetric_e/);
   });
 
   it('rechaza la Z desplazada (z_offset distinto de 0) o sin clave', () => {

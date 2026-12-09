@@ -158,6 +158,9 @@ export function loadPrusaTemplate(text: string): PrusaTemplate {
   // PrusaSlicer vuelca toda la configuración: sin la clave no se sabe, y se rechaza.
   if (unquote(config.get('use_relative_e_distances') ?? '').trim() !== '1')
     throw new PrusaError('El archivo no usa extrusión relativa (use_relative_e_distances distinto de 1 o ausente): la placa solo emite M83 y no se admite.');
+  // Con 1, PrusaSlicer escribe la E en mm³ y pide M200 D en el inicio (PrintConfig.cpp:3809-3817 de 2.9.7); la placa la escribe en mm.
+  if (unquote(config.get('use_volumetric_e') ?? '').trim() !== '0')
+    throw new PrusaError('El archivo usa extrusión volumétrica (use_volumetric_e distinto de 0 o ausente): la placa escribe la E en mm de filamento y no se admite.');
   if (need('z_offset') !== 0 || Number(config.get('z_offset')) !== 0) throw new PrusaError('El perfil desplaza la Z (z_offset distinto de 0): la placa no lo aplica y no se genera.');
   const offset = maxOffset((config.get('extruder_offset') ?? '').split(','));
   if (offset === null) throw new PrusaError('No se puede leer "extruder_offset" del archivo: no se sabe cuánto se desplaza la placa al imprimir.');

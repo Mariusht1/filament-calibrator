@@ -374,6 +374,7 @@ export const warningText = (lang: Lang, w: { code: string; message: string }): s
 Object.assign(en, {
   version: 'Version',
   sourceCode: 'Source code',
+  licenses: 'Third-party licenses',
   coffee: 'Buy me a coffee',
   share: 'Image to Share',
 });

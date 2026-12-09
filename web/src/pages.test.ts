@@ -24,3 +24,12 @@ it('sin JavaScript, la zona de soltar lo dice, en las dos páginas', async () =>
   expect(html).toMatch(/<noscript><p [^>]*data-i18n="noJs">[^<]*JavaScript[^<]*<\/p><\/noscript>/);
   expect(englishPage(html)).toMatch(/<noscript><p [^>]*data-i18n="noJs">This site needs JavaScript/);
 });
+
+it('licencias de terceros: el archivo lleva el aviso y el permiso MIT de cada biblioteca del paquete y el pie lo enlaza', () => {
+  const pkg = JSON.parse(readFileSync(join(import.meta.dirname, '..', '..', 'package.json'), 'utf8'));
+  const txt = read('public', 'THIRD-PARTY-LICENSES.txt');
+  for (const dep of Object.keys(pkg.dependencies)) expect(txt).toContain(dep);
+  for (const autor of ['Arjun Barrett', 'Chen, Yi-Cyuan', 'Kazuhiko Arase']) expect(txt).toContain(autor);
+  expect(txt.match(/Permission is hereby granted/g)!.length).toBeGreaterThanOrEqual(3);
+  expect(read('index.html')).toContain('href="/THIRD-PARTY-LICENSES.txt"');
+});

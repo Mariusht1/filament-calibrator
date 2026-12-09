@@ -84,6 +84,7 @@ function save(patch: Store): void {
   mem = { ...mem, ...patch };
   try {
     localStorage.setItem(STORE, JSON.stringify(load()));
+    mem = {}; // ya escrito: si quedara, taparía para siempre lo que guarde otra pestaña
   } catch {
     $('store-warn').hidden = false; // sin almacenamiento: los valores siguen en memoria
   }

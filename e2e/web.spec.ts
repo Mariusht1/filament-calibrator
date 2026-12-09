@@ -479,3 +479,22 @@ test('en el móvil, «Elegir archivo» está en la primera pantalla', async ({ p
   await page.goto('/');
   await expect(page.locator('label.pick')).toBeInViewport({ ratio: 1 });
 });
+
+test('dos pestañas: lo que marca una no borra la placa ni las marcas que guardó la otra', async ({ page, context }) => {
+  await openGood(page);
+  const first = (await store(page)).last.code as string;
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(other.locator('#result')).toBeVisible(); // el archivo recordado
+  await expect(other.locator('#download')).toBeEnabled();
+  await other.fill('#temps', '215, 210');
+  await other.click('#generate');
+  await expect(other.locator('#download')).toBeEnabled();
+  const second = (await store(other)).last.code as string;
+  expect(second).not.toBe(first);
+  await other.locator('#pick-temps label').first().click();
+  await page.locator('#pick-flow label').first().click();
+  const h = (await store(page)).history as { last: { code: string }; picks?: { temps: number } }[];
+  expect(h.map((e) => e.last.code)).toEqual([second, first]);
+  expect(h[0].picks?.temps).toBe(0);
+});

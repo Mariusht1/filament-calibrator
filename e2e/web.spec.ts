@@ -314,7 +314,8 @@ test('portada: el número de 8 cifras abre la placa, se marca y el afinado pide 
   await expect(page.locator('#values')).toContainText('0,96');
   expect((await store(page)).history[0].picks.flow).toBe(0);
   await page.click('#refine');
-  await expect(page.locator('#refine-note')).toContainText('Suelta de nuevo tu archivo');
+  await expect(page.locator('#refine-note')).toContainText('en este navegador');
+  await expect(page.locator('#refine-note')).toContainText('en otro equipo');
   expect(errors).toEqual([]);
 });
 

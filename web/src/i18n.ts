@@ -149,7 +149,7 @@ const runtime: Record<Lang, Record<string, string>> = {
     restored: 'recuperado de tu navegador',
     refineReady: 'Valores de afinado cargados en el paso 2. Revisa la vista previa y descarga.',
     noStorage: 'Tu navegador no deja guardar datos: los resultados valen mientras no cierres ni recargues esta pestaña.',
-    refineLater: 'Valores de afinado guardados. Suelta de nuevo tu archivo y se cargarán solos.',
+    refineLater: 'Valores de afinado guardados en este navegador. Suelta aquí tu archivo y se cargarán solos; en otro equipo hay que marcar las fichas otra vez.',
     doc: 'Calibrador de filamento',
     // --- Extremos e historial (paso 4) ---
     edge: 'Has marcado un extremo de la placa en: {tests}. El óptimo puede estar fuera del rango probado; la placa de afinado se desplaza hacia ese lado.',
@@ -161,7 +161,7 @@ const runtime: Record<Lang, Record<string, string>> = {
     findMany: 'Hay {n} placas con el nº {code}. Elige la tuya:',
     // Número de placa y QR
     plateNo: 'Placa nº {code}',
-    readLink: 'Placa nº {code}, abierta desde su enlace. Marca lo que mejor ha salido; para preparar la placa de afinado, pulsa el botón de abajo y suelta el archivo laminado con el que la hiciste.',
+    readLink: 'Placa nº {code}, abierta desde su enlace. Marca lo que mejor ha salido; para preparar la placa de afinado, pulsa el botón de abajo y suelta aquí el archivo laminado con el que la hiciste. Lo marcado se guarda solo en este navegador.',
     qrAlt: 'Código QR con el enlace a la placa nº {code}',
   },
   en: {
@@ -223,7 +223,7 @@ const runtime: Record<Lang, Record<string, string>> = {
     restored: 'restored from your browser',
     refineReady: 'Fine-tuning values loaded in step 2. Check the preview and download.',
     noStorage: 'Your browser will not store data: results last only until you close or reload this tab.',
-    refineLater: 'Fine-tuning values saved. Drop your file again and they will load by themselves.',
+    refineLater: 'Fine-tuning values saved in this browser. Drop your file here and they will load by themselves; on another computer you have to mark the chips again.',
     doc: 'Filament calibrator',
     // --- Extremos e historial (paso 4) ---
     edge: 'You marked an end of the plate in: {tests}. The best value may be outside the tested range; the fine-tuning plate shifts towards that side.',
@@ -234,7 +234,7 @@ const runtime: Record<Lang, Record<string, string>> = {
     findNone: 'Plate no. {code} is not in this browser: only the last 20 plates generated here are kept. If you generated it on another computer or browser, look for it there.',
     findMany: 'There are {n} plates with no. {code}. Choose yours:',
     plateNo: 'Plate no. {code}',
-    readLink: 'Plate no. {code}, opened from its link. Mark what came out best; to prepare the fine-tuning plate, press the button below and drop the sliced file you made it with.',
+    readLink: 'Plate no. {code}, opened from its link. Mark what came out best; to prepare the fine-tuning plate, press the button below and drop here the sliced file you made it with. Your marks are saved only in this browser.',
     qrAlt: 'QR code with the link to plate no. {code}',
     'w-qr-no-link': 'Some value has too many decimals for the link: there is no QR code on screen or on the sheet (the plate number is printed).',
     // Avisos destacados del núcleo, por código (ver PROMINENT en main.ts). El detalle va en la hoja de lectura, en español.

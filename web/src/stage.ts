@@ -114,6 +114,7 @@ export function createStage(onPick: (dataEl: string) => void) {
   stage.addEventListener('keydown', (e) => {
     if (e.target !== stage || !svg()) return;
     const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (step && !zoomed(cur, full)) return; // sin acercar no hay nada que mover: la flecha desplaza la página
     if (step) cur = panBy(cur, full, step[0] * cur[2] * 0.1, step[1] * cur[3] * 0.1);
     else if (e.key === '+' || e.key === '=') cur = zoomAt(cur, full, 1.25, cur[0] + cur[2] / 2, cur[1] + cur[3] / 2);
     else if (e.key === '-' || e.key === '_') cur = zoomAt(cur, full, 0.8, cur[0] + cur[2] / 2, cur[1] + cur[3] / 2);

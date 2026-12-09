@@ -449,3 +449,11 @@ test('modo taller: al llegar a la última o la primera prueba el foco pasa al ot
   for (let i = 0; i < 6; i++) if (await page.locator('#taller-prev').isEnabled()) await page.keyboard.press('Enter');
   await expect(page.locator('#taller-next')).toBeFocused();
 });
+
+test('vista previa sin acercar: las flechas desplazan la página en vez de no hacer nada', async ({ page }) => {
+  await openGood(page);
+  await page.locator('#pv-stage').focus();
+  const y = await page.evaluate(() => scrollY);
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y);
+});

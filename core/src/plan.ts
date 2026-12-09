@@ -248,6 +248,8 @@ export function resolvePlan(input: CalibInput): Plan {
   // La lista por defecto no pasa del máximo de la impresora.
   const temps = [...(input.temps ?? defaultTemps({ ...material, tempMax: Math.min(material.tempMax, top) }))];
   checkList('temps', temps, 1);
+  // La orden redondea a entero y la hoja no: con decimales saldrían filas iguales rotuladas como distintas.
+  if (temps.some((t) => !Number.isInteger(t))) throw new PlanError('Las temperaturas deben ser números enteros.');
   const towerTemp = on('retract') ? (input.towerTemp ?? temps[0]) : null;
   if (towerTemp !== null && !temps.includes(towerTemp)) throw new PlanError(`La temperatura de la torre (${towerTemp} °C) no está en la lista de temperaturas.`);
   for (const t of temps) {

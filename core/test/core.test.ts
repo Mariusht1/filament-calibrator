@@ -227,6 +227,11 @@ describe('plan y colocación', () => {
     }
   });
 
+  it('rechaza temperaturas con decimales', () => {
+    expect(() => resolvePlan({ printer: PRINTERS.x1c, material: MATERIALS.pla, nozzle: 0.4, temps: [220.2, 220.4, 219.5] })).toThrow(/enteros/);
+    expect(() => resolvePlan({ printer: PRINTERS.x1c, material: MATERIALS.pla, nozzle: 0.4, temps: [220, 215] })).not.toThrow();
+  });
+
   it('la purga no supera el caudal máximo del filamento', () => {
     const p = resolvePlan({ printer: PRINTERS.p1s, material: { ...MATERIALS.pla, maxVolumetric: 2 }, nozzle: 0.4 });
     expect(p.speeds.purge * 2 * p.nozzle * p.firstLayerH).toBeLessThanOrEqual(2);

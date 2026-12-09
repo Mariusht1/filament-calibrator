@@ -2,7 +2,10 @@
  * Opciones de configuración que Bambu Studio define como REALES (`coFloat` y `coFloats`). Su valor es un número real
  * aunque se escriba sin punto («21»): en las plantillas, «21/2» es 10,5 y no 10. Generado a partir de
  * src/libslic3r/PrintConfig.cpp (BambuStudio, commit cf1945fdbc, `this->add("<opción>", coFloat|coFloats)`). El resto de
- * tipos (enteros, porcentajes, cadenas, booleanos) se sigue deduciendo del texto.
+ * tipos (enteros, porcentajes, cadenas, booleanos) se sigue deduciendo del texto. Las 12 de límites por eje
+ * (machine_max_speed_, machine_max_acceleration_ y machine_max_jerk_ de x, y, z y e) se registran en un bucle que esa
+ * búsqueda no ve (PrintConfig.cpp:5219-5267 de BS-2273, `this->add("machine_max_speed_" + axis.name, coFloats)`):
+ * van al final, añadidas a mano.
  */
 export const FLOAT_OPTIONS: ReadonlySet<string> = new Set([
   'absolute_correction', 'ams_filament_load_time_ams', 'ams_filament_load_time_ams_lite',
@@ -85,4 +88,5 @@ export const FLOAT_OPTIONS: ReadonlySet<string> = new Set([
   'tree_support_tip_diameter', 'wall_transition_angle', 'wipe_distance', 'wipe_tower_bridging',
   'wipe_tower_rotation_angle', 'wipe_tower_x', 'wipe_tower_y', 'xy_contour_compensation', 'xy_hole_compensation',
   'z_hop',
+  ...['x', 'y', 'z', 'e'].flatMap((ax) => ['speed', 'acceleration', 'jerk'].map((k) => `machine_max_${k}_${ax}`)),
 ]);

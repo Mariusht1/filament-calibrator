@@ -112,6 +112,10 @@ describe('intérprete de plantillas', () => {
     // (flush_volumetric_speeds no es una opción: la crea el generador y la calculamos nosotros, también real.)
     for (const k of ['filament_max_volumetric_speed', 'nozzle_diameter', 'filament_density']) expect(FLOAT_OPTIONS.has(k), k).toBe(true);
     for (const k of ['nozzle_temperature', 'curr_bed_type']) expect(FLOAT_OPTIONS.has(k), k).toBe(false);
+    // Las 12 de límites por eje, registradas en un bucle (PrintConfig.cpp:5219-5267 de BS-2273), también.
+    for (const ax of 'xyze') for (const k of ['speed', 'acceleration', 'jerk']) expect(FLOAT_OPTIONS.has(`machine_max_${k}_${ax}`), `${k}_${ax}`).toBe(true);
+    expect(expandTemplate('{machine_max_speed_x[0]/4}', contextFromConfig({ machine_max_speed_x: ['500', '200'] }, FLOAT_OPTIONS))).toBe('125');
+    expect(expandTemplate('{machine_max_speed_x[0]/3}', contextFromConfig({ machine_max_speed_x: ['500', '200'] }, FLOAT_OPTIONS))).toBe('166.667');
   });
 
   it('falla ante lo que no entiende en lugar de suponer', () => {

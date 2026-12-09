@@ -75,6 +75,12 @@ describe('validador de seguridad', () => {
     expect(codes(wrap(['G1 E-0.5 F1800', 'G1 E0.8 F1800']))).toContain('unretract-excess');
   });
 
+  it('bloquea un movimiento solo en Z que extruye o retrae', () => {
+    expect(codes(wrap(['G1 X60 Y50 E0.4 F2400', 'G1 Z0.6 E50 F720']))).toContain('z-with-e');
+    expect(codes(wrap(['G1 X60 Y50 E0.4 F2400', 'G1 Z0.6 E-5 F720']))).toContain('z-with-e');
+    expect(codes(wrap(['G1 X60 Y50 E0.4 F2400', 'G1 Z0.6 F720']))).toEqual([]);
+  });
+
   it('bloquea velocidad o caudal por encima de los límites del modelo', () => {
     expect(codes(wrap(['G1 X60 Y50 F36000']))).toContain('speed-xy'); // 600 mm/s > 500
     expect(codes(wrap(['G1 Z5 F3000']))).toContain('speed-z'); // 50 mm/s > 20

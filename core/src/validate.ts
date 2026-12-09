@@ -224,6 +224,8 @@ export function validateGcode(gcode: string, ctx: ValidationContext): Validation
       }
       const movesXY = ('X' in args || 'Y' in args) && !(nxp === x && nyp === y);
       const movesZ = 'Z' in args && nzp !== z;
+      // Ni extrusión (sin XY no se mide el caudal) ni retracción (no se lleva la cuenta): no se simula.
+      if (inBody && !movesXY && movesZ && e !== 0) err('z-with-e', lineNo, 'Movimiento solo en Z con extrusión o retracción: no se simula.');
       const kind: SegKind = movesXY ? (e > EPS ? 'extrude' : 'travel') : movesZ ? 'z' : e < 0 ? 'retract' : 'unretract';
       const seg: Segment = { kind, x0: x, y0: y, z0: z, x1: nxp, y1: nyp, z1: nzp, e, f, line: lineNo, inBody, elemType, elemId };
       if (movesXY || movesZ || e !== 0) segments.push(seg);

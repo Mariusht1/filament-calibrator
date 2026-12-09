@@ -1100,7 +1100,9 @@ export function generateBambu(tpl: BambuTemplate, opts: BambuOptions = {}): Bamb
     fan: (pct) => `M106 S${Math.round((Math.max(0, Math.min(100, pct)) / 100) * 255)}`,
     // Aceleración: "M204 S<mm/s²>", como en el G-code real de la plantilla.
     accel: (first) => {
-      const a = first ? tpl.initialAccel : tpl.printer.accel;
+      // Con initial_layer_acceleration 0, Bambu Studio no fija la de la primera capa y usa la de cada rol o la por defecto
+      // (GCode.cpp:5157-5162 y :7540-7562 de BS-2273): aquí, la por defecto.
+      const a = first && tpl.initialAccel ? tpl.initialAccel : tpl.printer.accel;
       return a !== null && a > 0 ? `M204 S${Math.round(a)}` : null;
     },
     // Chevrons de K: Bambu Studio les da la aceleración de la pared exterior (GCode.cpp:7550-7554). La K óptima depende de

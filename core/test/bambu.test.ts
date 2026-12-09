@@ -339,6 +339,17 @@ describe('modo plantilla (archivo sintético)', () => {
     expect(() => loadTemplate(syntheticTemplate({ config: { layer_change_gcode: layer } }))).not.toThrow();
   });
 
+  it('con initial_layer_acceleration 0, la primera capa lleva la aceleración por defecto, como Bambu Studio', () => {
+    const firstLayerAccel = (v: string) => {
+      const g = strFromU8(readEntries(generateBambu(loadTemplate(syntheticTemplate({ config: { initial_layer_acceleration: v } })), { temps: [220] }).file!)['Metadata/plate_1.gcode']).split('\n');
+      const body = g.slice(g.indexOf('; CALIB_BODY_START'));
+      const second = body.findIndex((l, i) => l === '; CHANGE_LAYER' && body.slice(0, i).includes('; CHANGE_LAYER'));
+      return body.slice(0, second).filter((l) => l.startsWith('M204'));
+    };
+    expect(firstLayerAccel('500')).toEqual(['M204 S500']);
+    expect(firstLayerAccel('0')).toEqual(['M204 S10000']);
+  });
+
   it('cuerpo como Bambu Studio: aceleración de la pared exterior en los chevrons y ventilador auxiliar desde la capa que pide el perfil', () => {
     const fan = { auxiliary_fan: '1', additional_cooling_fan_speed: ['70'], close_additional_fan_first_x_layers: ['1'], additional_fan_full_speed_layer: ['0'], first_x_layer_fan_speed: ['0'] };
     const body = (config: Record<string, unknown>) => {

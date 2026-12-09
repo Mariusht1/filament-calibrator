@@ -353,6 +353,14 @@ it('valores del perfil para «antes → después»: flow ratio, K solo si está 
   expect(off.flowRatio).toBeUndefined();
 });
 
+it('ventilador auxiliar en la disposición A: se enciende como en el perfil, salvo con el segundo ventilador', () => {
+  const fan = { auxiliary_fan: '1', additional_cooling_fan_speed: '70', close_additional_fan_first_x_layers: '1', additional_fan_full_speed_layer: '0', first_x_layer_fan_speed: '0' };
+  const aux = (cfg: Record<string, string>) => (generateOrca(loadOrcaTemplate(synthetic(true, { ...fan, ...cfg })), { temps: [215] }).gcode ?? '').split('\n').filter((l) => /^M106 P(2|10) S[1-9]/.test(l));
+  expect(aux({})).toContain('M106 P2 S178');
+  expect(aux({ sync_auxiliary_fan_to_second_fan: '1' })).toEqual([]);
+  expect(aux({ aux_fan_independent_control: '1' })).toEqual([]);
+});
+
 it('solo torre y sin torre con las dos disposiciones de texto', () => {
   for (const A of [true, false])
     for (const tests of [['retract'], ['flow']] as const) checkTemplatePlate(generateOrca(loadOrcaTemplate(synthetic(A)), { tests: [...tests] }), A ? '; CHANGE_LAYER' : ';LAYER_CHANGE');

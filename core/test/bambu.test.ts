@@ -301,6 +301,17 @@ describe('modo plantilla (archivo sintético)', () => {
     expect(() => loadTemplate(syntheticTemplate({ config: sinAltura, slicedStart: o.slicedStart }))).toThrow(/hold_chamber_temp_for_flat_print/);
   });
 
+  it('no copia movimientos de la pieza original que rodean al inicio y al final', () => {
+    const tpl = loadTemplate(syntheticTemplate({ slicedStart: ['G1 X1.234 Y5.678 F600', ...SLICED_START], slicedEnd: [';===== fin de prueba =====', 'G1 Z20.5 F900', '', 'G1 Z120 F600', '', 'M104 S0', 'G0 X8.765 Y4.321'] }));
+    const g = generateBambu(tpl, { temps: [220] }).gcode;
+    expect(g).not.toContain('X1.234 Y5.678');
+    expect(g).not.toContain('X8.765 Y4.321');
+  });
+
+  it('rechaza una plantilla sin la holgura del cabezal', () => {
+    expect(() => loadTemplate(syntheticTemplate({ config: { extruder_clearance_max_radius: undefined } }))).toThrow(/holgura/);
+  });
+
   it('rechaza un cambio de capa que no reproduce el del archivo', () => {
     const layer = LAYER_TEMPLATE.replace('M991 S0', 'M991 S1');
     expect(() => loadTemplate(syntheticTemplate({ config: { layer_change_gcode: layer } }))).toThrow(/cambio de capa/);

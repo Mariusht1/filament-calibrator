@@ -227,6 +227,11 @@ describe('plan y colocación', () => {
     }
   });
 
+  it('la purga no supera el caudal máximo del filamento', () => {
+    const p = resolvePlan({ printer: PRINTERS.p1s, material: { ...MATERIALS.pla, maxVolumetric: 2 }, nozzle: 0.4 });
+    expect(p.speeds.purge * 2 * p.nozzle * p.firstLayerH).toBeLessThanOrEqual(2);
+  });
+
   it('valores por defecto del encargo en P1S + PLA', () => {
     const p = resolvePlan({ printer: PRINTERS.p1s, material: MATERIALS.pla, nozzle: 0.4 });
     expect(p.lineW).toBe(0.45);

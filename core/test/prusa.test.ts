@@ -196,6 +196,11 @@ describe('plantilla de PrusaSlicer (sintética)', () => {
     expect(() => loadPrusaTemplate(syntheticPrusa({}, edit))).toThrow(/reproducir el fin/);
   });
 
+  it('no copia un movimiento de la pieza original que sigue al inicio', () => {
+    const edit = (l: string[]) => l.flatMap((x) => (x === 'M572 S0.04' ? [x, 'G1 X1.234 Y5.678 F600'] : [x]));
+    expect(generatePrusa(loadPrusaTemplate(syntheticPrusa({}, edit))).gcode).not.toContain('X1.234 Y5.678');
+  });
+
   it('rechaza un cambio de capa que no reproduce el del archivo, antes o después del cambio de Z', () => {
     // La segunda capa: ';BEFORE_LAYER_CHANGE', 'G92 E0.0', ';0.4', 'G1 Z.4', ';AFTER_LAYER_CHANGE', ';0.4'.
     const at = (from: string, k: number) => (l: string[]) => l.map((x, i) => (i === l.indexOf(from) + k ? ';OTRA' : x));

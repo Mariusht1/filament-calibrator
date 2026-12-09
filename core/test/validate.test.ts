@@ -75,6 +75,20 @@ describe('validador de seguridad', () => {
     expect(codes(wrap(['G1 E-0.5 F1800', 'G1 E0.8 F1800']))).toContain('unretract-excess');
   });
 
+  // Cada regla, sola: el G-code salta exactamente con su código (apagar una regla tiene que romper su fila).
+  const bare = (body: string[], head = ['G90', 'M83', 'M104 S220']) => [...head, '; CALIB_BODY_START', ...body, '; CALIB_BODY_END'].join('\n');
+  it.each([
+    ['g92-xyz', wrap(['G92 X0 Y0'])],
+    ['negative-e-move', wrap(['G1 X60 Y50 E-0.8 F2400'])],
+    ['no-feedrate', bare(['G1 Z3', 'G1 X50 Y50'])],
+    ['extrude-unknown-pos', bare(['G1 Z3 F720', 'G1 X50 Y50 E1 F2400'])],
+    ['exclude-zone', bare(['G1 Z3 F720', 'G1 X10 Y10 F15000'])],
+    ['extrude-z-change', wrap(['G1 X60 Y50 Z0.4 E0.4 F2400'])],
+    ['absolute-e', bare(['G1 Z3 F720', 'G1 X50 Y50 F15000', 'G1 Z0.2 F720', 'G1 X60 Y50 E0.4 F2400'], ['G90', 'M104 S220'])],
+  ])('regla %s', (code, g) => {
+    expect(codes(g)).toEqual([code]);
+  });
+
   it('bloquea un movimiento solo en Z que extruye o retrae', () => {
     expect(codes(wrap(['G1 X60 Y50 E0.4 F2400', 'G1 Z0.6 E50 F720']))).toContain('z-with-e');
     expect(codes(wrap(['G1 X60 Y50 E0.4 F2400', 'G1 Z0.6 E-5 F720']))).toContain('z-with-e');

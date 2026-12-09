@@ -11,3 +11,9 @@ it('404.html: una ruta que no existe no devuelve la portada (sin estilos en lín
   expect(html).toContain('href="/en/"');
   expect(html).not.toMatch(/style=|<style|<script/); // CSP: style-src y script-src 'self'
 });
+
+it('la barra de pasos se ve desde el HTML, con el paso 1 como actual: si la mostrara el JavaScript, el contenido saltaría al cargar', () => {
+  const nav = read('index.html').match(/<nav id="steps"[^>]*>[\s\S]*?<\/nav>/)![0];
+  expect(nav).not.toMatch(/<nav[^>]*\bhidden\b/);
+  expect(nav.match(/<li[^>]*>/g)![0]).toBe('<li data-st="current" aria-current="step">');
+});

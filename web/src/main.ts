@@ -874,9 +874,7 @@ for (const [id, fn] of [['read', hoverChip], ['errors', hoverErr]] as const) {
 // --- Barra de los cuatro pasos (steps.ts): hecho / actual / pendiente, dicho también en texto y con aria-current ---
 function showSteps(): void {
   const states = stepStates({ file: !!tpl, plate: !!result && downloadAllowed(result.file, dirty), downloaded, reading: !!load().last });
-  const nav = $('steps');
-  nav.hidden = false;
-  nav.querySelectorAll('li').forEach((item, i) => {
+  $('steps').querySelectorAll('li').forEach((item, i) => {
     const s = states[i];
     item.dataset.st = s;
     if (s === 'current') item.setAttribute('aria-current', 'step');

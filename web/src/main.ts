@@ -661,8 +661,9 @@ for (const f of FIELDS)
   $(`pick-${f}`).addEventListener('change', () => {
     const last = readLast();
     if (!last) return;
-    // Un afinado guardado a la espera del archivo se hizo con las marcas de antes: se descarta (hay que volver a pulsarlo).
-    if (load().refine) {
+    // Un afinado de esta placa guardado a la espera del archivo se hizo con las marcas de antes: se descarta (hay que volver a pulsarlo).
+    const r = load().refine;
+    if (r && plateSig(r.from ?? last) === plateSig(last)) {
       save({ refine: undefined });
       $('refine-note').hidden = true;
     }

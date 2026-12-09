@@ -679,6 +679,11 @@ export function materialFromConfig(c: Config, f: number): MaterialDef {
  */
 export function loadTemplate(bytes: Uint8Array): BambuTemplate {
   const entries = readEntries(bytes);
+  // Bambu Studio guarda el G-code de cada placa como plate_<número>.gcode (bbs_3mf.cpp:9435): solo se lee la placa 1, y el
+  // G-code de otra placa no pasaría por el validador.
+  const other = Object.keys(entries).find((k) => /^Metadata\/plate_\d+\.gcode$/.test(k) && k !== GCODE_PATH);
+  if (other)
+    throw new Gcode3mfError(`El archivo trae el G-code de otra placa (${other.slice(9)}): exporta una sola placa, con la pieza en la placa 1.`);
   const problems = checkStructure(entries);
   if (problems.length > 0) throw new Gcode3mfError(`El archivo no tiene la estructura de un .gcode.3mf: ${problems.join(' ')}`);
   let config: Config;

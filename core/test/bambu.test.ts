@@ -203,6 +203,14 @@ describe('modo plantilla (archivo sintético)', () => {
     expect(() => loadTemplate(first.file!)).toThrow(/ya es una placa generada/);
   });
 
+  it('solo la placa 1: el G-code de otra placa se rechaza, también si es la única', () => {
+    const e = readEntries(syntheticTemplate());
+    const zip = (x: Record<string, Uint8Array>) => zipSync(x);
+    expect(() => loadTemplate(zip({ ...e, 'Metadata/plate_2.gcode': e['Metadata/plate_1.gcode'] }))).toThrow(/otra placa \(plate_2\.gcode\)/);
+    const moved = Object.fromEntries(Object.entries(e).map(([k, v]) => [k.replace('plate_1.', 'plate_2.'), v]));
+    expect(() => loadTemplate(zip(moved))).toThrow(/otra placa \(plate_2\.gcode\).*placa 1/);
+  });
+
   it('solo admite el dialecto marlin de Bambu: con otro firmware, M900 no fijaría K', () => {
     expect(() => loadTemplate(syntheticTemplate({ config: { gcode_flavor: 'marlin' } }))).not.toThrow();
     for (const f of ['klipper', 'reprapfirmware', 'marlin2'])

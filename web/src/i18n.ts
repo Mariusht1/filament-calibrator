@@ -14,6 +14,7 @@ const en: Record<string, string> = {
   pick: 'Choose a File',
   repick: 'Use Another File',
   private: 'It is not sent anywhere: it is processed in your browser.',
+  noJs: 'This site needs JavaScript: without it, choosing a file does nothing.',
   howTitle: 'How to get the file',
   how1: 'Pick the printer, the plate and the filament in your slicer.',
   how2: 'Slice a small part and export it: .gcode.3mf or text .gcode, no binary G-code.',

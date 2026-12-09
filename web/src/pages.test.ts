@@ -17,3 +17,10 @@ it('la barra de pasos se ve desde el HTML, con el paso 1 como actual: si la most
   expect(nav).not.toMatch(/<nav[^>]*\bhidden\b/);
   expect(nav.match(/<li[^>]*>/g)![0]).toBe('<li data-st="current" aria-current="step">');
 });
+
+it('sin JavaScript, la zona de soltar lo dice, en las dos páginas', async () => {
+  const { englishPage } = await import('../../scripts/en-page.ts');
+  const html = read('index.html');
+  expect(html).toMatch(/<noscript><p [^>]*data-i18n="noJs">[^<]*JavaScript[^<]*<\/p><\/noscript>/);
+  expect(englishPage(html)).toMatch(/<noscript><p [^>]*data-i18n="noJs">This site needs JavaScript/);
+});

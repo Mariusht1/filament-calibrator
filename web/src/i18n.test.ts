@@ -29,3 +29,9 @@ it('en inglés, el botón dice que la hoja de lectura descargada está en españ
   expect(label('en', 'bambu', 'legend')).toMatch(/\(Spanish\)/);
   expect(label('en', 'bambu', 'hRetract')).toMatch(/full-size sheet/);
 });
+
+it('inglés: decimales con punto en el dibujo de la portada, «This tool accepts» y «100%»', () => {
+  expect(['plBand1', 'plBand2', 'plBand3'].map((k) => label('en', 'bambu', k))).toEqual(['0.2', '0.8', '1.6']);
+  expect(t('en', 'unknown')).toMatch(/This tool accepts/);
+  expect(label('en', 'bambu', 'shRuler')).toContain('100%');
+});

@@ -89,6 +89,10 @@ const en: Record<string, string> = {
   findLabel: 'Its number (4 or 8 digits). Only the last 20 plates of this browser.',
   findGo: 'Open plate',
   platesTitle: 'History: open another plate',
+  // Bandas de la torre en el dibujo de la portada
+  plBand1: '0.2',
+  plBand2: '0.8',
+  plBand3: '1.6',
 };
 
 const runtime: Record<Lang, Record<string, string>> = {
@@ -187,7 +191,7 @@ const runtime: Record<Lang, Record<string, string>> = {
     stTime: 'min of motion, heating not included',
     stZ: 'mm tall',
     badList: 'Separate the values with a comma and a space (or with a semicolon), for example: {example}',
-    unknown: 'This file is not recognised. It accepts the plate sliced file (.gcode.3mf) or the text G-code (.gcode, not .bgcode) exported by your slicer.',
+    unknown: 'This file is not recognised. This tool accepts the plate sliced file (.gcode.3mf) or the text G-code (.gcode, not .bgcode) exported by your slicer.',
     md5Bad: 'The MD5 checksum stored in your file does not match its G-code: it may be damaged or edited by hand. Export it again from the slicer.',
     tooBig: 'The file is over 300 MB and is not read. Slice a small part: only the start, the end and the settings are needed.',
     tplHelp: 'Slice a small part in your slicer for your printer and export the sliced file again.',
@@ -280,7 +284,7 @@ Object.assign(en, {
   shK: 'K',
   shVol: 'Volumetric flow (mm³/s)',
   shRetract: 'Retraction, bottom to top',
-  shRuler: 'This ruler must measure 50 mm on paper. If it does not, print again at 100 % (no “Fit to page”).',
+  shRuler: 'This ruler must measure 50 mm on paper. If it does not, print again at 100% (no “Fit to page”).',
 });
 Object.assign(runtime.es, { shTile: 'Hoja {i} de {n} de la placa nº {code}, a tamaño real. Recorta por la línea de puntos y une por las flechas.' });
 Object.assign(runtime.en, { shTile: 'Sheet {i} of {n} of plate no. {code}, full size. Cut along the dotted line and join at the arrows.' });

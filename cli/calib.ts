@@ -112,24 +112,27 @@ const list = (s: string | undefined): number[] | undefined => {
   return parts.map(Number);
 };
 
+/** Texto que viene del archivo, sin caracteres de control: un ESC podría borrar la terminal o inventar líneas. */
+const safe = (s: string) => s.replace(/[\u0000-\u001f\u007f-\u009f]/g, '?');
+
 function report(res: GenerateResult, v: ValidationResult, a: Record<string, string>): boolean {
   const { plan } = res;
   const L = plan.layout;
-  console.log(`${plan.printer.name} · ${plan.material.name} · boquilla ${plan.nozzle} mm`);
+  console.log(`${safe(plan.printer.name)} · ${safe(plan.material.name)} · boquilla ${plan.nozzle} mm`);
   const rows = res.legend.rows.map((r) => r.temp);
   console.log(`Pruebas: ${plan.tests.join(', ')}${rows.length ? ` · filas: ${rows.join(', ')} °C` : ' · sin filas'} · placa ${L.width.toFixed(1)} × ${L.depth.toFixed(1)} mm en (${L.origin.x}, ${L.origin.y})`);
   for (const t of res.legend.towers)
     console.log(`Torre de retracción a ${t.temp} °C: ${t.bands.length} bandas (${t.bands.map((b) => b.retract).join(', ')} mm), ${t.zTo} mm de alto${rows.length ? (L.towerPlace === 'right' ? ', a la derecha de las filas' : ', detrás de las filas') : ''}`);
   console.log(`Filamento ≈ ${(v.stats.filamentMm / 1000).toFixed(2)} m · tiempo de movimiento ≈ ${(v.stats.timeS / 60).toFixed(0)} min (aproximado: sin aceleraciones ni esperas de temperatura) · altura ${v.stats.maxZ} mm`);
   console.log(`Placa nº ${plan.code}${plan.link ? ` · enlace: ${plan.link}` : ''}`);
-  for (const w of [...res.warnings, ...v.warnings.filter((x) => !res.warnings.some((y) => y.code === x.code))]) console.log(`AVISO  ${w.message}`);
+  for (const w of [...res.warnings, ...v.warnings.filter((x) => !res.warnings.some((y) => y.code === x.code))]) console.log(`AVISO  ${safe(w.message)}`);
   if (a.svg) {
     writeFileSync(a.svg, renderSvg(v.segments, plan.printer, { travels: !!a.travels, title: `${plan.printer.name} · ${plan.material.name} · ${plan.nozzle} mm`, towers: res.legend.towers.map((w) => ({ x0: w.x, x1: w.x + TOWER_W, bands: w.bands })) }));
     console.log(`Vista previa: ${a.svg}`);
   }
   if (!v.ok) {
     console.error(`\nVALIDACIÓN FALLIDA (${v.errors.length} errores). No se escribe el archivo.`);
-    for (const e of v.errors.slice(0, 20)) console.error(`  [${e.code}] línea ${e.line}: ${e.message}`);
+    for (const e of v.errors.slice(0, 20)) console.error(`  [${e.code}] línea ${e.line}: ${safe(e.message)}`);
     return false;
   }
   console.log('Validación de seguridad: correcta.');
@@ -161,7 +164,7 @@ function main(): number {
   if (bytes && kind !== 'bambu') {
     const text = new TextDecoder().decode(bytes);
     const tpl = kind === 'orca' ? loadOrcaTemplate(text) : loadPrusaTemplate(text);
-    console.log(`Plantilla: ${tpl.check.producer}`);
+    console.log(`Plantilla: ${safe(tpl.check.producer)}`);
     console.log(`Autocomprobación del intérprete: inicio ${tpl.check.startLines} líneas, final ${tpl.check.endLines}, cambio de capa ${tpl.check.layerChangeLines}: coinciden con el G-code de la plantilla.`);
     const res = 'layout' in tpl ? generateOrca(tpl, common) : generatePrusa(tpl, common);
     if (!report(res, res.validation, a)) return 1;
@@ -174,7 +177,7 @@ function main(): number {
   }
   if (bytes) {
     const tpl = loadTemplate(bytes);
-    console.log(`Plantilla: ${tpl.check.producer.replace(/^; /, '')}`);
+    console.log(`Plantilla: ${safe(tpl.check.producer.replace(/^; /, ''))}`);
     console.log(`Autocomprobación del intérprete: inicio ${tpl.check.startLines} líneas, final ${tpl.check.endLines}, cambio de capa ${tpl.check.layerChangeLines}: coinciden con el G-code de la plantilla.`);
     if (!tpl.check.md5Ok) console.log('AVISO  El MD5 guardado en la plantilla no coincide con su G-code.');
     const res = generateBambu(tpl, common);
@@ -208,6 +211,6 @@ try {
 } catch (e) {
   const known = e instanceof PlanError || e instanceof Gcode3mfError || e instanceof PrusaError || e instanceof OrcaError || e instanceof TemplateError;
   if (e instanceof UsageError) console.error(e.message);
-  else console.error(known ? `No se puede generar: ${(e as Error).message}` : e instanceof Error ? (e.stack ?? e.message) : e);
+  else console.error(known ? `No se puede generar: ${safe((e as Error).message)}` : e instanceof Error ? (e.stack ?? e.message) : e);
   process.exitCode = 2;
 }

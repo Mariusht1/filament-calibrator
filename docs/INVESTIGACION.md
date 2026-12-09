@@ -243,11 +243,13 @@ Temperatura máxima de boquilla o de cama de la máquina; si es cerrada (solo in
 | X1E | 320 °C | **SIN VERIFICAR** | 500; 20 000 | Activa 60 °C | — |
 | P1S / P1P | **SIN VERIFICAR** | **SIN VERIFICAR** | 500; 20 000 | P1S cerrada; P1P abierta | Sin ficha de especificaciones localizada |
 
+P1S (`C12`), P1P (`C11`), X1 (`BL-P002`), P3C (`N11`), P2S (`N7`) y X2D (`N6`) también tienen límites en el código tomados de los datos de Bambu Studio: boquilla 300 °C en los seis; cama 100 °C en P1S y P1P, 110 °C en P3C y P2S, 120 °C en X2D, y sin valor en el X1 (`docs/FUENTES.md`). En P1S, P1P y X1 es solo un dato del programa: las celdas de la tabla siguen **SIN VERIFICAR** en la ficha. Los caudales de X1 Carbon (32 mm³/s), A1 y A1 mini (28 mm³/s) del código no salen de esta tabla: **SIN VERIFICAR**.
+
 La X1E (`C13`) sí tiene límites en el código, pero de otra fuente: los datos del propio Bambu Studio (BS-2273, `resources/printers/C13.json:16` y `:52-53`; boquilla 320 °C, cama 110 °C). Son un dato del programa, no de la ficha: la celda de cama de la tabla sigue **SIN VERIFICAR** en la ficha. Caudal máximo de la X1E: sin fuente (`null`).
 
 Compatibilidad de AMS por modelo: **SIN VERIFICAR**.
 
-> Consecuencia: para **P1S** (una de las dos impresoras de prueba) no hay fuente oficial localizada de la temperatura máxima de boquilla y de cama. Hasta tenerla, el validador no puede afirmar ese límite para P1S; se pedirá la fuente al usuario (manual, pantalla de la impresora) antes de la fase 3.
+> Consecuencia: para **P1S** (una de las dos impresoras de prueba) no hay ficha oficial leída de la temperatura máxima de boquilla y de cama. El validador usa los datos de Bambu Studio (300 °C y 100 °C, `docs/FUENTES.md`), que no son la ficha.
 
 ---
 

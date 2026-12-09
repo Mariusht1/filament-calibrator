@@ -792,6 +792,23 @@ describe('modo plantilla (archivo sintético)', () => {
     expect(() => generateBambu(cold, {})).toThrow(/330 °C.*320 °C/);
   });
 
+  // Cifras copiadas de docs/FUENTES.md y docs/INVESTIGACION.md §5.4: una errata en la tabla de límites tiene que romper esto.
+  it.each([
+    ['BL-P001', 300, 120, 32],
+    ['N1', 300, 80, 28],
+    ['N2S', 300, 100, 28],
+    ['O1D', 350, 120, 40],
+    ['C13', 320, 110, null],
+    ['C12', 300, 100, null],
+    ['C11', 300, 100, null],
+    ['BL-P002', 300, null, null],
+    ['N11', 300, 110, null],
+    ['N7', 300, 110, null],
+    ['N6', 300, 120, null],
+  ] as const)('límites de %s: boquilla %s, cama %s, caudal %s', (modelId, maxNozzleTemp, maxBedTemp, maxVolumetric) => {
+    expect(loadTemplate(syntheticTemplate({ modelId })).printer).toMatchObject({ maxNozzleTemp, maxBedTemp, maxVolumetric });
+  });
+
   it('un printer_model_id que coincide con una clave heredada (constructor, __proto__) no trae límites', () => {
     for (const modelId of ['constructor', '__proto__', 'toString']) {
       const tpl = loadTemplate(syntheticTemplate({ modelId }));

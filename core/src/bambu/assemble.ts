@@ -37,6 +37,14 @@ const OFFICIAL_LIMITS: Record<string, Pick<PrinterDef, 'maxNozzleTemp' | 'maxBed
   O1D: { maxNozzleTemp: 350, maxBedTemp: 120, maxVolumetric: 40 },
   // X1E: dato del programa Bambu Studio (resources/printers/C13.json), no de la ficha; caudal sin fuente.
   C13: { maxNozzleTemp: 320, maxBedTemp: 110, maxVolumetric: null },
+  // Dato del programa Bambu Studio (resources/printers/<id>.json, docs/FUENTES.md), no de la ficha; caudal sin fuente.
+  // Cama del X1 sin valor en su archivo (depende del voltaje): sin verificar.
+  C12: { maxNozzleTemp: 300, maxBedTemp: 100, maxVolumetric: null },
+  C11: { maxNozzleTemp: 300, maxBedTemp: 100, maxVolumetric: null },
+  'BL-P002': { maxNozzleTemp: 300, maxBedTemp: null, maxVolumetric: null },
+  N11: { maxNozzleTemp: 300, maxBedTemp: 110, maxVolumetric: null },
+  N7: { maxNozzleTemp: 300, maxBedTemp: 110, maxVolumetric: null },
+  N6: { maxNozzleTemp: 300, maxBedTemp: 120, maxVolumetric: null },
 };
 /* printer_model de fábrica -> printer_model_id, para la ruta de texto, que no trae slice_info.config (docs/FUENTES.md). */
 const MODEL_IDS: Record<string, string> = {
@@ -45,6 +53,12 @@ const MODEL_IDS: Record<string, string> = {
   'Bambu Lab A1': 'N2S',
   'Bambu Lab H2D': 'O1D',
   'Bambu Lab X1E': 'C13',
+  'Bambu Lab P1S': 'C12',
+  'Bambu Lab P1P': 'C11',
+  'Bambu Lab X1': 'BL-P002',
+  'Bambu Lab P3C': 'N11',
+  'Bambu Lab P2S': 'N7',
+  'Bambu Lab X2D': 'N6',
 };
 const limitsOf = (id: string) => (Object.hasOwn(OFFICIAL_LIMITS, id) ? OFFICIAL_LIMITS[id] : null);
 

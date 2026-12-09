@@ -20,7 +20,19 @@ Archivos de OR leídos: `src/libslic3r/GCodeWriter.cpp`, `src/libslic3r/GCode.cp
 
 Límites de la X1E (`C13`), de BS-2273 `resources/printers/C13.json` (leído el 9-12-2026): `nozzle_temp_range` [0, 320] en la línea 16; `bed_temperature_limit` 110 y `nozzle_max_temperature` 320 en las líneas 52-53. Es un dato del programa, no una ficha de especificaciones; no se ha leído el código que consume esas claves. Caudal máximo: sin fuente. Uso: `OFFICIAL_LIMITS` en `core/src/bambu/assemble.ts` (`INVESTIGACION.md` §5.4).
 
-Nombre de fábrica (`printer_model`) → `printer_model_id`, para la ruta de `.gcode` de texto (`MODEL_IDS` en `core/src/bambu/assemble.ts`), de BS-2273 `resources/profiles/BBL/machine/<nombre>.json` (leído el 9-12-2026), claves `name` y `model_id`: `Bambu Lab X1 Carbon.json:3,12` (`BL-P001`), `Bambu Lab A1 mini.json:3,14` (`N1`), `Bambu Lab A1.json:3,13` (`N2S`), `Bambu Lab H2D.json:3,14` (`O1D`), `Bambu Lab X1E.json:3,12` (`C13`). Los perfiles de boquilla de cada modelo (`<nombre> 0.4 nozzle.json`) llevan ese mismo `printer_model`. Solo las filas de `OFFICIAL_LIMITS`.
+Límites de P1S, P1P, X1, P3C, P2S y X2D, de BS-2273 `resources/printers/<id>.json` (leído el 9-12-2026). Son un dato del programa, no una ficha de especificaciones:
+- P1S (`C12.json`): `nozzle_temp_range` [0, 300] en la línea 11; `bed_temperature_limit` 100 en la 45.
+- P1P (`C11.json`): `nozzle_temp_range` [0, 300] en la 11; `bed_temperature_limit` 100 en la 44.
+- X1 (`BL-P002.json`): `nozzle_temp_range` [0, 300] en la 16; ninguna clave de cama, así que la cama queda **SIN VERIFICAR** (`null`).
+- P3C (`N11.json`): `nozzle_temp_range` [0, 300] en la 18; `bed_temp_range` [0, 110] en la 25.
+- P2S (`N7.json`): `nozzle_temp_range` [0, 300] en la 17; `bed_temp_range` [0, 110] en la 22.
+- X2D (`N6.json`): `nozzle_temp_range` [0, 300] en la 19; `bed_temp_range` [0, 120] en la 24.
+
+No se ha leído el código que consume esas claves. Caudal máximo de los seis: sin fuente (`null`).
+
+Caudales máximos de X1 Carbon (32 mm³/s), A1 y A1 mini (28 mm³/s) en `OFFICIAL_LIMITS`: **SIN VERIFICAR**. No consta qué ficha los da, y la tabla de `INVESTIGACION.md` §5.4 no los recoge. Se mantienen porque recortar el caudal es el lado seguro.
+
+Nombre de fábrica (`printer_model`) → `printer_model_id`, para la ruta de `.gcode` de texto (`MODEL_IDS` en `core/src/bambu/assemble.ts`), de BS-2273 `resources/profiles/BBL/machine/<nombre>.json` (leído el 9-12-2026), claves `name` y `model_id`: `Bambu Lab X1 Carbon.json:3,12` (`BL-P001`), `Bambu Lab A1 mini.json:3,14` (`N1`), `Bambu Lab A1.json:3,13` (`N2S`), `Bambu Lab H2D.json:3,14` (`O1D`), `Bambu Lab X1E.json:3,12` (`C13`), `Bambu Lab P1S.json:3,12` (`C12`), `Bambu Lab P1P.json:3,13` (`C11`), `Bambu Lab X1.json:3,12` (`BL-P002`), `Bambu Lab P3C.json:3,14` (`N11`), `Bambu Lab P2S.json:3,14` (`N7`), `Bambu Lab X2D.json:3,15` (`N6`). Los perfiles de boquilla de cada modelo (`<nombre> 0.4 nozzle.json`) llevan ese mismo `printer_model`. Solo las filas de `OFFICIAL_LIMITS`.
 
 Extrusión volumétrica de PrusaSlicer (`use_volumetric_e`), de PrusaSlicer etiqueta `version_2.9.7` (`450d70d`), leído el 9-12-2026: `src/libslic3r/PrintConfig.cpp:3809-3818` (con la opción activa, la E sale en mm³ y la ayuda propone `M200 D[filament_diameter_0]` en el inicio) y `src/libslic3r/Extruder.cpp:25-31` (sin ella, la E se divide por la sección del filamento). Uso: `loadPrusaTemplate` rechaza el archivo si la clave no es 0 o falta.
 

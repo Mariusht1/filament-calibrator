@@ -293,6 +293,8 @@ describe('límites de la máquina en la ruta de texto', () => {
       expect(r.file).toBeNull();
       expect(r.warnings.map((w) => w.code)).toContain('bed-over-printer');
     }
+    for (const [n, id] of [['Bambu Lab P1S', 'C12'], ['Bambu Lab P1P', 'C11'], ['Bambu Lab X1', 'BL-P002'], ['Bambu Lab P3C', 'N11'], ['Bambu Lab P2S', 'N7'], ['Bambu Lab X2D', 'N6']])
+      expect(lim(loadOrcaTemplate(synthetic(true, { printer_model: n })).printer), n).toEqual(lim(loadTemplate(syntheticTemplate({ modelId: id })).printer));
     // Un nombre que coincide con una clave heredada no trae límites.
     expect(loadOrcaTemplate(synthetic(true, { printer_model: 'constructor' })).printer.maxNozzleTemp).toBeNull();
   });

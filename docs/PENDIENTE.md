@@ -108,7 +108,7 @@ Vistas comparando laminados de la línea de órdenes con la placa. Nada verifica
 
 - Salto en Z fijo de la herramienta, en vertical: no usa `z_hop_types` ni siempre `z_hop` del perfil.
 - Retracción sin barrido (`WIPE`), desplazamientos sin aceleración propia, sin `M1003 S1` ni G-code de timelapse o detección en el cuerpo.
-- Prueba de caudal hasta 1,3 veces el máximo del filamento; sin entrada en `OFFICIAL_LIMITS` (X1, X1E, P3C, H3C, entre otras) no se recorta al máximo del hotend. Añadir límites solo con la ficha oficial leída.
+- Prueba de caudal hasta 1,3 veces el máximo del filamento; sin caudal en `OFFICIAL_LIMITS` (X1, X1E, P1S, P3C, H3C, entre otras) no se recorta al máximo del hotend. Añadir límites solo con la ficha oficial leída.
 - Con filtrado de aire, Bambu Studio añade `M106 P3` después de `EXECUTABLE_BLOCK_END` (`GCode.cpp:3685-3692`) y la placa no. Si la impresora lo ejecuta: SIN VERIFICAR.
 - Ventilador auxiliar con rampa que actúa (capa plena > cerradas + 1) o con velocidad propia en las capas cerradas: la placa no lo enciende (avisa).
 - Con retracción 0, el laminador escribe `E-0` (`PlaceholderParser.cpp`, `ostringstream` de `-0.0`) y la herramienta `E0`: el archivo se rechaza.

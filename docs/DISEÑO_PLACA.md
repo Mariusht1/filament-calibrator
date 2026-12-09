@@ -73,7 +73,7 @@ En el modo plantilla la aceleración se fija con `M204 S` (ver arriba), así que
 
 **Visto en la primera placa impresa**: las cinco barras (7 – 17 mm³/s) salieron completas a todas las temperaturas; la prueba aún no ha encontrado un límite.
 
-Los caudales se recortan al máximo del hotend según ficha oficial y a la velocidad máxima del modelo, con aviso.
+Los caudales se recortan al máximo del hotend de `OFFICIAL_LIMITS` (solo X1 Carbon, A1, A1 mini y H2D; las tres primeras cifras, **SIN VERIFICAR**: `docs/FUENTES.md`) y a la velocidad máxima del modelo, con aviso.
 
 ## Torre de retracción
 

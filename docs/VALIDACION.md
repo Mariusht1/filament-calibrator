@@ -95,7 +95,7 @@ Lo que la autocomprobación **no** cubre: las ramas de la plantilla que no se to
 
 No hay tabla de modelos. El área de cama (en doble boquilla, la zona común a los extrusores), las zonas excluidas, la altura, las velocidades y la aceleración máximas, la retracción y las holguras del cabezal salen de `project_settings.config` de la plantilla, es decir, del perfil real del usuario. Cualquier modelo sirve si su archivo pasa la autocomprobación; si le falta alguno de esos datos, se rechaza diciendo cuál.
 
-Lo único que no trae el archivo son los máximos de temperatura y de caudal de la máquina. Para los modelos con ficha oficial localizada (X1 Carbon, A1, A1 mini, H2D) se añaden por `printer_model_id` (en el `.gcode` de texto, que no lo trae, por el nombre de fábrica de `printer_model`); para el resto, el validador avisa de que ese límite no se ha comprobado.
+Lo único que no trae el archivo son los máximos de temperatura y de caudal de la máquina. Para los modelos con ficha oficial localizada (X1 Carbon, A1, A1 mini, H2D) o con el dato en los archivos de Bambu Studio (X1E, P1S, P1P, X1, P3C, P2S, X2D; `docs/FUENTES.md`) se añaden por `printer_model_id` (en el `.gcode` de texto, que no lo trae, por el nombre de fábrica de `printer_model`); para el resto, el validador avisa de que ese límite no se ha comprobado. Los caudales de X1 Carbon (32 mm³/s), A1 y A1 mini (28 mm³/s) no tienen fuente anotada: **SIN VERIFICAR**.
 
 Un proyecto sin laminar no sirve como plantilla: trae los ajustes, pero no el G-code ya expandido contra el que se hace la autocomprobación.
 

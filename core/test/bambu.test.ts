@@ -12,7 +12,7 @@ import { SAFE_Z } from '../src/generate.ts';
 import { validateGcode } from '../src/validate.ts';
 import { PlanError, plateFootprint } from '../src/plan.ts';
 import { contextFromConfig, dbl, evalExpression, expandTemplate, formatDouble, int, str, TemplateError, vec, type Context } from '../src/bambu/template.ts';
-import { SLICED_START, START_TEMPLATE, syntheticTemplate, type SyntheticOpts } from './helpers/synthetic.ts';
+import { LAYER_TEMPLATE, SLICED_START, START_TEMPLATE, syntheticTemplate, type SyntheticOpts } from './helpers/synthetic.ts';
 
 const ctxOf = (o: Record<string, unknown>): Context => contextFromConfig(o);
 
@@ -299,6 +299,11 @@ describe('modo plantilla (archivo sintético)', () => {
     // Sin la altura de la primera capa en la configuración no se puede saber si la pieza es plana: se rechaza, no se supone.
     const { initial_layer_print_height: _omit, ...sinAltura } = config;
     expect(() => loadTemplate(syntheticTemplate({ config: sinAltura, slicedStart: o.slicedStart }))).toThrow(/hold_chamber_temp_for_flat_print/);
+  });
+
+  it('rechaza un cambio de capa que no reproduce el del archivo', () => {
+    const layer = LAYER_TEMPLATE.replace('M991 S0', 'M991 S1');
+    expect(() => loadTemplate(syntheticTemplate({ config: { layer_change_gcode: layer } }))).toThrow(/cambio de capa/);
   });
 
   it('con dos boquillas y un cambio de capa que usa current_nozzle_id, rechaza si el archivo no dice con cuál se imprimió', () => {

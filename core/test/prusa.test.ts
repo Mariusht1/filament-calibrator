@@ -196,6 +196,13 @@ describe('plantilla de PrusaSlicer (sintética)', () => {
     expect(() => loadPrusaTemplate(syntheticPrusa({}, edit))).toThrow(/reproducir el fin/);
   });
 
+  it('rechaza un cambio de capa que no reproduce el del archivo, antes o después del cambio de Z', () => {
+    // La segunda capa: ';BEFORE_LAYER_CHANGE', 'G92 E0.0', ';0.4', 'G1 Z.4', ';AFTER_LAYER_CHANGE', ';0.4'.
+    const at = (from: string, k: number) => (l: string[]) => l.map((x, i) => (i === l.indexOf(from) + k ? ';OTRA' : x));
+    expect(() => loadPrusaTemplate(syntheticPrusa({}, at(';BEFORE_LAYER_CHANGE', 1)))).toThrow(/cambio de capa/);
+    expect(() => loadPrusaTemplate(syntheticPrusa({}, at(';AFTER_LAYER_CHANGE', 1)))).toThrow(/cambio de capa/);
+  });
+
   it('rechaza un archivo de una sola capa que trae plantillas de cambio de capa sin poder contrastarlas', () => {
     // Se renombra el segundo ';LAYER_CHANGE': el archivo queda con una sola capa.
     const oneLayer = (l: string[]) => l.map((x, i) => (x === ';LAYER_CHANGE' && l.indexOf(';LAYER_CHANGE') !== i ? ';OTRA_MARCA' : x));

@@ -24,3 +24,8 @@ it('los campos de lista piden el teclado completo (el decimal no trae separador 
   expect(t('es', 'badList', { example: '230, 225' })).toMatch(/coma y espacio.*punto y coma/);
   expect(t('en', 'badList', { example: '230, 225' })).toMatch(/comma and a space.*semicolon/);
 });
+
+it('en inglés, el botón dice que la hoja de lectura descargada está en español y la pista remite a la hoja para imprimir', () => {
+  expect(label('en', 'bambu', 'legend')).toMatch(/\(Spanish\)/);
+  expect(label('en', 'bambu', 'hRetract')).toMatch(/full-size sheet/);
+});

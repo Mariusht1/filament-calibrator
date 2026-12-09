@@ -5,6 +5,7 @@ import { generateValidated, legendMarkdown, MATERIALS, PlanError, PRINTERS, rend
 import { ICONS, iconSvg } from '../src/icons.ts';
 import { DIGIT_GAP, textWidth } from '../src/elements.ts';
 import { BAR_W } from '../src/plan.ts';
+import { round } from '../src/geom.ts';
 
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 
@@ -24,6 +25,21 @@ describe('rótulos de caudal', () => {
     const three = gaps([11, 16.3, 21.7, 27]);
     expect(three.min).toBeGreaterThanOrEqual(DIGIT_GAP);
     expect(gaps([11, 16, 21, 27])).toMatchObject({ n: 4 });
+  });
+});
+
+describe('rótulos y chevrons', () => {
+  it('con boquilla de 0,8 los rótulos de la fila no tocan los chevrons', () => {
+    const gap = (nozzle: number) => {
+      const r = generateValidated({ printer: PRINTERS.p1s, material: MATERIALS.pla, nozzle, tests: ['pa'], temps: [220] });
+      expect(r.validation.errors).toEqual([]);
+      const first = r.validation.segments.filter((s) => s.kind === 'extrude' && s.z1 === r.plan.firstLayerH);
+      const top = Math.max(...first.filter((s) => s.elemId === 'r0-labels').flatMap((s) => [s.y0, s.y1]));
+      const bottom = Math.min(...first.filter((s) => s.elemId.startsWith('r0-pa')).flatMap((s) => [s.y0, s.y1]));
+      return round(bottom - top - r.plan.lineW, 3);
+    };
+    expect(gap(0.6)).toBeGreaterThan(0);
+    expect(gap(0.8)).toBeGreaterThan(0);
   });
 });
 

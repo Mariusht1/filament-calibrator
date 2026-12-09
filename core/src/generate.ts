@@ -172,7 +172,8 @@ export function generateFromPlan(plan: Plan, dialect: Dialect = genericDialect(p
   (nRowLayers ? plan.temps : []).forEach((temp, r) => {
     const rowY = L.origin.y + HEADER_H + r * L.rowPitch;
     const elemY = rowY + LABEL_H;
-    const labelY = rowY + 0.75;
+    // Con línea ancha (boquilla 0,8) el rótulo baja lo justo para dejar hasta los chevrons el hueco de la de 0,6 (0,075 mm).
+    const labelY = rowY + 0.75 - Math.max(0, plan.lineW - 0.675);
     const ox = L.origin.x;
     const lane: Rect = { x0: ox + L.purgeX, y0: elemY, x1: ox + L.purgeX + LANE_W, y1: elemY + L.elemH };
 

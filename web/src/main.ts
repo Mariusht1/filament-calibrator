@@ -178,8 +178,8 @@ function showResult(r: Result, focusErrors = false): void {
   status.className = `msg ${v.ok && !stale ? 'ok' : 'error'}`;
 
   const errs = $('errors');
-  // El núcleo escribe sus mensajes en español: en inglés, los errores van por su código y los avisos
-  // destacados con un texto general por código (sin repetir).
+  // El núcleo escribe sus mensajes en español: en inglés, cada error lleva su código y el mensaje del núcleo, y los
+  // avisos destacados un texto general por código (sin repetir).
   // Agrupados por regla, todos; los que tienen posición se resaltan en la vista previa al pasar o enfocar.
   errs.replaceChildren(...errorItems(groups, lang === 'es', t(lang, 'line'), t(lang, 'pvMarked'), new Set(marks.map((m) => m.id))));
   errs.hidden = v.ok;
@@ -199,15 +199,15 @@ function showResult(r: Result, focusErrors = false): void {
 
   // QR de la placa, para abrirla con el móvil sin imprimir. Lo dibuja el núcleo a partir del enlace (sin estilos en línea).
   const link = r.plan.link;
-  $('qr-box').hidden = !link;
+  $('qr-box').hidden = !link || !r.file; // sin archivo (validación fallida) no hay placa que abrir
   if (link) {
     $('qr-img').innerHTML = qrSvg(qrMatrix(link.slice(link.indexOf('#') + 1)), t(lang, 'qrAlt', { code: r.plan.code }));
     $('qr-code').textContent = t(lang, 'plateNo', { code: r.plan.code });
   }
 
   $<HTMLButtonElement>('download').disabled = !downloadAllowed(r.file, dirty);
-  $<HTMLButtonElement>('legend').disabled = dirty;
-  $<HTMLButtonElement>('print-sheet').disabled = dirty;
+  $<HTMLButtonElement>('legend').disabled = !downloadAllowed(r.file, dirty);
+  $<HTMLButtonElement>('print-sheet').disabled = !downloadAllowed(r.file, dirty);
   $('result').hidden = false;
   // Lista de envío con lo que se lee del archivo: la placa de cama elegida al laminar (si el laminador la guarda) y el filamento.
   const bed = tpl?.profile.bed;
@@ -783,9 +783,9 @@ $('download').addEventListener('click', () => {
   showRead();
   showSteps();
 });
-$('legend').addEventListener('click', () => result && !dirty && download(legendMarkdown(result.legend, result.plan, VERSION),`${baseName()}.md`, 'text/markdown'));
+$('legend').addEventListener('click', () => result && downloadAllowed(result.file, dirty) && download(legendMarkdown(result.legend, result.plan, VERSION),`${baseName()}.md`, 'text/markdown'));
 $('print-sheet').addEventListener('click', () => {
-  if (!result || dirty) return;
+  if (!result || !downloadAllowed(result.file, dirty)) return;
   fillSheet(result, lang, VERSION, plain);
   window.print();
 });

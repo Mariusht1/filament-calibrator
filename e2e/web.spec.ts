@@ -399,3 +399,18 @@ test('4 cifras repetidas con el mismo filamento y la misma hora: los botones ens
   expect(x).not.toBe(y);
   expect(y).toContain('0,01 / 0,02');
 });
+
+test('validación fallida: sin hoja, sin impresión ni QR; el aviso no pide valores marcados y el inglés dice el error', async ({ page }) => {
+  await openGood(page);
+  await page.fill('#temps', '400');
+  await page.click('#generate');
+  await expect(page.locator('#errors')).toBeVisible();
+  await expect(page.locator('#download')).toBeDisabled();
+  await expect(page.locator('#legend')).toBeDisabled();
+  await expect(page.locator('#print-sheet')).toBeDisabled();
+  await expect(page.locator('#qr-box')).toBeHidden();
+  await expect(page.locator('#status')).not.toContainText('marcados');
+  await page.click('#lang');
+  await expect(page.locator('#errors li li').first()).toHaveAttribute('lang', 'es');
+  await expect(page.locator('#errors li li').first()).toContainText('°C');
+});

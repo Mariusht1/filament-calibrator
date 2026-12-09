@@ -174,10 +174,14 @@ export function errorItems(groups: IssueGroup[], es: boolean, lineWord: string, 
       li.append(` · ${markedNote}`);
     }
     if (g.code === 'more-errors') return li;
-    // En inglés el código ya está en la cabecera: cada error dice su línea (o, sin línea, el mensaje del núcleo).
-    const item = (msg: string, line: number) => (es ? `${msg}${line > 0 ? ` (${lineWord} ${line})` : ''}` : line > 0 ? `${lineWord} ${line}` : msg);
+    // El mensaje del núcleo siempre (en inglés también: el código solo no dice qué cambiar), marcado como español.
+    const item = (msg: string, line: number) => {
+      const li = Object.assign(document.createElement('li'), { textContent: `${msg}${line > 0 ? ` (${lineWord} ${line})` : ''}` });
+      if (!es) li.lang = 'es';
+      return li;
+    };
     const ul = document.createElement('ul');
-    ul.append(...g.issues.map((e) => Object.assign(document.createElement('li'), { textContent: item(e.message, e.line) })));
+    ul.append(...g.issues.map((e) => item(e.message, e.line)));
     li.append(ul);
     return li;
   });

@@ -361,6 +361,16 @@ it('ventilador auxiliar en la disposición A: se enciende como en el perfil, sal
   expect(aux({ aux_fan_independent_control: '1' })).toEqual([]);
 });
 
+it('ventilador auxiliar que la placa no enciende: avisa, en las dos disposiciones', () => {
+  const fan = { auxiliary_fan: '1', additional_cooling_fan_speed: '70', close_additional_fan_first_x_layers: '1', additional_fan_full_speed_layer: '0', first_x_layer_fan_speed: '0' };
+  const warns = (A: boolean, cfg: Record<string, string>) => generateOrca(loadOrcaTemplate(synthetic(A, { ...fan, ...cfg })), { temps: [215] }).warnings.some((w) => w.code === 'aux-fan');
+  expect(warns(true, {})).toBe(false);
+  expect(warns(true, { auxiliary_fan: '0', additional_cooling_fan_speed: '0' })).toBe(false);
+  expect(warns(true, { sync_auxiliary_fan_to_second_fan: '1' })).toBe(true);
+  expect(warns(true, { additional_fan_full_speed_layer: '5' })).toBe(true);
+  expect(warns(false, {})).toBe(true);
+});
+
 it('max_layer_z en el cambio de capa es lo impreso hasta esa capa, no la altura final de la placa', () => {
   const layer = esc(';AFTER_LAYER_CHANGE\n;[layer_z]\nG1 Z{max_layer_z + 1} F600');
   const edit = (l: string[]) => l.flatMap((x, i) => (x === ';0.4' && l[i - 1] === ';AFTER_LAYER_CHANGE' ? [x, 'G1 Z1.4 F600'] : [x]));

@@ -10,7 +10,7 @@
  */
 import type { CalibInput, FlavorId, GenerateResult, MaterialDef, PrinterDef, Warning } from './types.ts';
 import {
-  arr, assignmentCtx, auxFanOf, BED_KEYS, derivedStatic, FEATURES, findBlock, geometryCtx, hms, isProgress, lines, materialFromConfig, MESH_MARGIN, need,
+  arr, assignmentCtx, auxFanIgnored, auxFanOf, BED_KEYS, derivedStatic, FEATURES, findBlock, geometryCtx, hms, isProgress, lines, materialFromConfig, MESH_MARGIN, need,
   numAt, printerFromConfig, PROGRESS_MARK, stampProgress, type Config,
 } from './bambu/assemble.ts';
 import { Gcode3mfError } from './bambu/gcode3mf.ts';
@@ -313,6 +313,10 @@ export function generateOrca(tpl: OrcaTemplate, opts: OrcaOptions = {}): OrcaRes
   const startLines = expand(tpl.start, ctx);
   const endLines = expand(tpl.end, ctx);
   warnings.push(...inheritedWarnings([...tpl.preStart, ...startLines, ...tpl.postStart]));
+  // La regla del segundo ventilador (M106 P10) se leyó en Bambu Studio, no en OrcaSlicer: con él no se emite nada, como antes.
+  const auxFan = A && numAt(c, 'aux_fan_independent_control') !== 1 && numAt(c, 'sync_auxiliary_fan_to_second_fan') !== 1 ? auxFanOf(c, 0, tpl.layerTpl) : undefined;
+  if (!auxFan && (auxFanOf(c, 0, tpl.layerTpl) || auxFanIgnored(c, 0, tpl.layerTpl)))
+    warnings.push({ code: 'aux-fan', message: 'Tu perfil usa el ventilador auxiliar y la placa no lo enciende (no sabe reproducir sus ajustes): se calibra con menos refrigeración que al imprimir.' });
   const noM73 = String(c.disable_m73 ?? '0') === '1';
   const initialAccel = numAt(c, 'initial_layer_acceleration');
 
@@ -361,8 +365,7 @@ export function generateOrca(tpl: OrcaTemplate, opts: OrcaOptions = {}): OrcaRes
       const a = Math.min(outer, numAt(c, 'machine_max_acceleration_extruding') ?? Infinity);
       return a === tpl.printer.accel ? null : flavor.accel(a);
     },
-    // La regla del segundo ventilador (M106 P10) se leyó en Bambu Studio, no en OrcaSlicer: con él no se emite nada, como antes.
-    auxFan: A && numAt(c, 'aux_fan_independent_control') !== 1 && numAt(c, 'sync_auxiliary_fan_to_second_fan') !== 1 ? auxFanOf(c, 0, tpl.layerTpl) : undefined,
+    auxFan,
     feature: (type) => {
       const role = FEATURES[type] ?? 'Outer wall';
       return A ? [`; FEATURE: ${role}`, `; LINE_WIDTH: ${num(plan.lineW)}`] : [`;TYPE:${role}`, `;WIDTH:${num(plan.lineW)}`];

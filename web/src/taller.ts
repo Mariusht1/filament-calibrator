@@ -23,8 +23,14 @@ export function setupTaller(el: TallerEls, posText: (n: number, total: number) =
     at = clampStep(i, parts.length);
     parts.forEach((p, j) => (p.hidden = j !== at));
     el.pos.textContent = posText(at + 1, parts.length);
-    el.prev.disabled = at === 0;
-    el.next.disabled = at === parts.length - 1;
+    // Un botón enfocado que se deshabilita deja el foco en <body>: pasa antes al otro (o a Cerrar si solo hay una prueba).
+    const off = (b: HTMLButtonElement, other: HTMLElement) => {
+      if (b === document.activeElement) (parts.length > 1 ? other : el.close).focus();
+      b.disabled = true;
+    };
+    el.prev.disabled = el.next.disabled = false;
+    if (at === 0) off(el.prev, el.next);
+    if (at === parts.length - 1) off(el.next, el.prev);
   };
   el.open.addEventListener('click', () => {
     parts = [...el.home.querySelectorAll<HTMLElement>(':scope > fieldset:not([hidden])')];

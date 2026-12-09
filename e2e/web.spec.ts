@@ -436,3 +436,16 @@ test('si el proceso de cálculo no arranca, no se olvida el archivo ni se pide l
   await page.reload();
   await expect(page.locator('#result')).toBeVisible(); // el archivo sigue recordado
 });
+
+test('modo taller: al llegar a la última o la primera prueba el foco pasa al otro botón y la posición se anuncia', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openGood(page);
+  await page.locator('#taller-open').click();
+  await expect(page.locator('#taller-pos')).toHaveAttribute('role', 'status');
+  await page.locator('#taller-next').focus();
+  for (let i = 0; i < 6; i++) if (await page.locator('#taller-next').isEnabled()) await page.keyboard.press('Enter');
+  await expect(page.locator('#taller-next')).toBeDisabled();
+  await expect(page.locator('#taller-prev')).toBeFocused();
+  for (let i = 0; i < 6; i++) if (await page.locator('#taller-prev').isEnabled()) await page.keyboard.press('Enter');
+  await expect(page.locator('#taller-next')).toBeFocused();
+});

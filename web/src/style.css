@@ -1228,6 +1228,7 @@ body[data-working] #file-name {
 .test select {
   color: var(--ink);
   width: 100%;
+  height: var(--tap); /* WebKit no aplica min-height a un select nativo */
   min-height: var(--tap);
   padding: 0 var(--s3);
   border: 1px solid var(--line-strong);
@@ -1421,6 +1422,7 @@ footer .version a {
   gap: var(--s2);
 }
 #theme {
+  height: var(--tap);
   min-height: var(--tap);
   padding: 0 var(--s2);
   border: 1px solid transparent;

@@ -457,3 +457,8 @@ test('vista previa sin acercar: las flechas desplazan la página en vez de no ha
   for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowDown');
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y);
 });
+
+test('los selectores miden lo mismo que los campos (44 px), también en el motor de Safari', async ({ page }) => {
+  await openGood(page);
+  for (const id of ['#theme', '#tower-temp', '#refine-only']) expect((await page.locator(id).boundingBox())!.height, id).toBeGreaterThanOrEqual(43.5);
+});

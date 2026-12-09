@@ -2,8 +2,6 @@ import {
   FLAVORS,
   iconSvg,
   legendMarkdown,
-  qrMatrix,
-  qrSvg,
   renderSvg,
   retractLimit,
   TESTS,
@@ -11,6 +9,7 @@ import {
   type BambuOptions,
   type TestId,
 } from '../../core/src/index.ts';
+import { qrMatrix, qrSvg } from '../../core/src/qr.ts';
 import type { Info, Result } from './engine.ts';
 import { work } from './work.ts';
 import { VERSION } from './version.ts';

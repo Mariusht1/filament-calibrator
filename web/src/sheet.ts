@@ -2,7 +2,8 @@
 // parche y una casilla, la regla de 50 mm, el número de placa, el QR con el enlace y la versión. Las piezas SVG se arman sin
 // DOM (con su test); fillSheet las pone en #sheet, que solo se ve al imprimir (@media print en style.css). Complementa la
 // hoja .md (legendMarkdown), que sigue igual.
-import { qrMatrix, qrSvg, renderSvg, topView, type PrinterDef, type Rect, type Segment } from '../../core/src/index.ts';
+import { qrMatrix, qrSvg } from '../../core/src/qr.ts';
+import { renderSvg, topView, type PrinterDef, type Rect, type Segment } from '../../core/src/index.ts';
 import type { Result } from './engine.ts';
 import { t, type Lang } from './i18n.ts';
 

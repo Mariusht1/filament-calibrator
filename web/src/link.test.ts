@@ -1,7 +1,8 @@
 import { expect, it } from 'vitest';
 import { codeOf, fromHash, linkLast, linkOf, printerOf, sameSource, shareNames } from './link.ts';
 import { cleanStore, plateSig, refine, refineOne, SINGLE, type Last, type Picks } from './read.ts';
-import { encodeLink, qrMatrix } from '../../core/src/index.ts';
+import { encodeLink } from '../../core/src/index.ts';
+import { qrMatrix } from '../../core/src/qr.ts';
 
 const HASH = '#1.0427.BAMBU-LAB-H2D.PLA.14.06E:-5:5.22K:4:5.30:5:B.12X:16:5.12*5*8*C';
 const src = { printer: { id: 'bambu lab h2d', name: 'Bambu Lab H2D' }, material: { id: 'pla', name: 'Bambu PLA Basic @BBL H2D' }, nozzle: 0.4 };

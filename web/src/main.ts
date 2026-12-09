@@ -14,7 +14,7 @@ import type { Info, Result } from './engine.ts';
 import { work } from './work.ts';
 import { VERSION } from './version.ts';
 import { shareSvg, toPng, type ShareColors } from './share.ts';
-import { applyLang, label, langFromPath, t, warningText, type Brand, type Lang } from './i18n.ts';
+import { applyLang, label, langFromPath, prominentCodes, t, warningText, type Brand, type Lang } from './i18n.ts';
 import { coreDetail, explain, groupIssues, issueMarks } from './errors.ts';
 import { chipFor, matches, samePlate, type Chip } from './chips.ts';
 import { createStage, errorItems } from './stage.ts';
@@ -36,9 +36,8 @@ const OPTION: Record<Field, keyof BambuOptions> = { temps: 'temps', flow: 'flowM
 const STORE = 'bfc:v1';
 /** Tope de tamaño: por encima, ni se lee (un vídeo soltado por error colgaría la pestaña). */
 const MAX_BYTES = 300e6;
-// Avisos que ya están dichos en «Cómo enviarlo», y los que el usuario debe ver siempre.
+// Avisos que ya están dichos en «Cómo enviarlo» (los que el usuario debe ver siempre, en prominentCodes).
 const IN_STEPS = new Set(['no-timelapse', 'disable-flow-cali', 'prusa-untested']);
-const PROMINENT = new Set(['qr-no-link', 'trimmed', 'tower-behind', 'retract-trimmed', 'tower-cooling-unread', 'temp-out-of-range', 'temp-over-printer', 'bed-over-printer', 'needs-hardened', 'no-cruise', 'aux-fan']);
 
 /** La plantilla vive en el worker (work.ts); aquí, lo que se enseña de ella. */
 type Template = Info;
@@ -194,12 +193,13 @@ function showResult(r: Result, focusErrors = false): void {
   // Los pasos de «Cómo enviarlo» de Bambu ya dicen esos avisos; los de texto no, así que ahí se enseñan.
   const inSteps = brand() === 'text' ? new Set(['prusa-untested']) : IN_STEPS;
   const all = [...r.warnings, ...v.warnings.filter((w) => !r.warnings.some((x) => x.code === w.code))].filter((w) => !inSteps.has(w.code));
-  const notes = all.filter((w) => PROMINENT.has(w.code)).map((w) => warningText(lang, w));
+  const prominent = prominentCodes(brand());
+  const notes = all.filter((w) => prominent.has(w.code)).map((w) => warningText(lang, w));
   // El núcleo ya lo detecta (check.md5Ok); la placa generada lleva su propio MD5, pero el archivo de partida puede estar dañado.
   if (tpl?.md5Bad) notes.unshift(t(lang, 'md5Bad'));
   if (oldCode) notes.unshift(t(lang, 'newNumber', { old: oldCode, code: r.plan.code }));
   $('notes').replaceChildren(...[...new Set(notes)].map(li));
-  const tech = all.filter((w) => !PROMINENT.has(w.code));
+  const tech = all.filter((w) => !prominent.has(w.code));
   $('warnings').replaceChildren(...tech.map((w) => li(w.message)));
   $('tech').hidden = tech.length === 0;
   $('tech-summary').textContent = t(lang, 'tech', { n: tech.length });

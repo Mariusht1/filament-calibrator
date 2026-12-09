@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { label, t, warningText } from './i18n.ts';
+import { label, prominentCodes, t, warningText } from './i18n.ts';
 
 it('un aviso sin traducción se enseña con el texto del núcleo en vez de romper la vista en inglés', () => {
   const w = { code: 'nuevo-aviso', message: 'Mensaje del núcleo' };
@@ -46,4 +46,14 @@ it('la pista de caudal dice que, con decimales, la etiqueta de la placa es el va
   const html = readFileSync(join(import.meta.dirname, '..', 'index.html'), 'utf8');
   expect(html.match(/data-i18n="hVol">([^<]*)/)![1]).toContain('×10');
   expect(label('en', 'bambu', 'hVol')).toContain('×10');
+});
+
+it('con un .gcode de texto, los avisos de timelapse y Flow Dynamics van a la vista, en inglés también; y el K, en pressure_advance', () => {
+  for (const code of ['no-timelapse', 'disable-flow-cali']) {
+    expect(prominentCodes('text').has(code)).toBe(true);
+    expect(prominentCodes('bambu').has(code)).toBe(false); // ahí ya lo dice «Cómo enviarlo»
+    expect(warningText('en', { code, message: 'x' })).not.toBe('x');
+  }
+  expect(label('es', 'text', 'where')).toMatch(/pressure_advance/);
+  expect(label('en', 'text', 'where')).toMatch(/pressure_advance/);
 });

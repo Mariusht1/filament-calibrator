@@ -237,7 +237,7 @@ const runtime: Record<Lang, Record<string, string>> = {
     readLink: 'Plate no. {code}, opened from its link. Mark what came out best; to prepare the fine-tuning plate, press the button below and drop here the sliced file you made it with. Your marks are saved only in this browser.',
     qrAlt: 'QR code with the link to plate no. {code}',
     'w-qr-no-link': 'Some value has too many decimals for the link: there is no QR code on screen or on the sheet (the plate number is printed).',
-    // Avisos destacados del núcleo, por código (ver PROMINENT en main.ts). El detalle va en la hoja de lectura, en español.
+    // Avisos destacados del núcleo, por código (ver prominentCodes). El detalle va en la hoja de lectura, en español.
     'w-trimmed': 'The matrix did not fit on the bed and was trimmed: check the preview.',
     'w-tower-behind': 'The tower did not fit to the right of the rows and was placed behind them.',
     'w-retract-trimmed': 'The tower has a height limit, so some retraction bands were dropped.',
@@ -247,6 +247,8 @@ const runtime: Record<Lang, Record<string, string>> = {
     'w-bed-over-printer': 'The filament asks for a bed temperature above the printer maximum: the download will be blocked.',
     'w-needs-hardened': 'This filament asks for a hardened nozzle.',
     'w-aux-fan': 'Your profile uses the auxiliary fan and the plate does not turn it on (its settings cannot be reproduced): you calibrate with less cooling than you print with.',
+    'w-no-timelapse': 'The file has no timelapse G-code: start it with timelapse turned off.',
+    'w-disable-flow-cali': 'Start it with “Flow Dynamics Calibration” unticked, so the printer does not replace the K values of the test.',
     'w-no-cruise': 'The highest volumetric flows do not reach cruise speed: read those bars as a rough guide.',
   },
 };
@@ -323,7 +325,7 @@ const text: Record<Lang, Record<string, string>> = {
     send1: 'Abre el archivo en tu laminador y comprueba la vista previa.',
     send2: 'Pásalo a la impresora como cualquier otro G-code.',
     where:
-      'Van en los ajustes del filamento de tu laminador; bajo cada valor está el nombre interno del ajuste. El K va en el G-code de inicio del filamento, con la orden de K de tu firmware. Valores sin contrastar aún con una impresión real.',
+      'Van en los ajustes del filamento de tu laminador; bajo cada valor está el nombre interno del ajuste. El K va en el ajuste pressure_advance del filamento; si tu laminador no lo tiene, en el G-code de inicio del filamento, con la orden de K de tu firmware. Valores sin contrastar aún con una impresión real.',
   },
   en: {
     disclaimer:
@@ -332,7 +334,7 @@ const text: Record<Lang, Record<string, string>> = {
     send1: 'Open the file in your slicer and check the preview.',
     send2: 'Send it to the printer like any other G-code.',
     where:
-      'They go in the filament settings of your slicer; the internal setting name is under each value. K goes in the filament start G-code, with the K command of your firmware. Values not yet checked against a real print.',
+      'They go in the filament settings of your slicer; the internal setting name is under each value. K goes in the filament pressure_advance setting; if your slicer does not have it, in the filament start G-code, with the K command of your firmware. Values not yet checked against a real print.',
   },
 };
 
@@ -356,6 +358,11 @@ export function applyLang(lang: Lang, brand: Brand = 'bambu'): void {
 export function t(lang: Lang, key: string, vars: Record<string, string | number> = {}): string {
   return runtime[lang][key].replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k]));
 }
+
+// Avisos que el usuario debe ver siempre (el resto va a «Detalles técnicos»). Con un .gcode de texto, «Cómo enviarlo» no
+// habla de timelapse ni de Flow Dynamics: esos dos avisos, si el archivo los trae, también van a la vista.
+const PROMINENT = ['qr-no-link', 'trimmed', 'tower-behind', 'retract-trimmed', 'tower-cooling-unread', 'temp-out-of-range', 'temp-over-printer', 'bed-over-printer', 'needs-hardened', 'no-cruise', 'aux-fan'];
+export const prominentCodes = (brand: Brand): Set<string> => new Set(brand === 'text' ? [...PROMINENT, 'no-timelapse', 'disable-flow-cali'] : PROMINENT);
 
 /** Texto de un aviso del núcleo: en inglés, el general de su código; si no lo hay, el del núcleo antes que romper la vista. */
 export const warningText = (lang: Lang, w: { code: string; message: string }): string => (lang === 'en' && runtime.en[`w-${w.code}`]) || w.message;

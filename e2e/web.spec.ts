@@ -561,3 +561,19 @@ test('una placa de otro filamento abierta por su número sigue en el paso 4 al r
   await expect(page.locator('#read-link')).toHaveText(`Placa nº ${NEW.code}`);
   await expect(page.locator('#pick-flow input').first()).toBeChecked();
 });
+
+test('afinado guardado sin archivo: cambiar después la marca lo descarta, no se aplica el viejo', async ({ page }) => {
+  await openGood(page);
+  const before = await page.locator('#temps').inputValue();
+  await page.evaluate(() => new Promise((done) => (indexedDB.deleteDatabase('bfc').onsuccess = done)));
+  await page.reload();
+  await page.locator('#pick-temps label').first().click();
+  await page.click('#refine');
+  await expect(page.locator('#refine-note')).toContainText('en este navegador');
+  await page.locator('#pick-temps label').last().click();
+  await expect(page.locator('#refine-note')).toBeHidden();
+  expect((await store(page)).refine).toBeUndefined();
+  await page.setInputFiles('#file', synthetic);
+  await expect(page.locator('#result')).toBeVisible();
+  await expect(page.locator('#temps')).toHaveValue(before);
+});

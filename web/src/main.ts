@@ -645,6 +645,11 @@ for (const f of FIELDS)
     // Lo marcado vale para la placa que MUESTRA la pantalla. Si otra pestaña guardó otra placa entre medias, no se
     // mezclan: se vuelve a pintar con la guardada.
     if (plateSig(last) !== $('read').dataset.sig) return showRead();
+    // Un afinado guardado a la espera del archivo se hizo con las marcas de antes: se descarta (hay que volver a pulsarlo).
+    if (load().refine) {
+      save({ refine: undefined });
+      $('refine-note').hidden = true;
+    }
     save({ picks: { sig: plateSig(last), picks: picks() }, history: withPicks(load().history, last, picks()) }); // para recuperarlo si recarga la página
     showValues(last);
   });

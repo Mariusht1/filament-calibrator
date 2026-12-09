@@ -425,3 +425,14 @@ test('en inglés, lo que queda en español va marcado con lang="es", y el botón
   await expect(page.locator('#template-error span[lang="es"]')).not.toBeEmpty();
   await expect(page.locator('#warnings')).toHaveAttribute('lang', 'es');
 });
+
+test('si el proceso de cálculo no arranca, no se olvida el archivo ni se pide laminar de nuevo', async ({ page }) => {
+  await openGood(page);
+  await page.route(/worker/, (r) => r.abort());
+  await page.reload();
+  await expect(page.locator('#template-error')).toContainText('Recarga la página.');
+  await expect(page.locator('#template-error')).not.toContainText('Lamina');
+  await page.unroute(/worker/);
+  await page.reload();
+  await expect(page.locator('#result')).toBeVisible(); // el archivo sigue recordado
+});

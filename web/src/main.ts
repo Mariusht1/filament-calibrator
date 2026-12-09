@@ -18,7 +18,7 @@ import { applyLang, label, langFromPath, t, warningText, type Brand, type Lang }
 import { coreDetail, explain, groupIssues, issueMarks } from './errors.ts';
 import { chipFor, matches, samePlate, type Chip } from './chips.ts';
 import { createStage, errorItems } from './stage.ts';
-import { downloadAllowed, parseList, pickOne, sniff } from './parse.ts';
+import { downloadAllowed, parseList, pickOne, sentences, sniff } from './parse.ts';
 import { forgetFile, loadFile, saveFile } from './persist.ts';
 import { codeOf, fromHash, linkLast, linkOf, printerOf, sameSource, shareNames } from './link.ts';
 import { cleanStore, MARGIN, plateSig, recommend, refine, restorePicks, type Key, type Last, type Picks, type Store } from './read.ts';
@@ -381,11 +381,13 @@ async function openFileNow(src: File | { name: string; bytes: Uint8Array }, rest
     tpl = null;
     document.body.dataset.state = 'empty';
     applyLang(lang, 'bambu');
-    void forgetFile(); // lo recordado debe coincidir con lo que se ve: un archivo rechazado no deja al anterior para la próxima recarga
+    const msg = explain(e, lang);
+    // Si no arranca el proceso de cálculo, el archivo no tiene la culpa: ni se olvida ni se pide laminarlo de nuevo.
+    const browser = msg === t(lang, 'workerFail');
+    if (!browser) void forgetFile(); // lo recordado debe coincidir con lo que se ve: un archivo rechazado no deja al anterior para la próxima recarga
     shown = { name: file.name, restored: false };
     showName();
-    const msg = explain(e, lang);
-    showReject(msg === t(lang, 'unknown') || msg === t(lang, 'tooBig') ? msg : `${msg} ${t(lang, help)}`, coreDetail(e, lang));
+    showReject(browser || msg === t(lang, 'unknown') || msg === t(lang, 'tooBig') ? msg : sentences(msg, t(lang, help)), coreDetail(e, lang));
     return;
   }
   // Se deja terminar la animación antes de enseñar el resultado (un archivo rechazado, en cambio, se dice enseguida).

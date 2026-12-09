@@ -213,6 +213,12 @@ describe('plantilla de PrusaSlicer (sintética)', () => {
     expect(() => loadPrusaTemplate(first.gcode)).toThrow(/ya es una placa generada/);
   });
 
+  it('texto del archivo con tope: línea del laminador de 200 caracteres y bed_shape de 500', () => {
+    const long = loadPrusaTemplate(syntheticPrusa({}, (l) => [l[0] + ' on' + ' '.repeat(5000) + 'x', ...l.slice(1)]));
+    expect(long.check.producer.length).toBe(200);
+    expect(() => loadPrusaTemplate(syntheticPrusa({ bed_shape: '1'.repeat(501) }))).toThrow(/más de 500 caracteres/);
+  });
+
   it('rechaza un archivo de una sola capa que trae plantillas de cambio de capa sin poder contrastarlas', () => {
     // Se renombra el segundo ';LAYER_CHANGE': el archivo queda con una sola capa.
     const oneLayer = (l: string[]) => l.map((x, i) => (x === ';LAYER_CHANGE' && l.indexOf(';LAYER_CHANGE') !== i ? ';OTRA_MARCA' : x));

@@ -220,6 +220,12 @@ describe('modo plantilla (archivo sintético)', () => {
     expect(() => loadTemplate(first.file!)).toThrow(/ya es una placa generada/);
   });
 
+  it('la línea del laminador se recorta a 200 caracteres', () => {
+    const e = readEntries(syntheticTemplate());
+    const g = strFromU8(e['Metadata/plate_1.gcode']).replace('; BambuStudio 00.00.00.00', '; BambuStudio 00.00.00.00' + ' '.repeat(5000) + 'x');
+    expect(loadTemplate(zipSync({ ...e, 'Metadata/plate_1.gcode': strToU8(g) })).check.producer.length).toBe(200);
+  });
+
   it('solo la placa 1: el G-code de otra placa se rechaza, también si es la única', () => {
     const e = readEntries(syntheticTemplate());
     const zip = (x: Record<string, Uint8Array>) => zipSync(x);

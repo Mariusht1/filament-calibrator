@@ -172,6 +172,8 @@ export function loadPrusaTemplate(text: string): PrusaTemplate {
     const s = unquote(v);
     baseCtx.set(k, /^-?[\d.]+(,-?[\d.]+)+$/.test(s) ? vec(s.split(',').map(parseConfigScalar)) : parseConfigScalar(s));
   }
+  // Tope antes de la expresión, que es cuadrática con una cadena larga sin «x».
+  if ((config.get('bed_shape') ?? '').length > 500) throw new PrusaError('El "bed_shape" del archivo tiene más de 500 caracteres: no se admite.');
   const bedPts = pairs(config.get('bed_shape') ?? '', /(-?[\d.]+)x(-?[\d.]+)/g);
   if (bedPts.length < 3) throw new PrusaError('El archivo no trae un "bed_shape" válido.');
   if (!isAxisRect(bedPts)) throw new PrusaError('La cama del archivo (bed_shape) no es un rectángulo: todavía no se admite (circular, con esquinas recortadas o con puntos intermedios).');
@@ -325,7 +327,7 @@ export function loadPrusaTemplate(text: string): PrusaTemplate {
     flavor,
     otherK,
     profileK: k,
-    check: { startLines: start.length, endLines: end.length, layerChangeLines, producer: g[0].replace(/^; /, '') },
+    check: { startLines: start.length, endLines: end.length, layerChangeLines, producer: g[0].replace(/^; /, '').slice(0, 200) },
   };
 }
 

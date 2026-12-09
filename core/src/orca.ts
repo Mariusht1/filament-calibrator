@@ -260,7 +260,7 @@ function load(text: string): OrcaTemplate {
 
   return {
     config, printer, material, nozzle, layout, zone, flavor, baseCtx, start, end, before, layerTpl, prefix, preStart, postStart, preEnd, postEnd, tail,
-    check: { startLines: s.length, endLines: e.length, layerChangeLines, producer: producer ?? '(desconocido)' },
+    check: { startLines: s.length, endLines: e.length, layerChangeLines, producer: (producer ?? '(desconocido)').slice(0, 200) },
   };
 }
 

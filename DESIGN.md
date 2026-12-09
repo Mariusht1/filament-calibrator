@@ -12,10 +12,11 @@ Los valores viven en un solo sitio: las variables CSS de [`web/src/style.css`](w
 
 ## Un archivo, sin preguntas
 
-- No hay selector de fabricante. El formato se reconoce por el contenido: un ZIP (`PK`) es un `.gcode.3mf`; un texto con `PrusaSlicer` es un `.gcode` de Prusa; lo demás se rechaza con un mensaje que dice qué archivo hace falta.
+- No hay selector de fabricante. El formato se reconoce por el contenido: un ZIP (`PK`) es un `.gcode.3mf`; un texto con `PrusaSlicer` es un `.gcode` de Prusa; un texto con la línea `; CONFIG_BLOCK_START` es un `.gcode` de OrcaSlicer o Bambu Studio (`sniff()` lo da por «orca»); lo demás se rechaza con un mensaje que dice qué archivo hace falta.
 - Se puede soltar en cualquier punto de la página, o elegirlo con el botón (clic, teclado).
 - La ficha «Leído de tu archivo» enseña solo datos que están en el archivo: laminador y versión, impresora, boquilla, filamento, temperatura del perfil y su rango (solo en Bambu: en Prusa el rango lo ponemos nosotros y no se enseña como dato), caudal máximo del perfil y el resultado de la autocomprobación.
 - La placa se genera sola con los valores propuestos; el paso 2 es para cambiarlos.
+- Si el archivo es un `.gcode` de texto de OrcaSlicer o Bambu Studio, la web lo abre con su propio lector, le da su propia marca de laminador y sus propios textos (el binario no se admite). La salida de ambos textos sigue sin probar en impresora.
 - Si el archivo es de PrusaSlicer cambian el aviso, el botón de descarga, los pasos de envío y los nombres de ajuste. Esa salida sigue sin probar en impresora y el aviso lo dice.
 
 ## Dos estados de página
@@ -105,10 +106,11 @@ Claro, oscuro o el del sistema, en un `select` nativo de la barra. `web/public/t
 
 ## Movimiento
 
-- Entrada de cada bloque (opacidad y 8 px, `--normal` 220 ms), pulsación y, en la portada, la placa dibujada fila a fila una sola vez.
+- Entrada de cada bloque (opacidad y 8 px, `--normal` 220 ms), pulsación y, en la portada, la placa dibujada fila a fila (filas de 500 ms; no se ha comprobado si se repite tras un archivo rechazado).
 - Pulsación (`--press`, 0,97): baja en `--press-in` (90 ms) y vuelve en `--fast` (180 ms), así el retorno es suave y la respuesta, inmediata. Vale para botones, fichas, el botón «Elegir archivo» (la zona de archivo entera recibe la pulsación) y la zona al arrastrar. La marca ✓ de la ficha elegida entra con opacidad y escala desde 0,6 (nada aparece desde cero).
-- Curva `--ease`: salida fuerte `cubic-bezier(0.23, 1, 0.32, 1)`; sin `ease-in`. Todo entre 90 y 220 ms salvo la animación de «procesando», que es espera y no respuesta.
+- Curva `--ease`: salida fuerte `cubic-bezier(0.23, 1, 0.32, 1)`; sin `ease-in`. Todo entre 90 y 220 ms salvo la animación de «procesando», que es espera y no respuesta, y las filas del dibujo de la portada (500 ms).
 - Solo `transform` y `opacity`: las transiciones son únicamente de `transform`; el cambio de color o borde al pasar el ratón y la ficha que se rellena son instantáneos (se usan decenas de veces por sesión, y un fundido las haría lentas). Ninguna propiedad de diseño (tamaño, margen, posición).
+- Excepción: el botón «Invítame a un café» lleva el amarillo de marca de Buy Me a Coffee (`--bmc`, tinta `--bmc-ink`), una transición de `transform` y `box-shadow` de 180 ms con `ease`, y, al pasar el ratón o enfocarlo, el vapor y el balanceo de la taza en bucle (`coffee-steam` 2,4 s, `coffee-tilt` 900 ms). No sigue la regla de «solo transform».
 - Con «reducir movimiento»: fundido de 150 ms, sin escala ni retardo ni pulsación con escala.
 
 ## Cristal

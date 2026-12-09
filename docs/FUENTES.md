@@ -169,6 +169,10 @@ Para `INVESTIGACION.md` §13 quater, además de **BS-2273**:
 
 `docs/img/buymeacoffee.png` es una copia sin modificar de `Buttons & Icons/yellow-button.png` (1090 × 306) del paquete de marca de Buy Me a Coffee, aportado por el autor del proyecto. Solo se usa en los README, como enlace de apoyo. Condiciones leídas el 9-12-2026 (buymeacoffee.com/terms, apartado 7, y buymeacoffee.com/brand): los términos conceden sobre logotipos y marcas una licencia «limited, temporary, non-exclusive, non-transferable, non-sublicensable», y la página de marca los ofrece para «promote your page on your website and social channels»; el uso como enlace de apoyo encaja. El logotipo pertenece a su titular y queda fuera de la licencia AGPL del proyecto.
 
+## PrusaSlicer 3.0.0-alpha15
+
+Las reglas de la 3.0 de `core/src/prusa.ts` y `core/test/prusa.test.ts` citan `3.0.0-alpha15` (`GCode.cpp:208-209`, el clon de 3.0-alpha15). Es una versión alfa, y solo se prueba con archivos sintéticos. Etiqueta y commit exactos del clon leído: no anotados, **SIN VERIFICAR**; se anotarán al volver a leerlo.
+
 ## Fuentes descartadas
 
 Foros (forum.bambulab.com), all3dp, Tom's Hardware, SFC y PDF de distribuidores aparecieron en las búsquedas y **no se han usado** para ninguna afirmación.

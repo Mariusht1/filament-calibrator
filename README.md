@@ -183,10 +183,10 @@ Tres niveles que no se mezclan ([docs/VALIDACION.md](docs/VALIDACION.md)): **pro
 | Bambu Lab H2D (`.gcode.3mf`) | Sí | Sí | Sí (versión anterior) | Una placa de una versión anterior con la boquilla 1, sin problemas; no demuestra que mida bien. Boquilla 2: no |
 | Otros modelos Bambu Lab | Solo núcleo y plantillas sintéticas | No | No | No |
 | Prusa XL, una herramienta (`.gcode` de PrusaSlicer 2.x) | Sí | Sí (un archivo) | No aplica; sin abrir en PrusaSlicer | No |
-| `.gcode` de PrusaSlicer 3.0 | Solo sintéticos | No | No | No |
+| `.gcode` de PrusaSlicer 3.0 (leído en 3.0.0-alpha15) | Solo sintéticos | No | No | No |
 | `.gcode` de texto de OrcaSlicer y Bambu Studio | Solo sintéticos | No | No | No |
 
-Formatos admitidos: `.gcode.3mf` de Bambu Studio y OrcaSlicer, y `.gcode` de texto de PrusaSlicer (2.x y 3.0), OrcaSlicer y Bambu Studio. No se admite `.bgcode`. Se rechazan, entre otros: `.gcode` de texto con varias boquillas o filamentos, extrusión absoluta, camas no rectangulares, firmwares sin soporte e impresoras de cinta o de granza, y perfiles que empujan filamento de más al desretraer (`retract_restart_extra` distinto de 0).
+Formatos admitidos: `.gcode.3mf` de Bambu Studio y OrcaSlicer, y `.gcode` de texto de PrusaSlicer (2.x, y 3.0 leído en 3.0.0-alpha15, solo con archivos sintéticos), OrcaSlicer y Bambu Studio. No se admite `.bgcode`. Se rechazan, entre otros: `.gcode` de texto con varias boquillas o filamentos, extrusión absoluta, camas no rectangulares, firmwares sin soporte e impresoras de cinta o de granza, y perfiles que empujan filamento de más al desretraer (`retract_restart_extra` distinto de 0).
 
 ### Cobertura de perfiles Bambu Lab
 

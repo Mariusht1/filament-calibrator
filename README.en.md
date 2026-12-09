@@ -185,10 +185,10 @@ Three levels that are never mixed ([docs/VALIDACION.md](docs/VALIDACION.md)): **
 | Bambu Lab H2D (`.gcode.3mf`) | Yes | Yes | Yes (earlier version) | One plate from an earlier version on nozzle 1, no problems; this does not show that it measures well. Nozzle 2: no |
 | Other Bambu Lab models | Core and synthetic templates only | No | No | No |
 | Prusa XL, one tool (`.gcode` from PrusaSlicer 2.x) | Yes | Yes (one file) | Not applicable; not opened in PrusaSlicer | No |
-| PrusaSlicer 3.0 `.gcode` | Synthetic only | No | No | No |
+| PrusaSlicer 3.0 `.gcode` (read in 3.0.0-alpha15) | Synthetic only | No | No | No |
 | Plain-text `.gcode` from OrcaSlicer and Bambu Studio | Synthetic only | No | No | No |
 
-Accepted formats: `.gcode.3mf` from Bambu Studio and OrcaSlicer, and plain-text `.gcode` from PrusaSlicer (2.x and 3.0), OrcaSlicer and Bambu Studio. `.bgcode` is not accepted. Rejected, among others: plain-text `.gcode` with several nozzles or filaments, absolute extrusion, non-rectangular beds, unsupported firmwares, belt and pellet printers, and profiles that push extra filament on deretraction (`retract_restart_extra` other than 0).
+Accepted formats: `.gcode.3mf` from Bambu Studio and OrcaSlicer, and plain-text `.gcode` from PrusaSlicer (2.x, and 3.0 as read in 3.0.0-alpha15, synthetic files only), OrcaSlicer and Bambu Studio. `.bgcode` is not accepted. Rejected, among others: plain-text `.gcode` with several nozzles or filaments, absolute extrusion, non-rectangular beds, unsupported firmwares, belt and pellet printers, and profiles that push extra filament on deretraction (`retract_restart_extra` other than 0).
 
 ### Bambu Lab profile coverage
 

@@ -276,7 +276,8 @@ function fieldError(input: HTMLInputElement | null, text: string | null): void {
   input.focus();
 }
 
-async function generate(opts: BambuOptions, focusErrors = false): Promise<boolean> {
+/** `keep`: la placa generada no pasa al paso 4 (allí sigue la que se abrió a propósito). */
+async function generate(opts: BambuOptions, focusErrors = false, keep = false): Promise<boolean> {
   if (!tpl) return false;
   const btn = $<HTMLButtonElement>('generate');
   // Deshabilitado, un segundo clic no puede capturar «Generando…» como etiqueta; y la etiqueta se repone por clave, no de lo leído.
@@ -297,7 +298,7 @@ async function generate(opts: BambuOptions, focusErrors = false): Promise<boolea
     fieldError(null, null);
     showResult(result, focusErrors);
     // Rehaciendo una placa anterior, el paso 4 sigue con la impresa hasta que se descargue la nueva.
-    if (!oldCode) record();
+    if (!oldCode && !keep) record();
     showRead();
     return true;
   } catch (e) {
@@ -437,7 +438,8 @@ async function openFileNow(src: File | { name: string; bytes: Uint8Array }, rest
   }
   setTests(first.tests ?? TESTS);
   towerPick = first.towerTemp;
-  const done = await generate(first);
+  // Al recargar con una placa de otro filamento abierta a propósito (número o historial), el paso 4 sigue con ella.
+  const done = await generate(first, false, restored && !!s.opened && !sameSource(s.last, tpl));
   if (my !== openSeq) return;
   if (done && result) {
     // Con otra generación ya en vuelo («Preparar afinado» pulsado mientras tanto), los campos ya son los de esa.

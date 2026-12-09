@@ -543,3 +543,21 @@ test('abierta por su enlace en un navegador sin historial: al soltar su archivo,
   await expect(page.locator('#pick-flow input').last()).toBeChecked();
   expect((await store(page)).history[0].picks.temps).toBe(0);
 });
+
+test('una placa de otro filamento abierta por su número sigue en el paso 4 al recargar', async ({ page }) => {
+  await openGood(page);
+  await page.evaluate((e) => {
+    const s = JSON.parse(localStorage.getItem('bfc:v1')!);
+    localStorage.setItem('bfc:v1', JSON.stringify({ ...s, history: [...s.history, { at: 1, last: e }] }));
+  }, NEW);
+  await page.reload();
+  await expect(page.locator('#result')).toBeVisible();
+  await page.click('#plates-box summary');
+  await page.locator('#plates button').filter({ hasText: NEW.code }).click();
+  await expect(page.locator('#read-link')).toHaveText(`Placa nº ${NEW.code}`);
+  await page.locator('#pick-flow label').first().click();
+  await page.reload();
+  await expect(page.locator('#result')).toBeVisible(); // el archivo recordado, de otro filamento, ya generado
+  await expect(page.locator('#read-link')).toHaveText(`Placa nº ${NEW.code}`);
+  await expect(page.locator('#pick-flow input').first()).toBeChecked();
+});

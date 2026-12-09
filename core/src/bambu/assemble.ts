@@ -1,5 +1,5 @@
 import type { CalibInput, GenerateResult, MaterialDef, Plan, PrinterDef, Rect, Warning } from '../types.ts';
-import { countLayers, generateFromPlan, versionTag, plateHeight, SAFE_Z, type Dialect } from '../generate.ts';
+import { BODY_START, countLayers, generateFromPlan, versionTag, plateHeight, SAFE_Z, type Dialect } from '../generate.ts';
 import { inheritedWarnings, unsupportedMachine } from '../flavor.ts';
 import { isAxisRect, maxOffset, num, round } from '../geom.ts';
 import { plateFootprint, resolvePlan } from '../plan.ts';
@@ -698,6 +698,7 @@ export function loadTemplate(bytes: Uint8Array): BambuTemplate {
   if (!modelId) throw new Gcode3mfError('La plantilla no indica el modelo de impresora (printer_model_id).');
 
   const g = text(entries, GCODE_PATH).split(/\r?\n/);
+  if (g.includes(BODY_START)) throw new Gcode3mfError('Este archivo ya es una placa generada por esta herramienta: lamina una pieza de verdad.');
   const idx = (s: string, from = 0) => g.indexOf(s, from);
   const hs = idx('; HEADER_BLOCK_START');
   const he = idx('; HEADER_BLOCK_END');

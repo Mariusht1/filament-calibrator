@@ -198,6 +198,11 @@ describe('modo plantilla (archivo sintético)', () => {
     expect(tpl.postEnd).toEqual(['M73 P100 R0']);
   });
 
+  it('una placa ya generada por la herramienta no vale como plantilla', () => {
+    const first = generateBambu(loadTemplate(syntheticTemplate()), { temps: [220] });
+    expect(() => loadTemplate(first.file!)).toThrow(/ya es una placa generada/);
+  });
+
   it('solo admite el dialecto marlin de Bambu: con otro firmware, M900 no fijaría K', () => {
     expect(() => loadTemplate(syntheticTemplate({ config: { gcode_flavor: 'marlin' } }))).not.toThrow();
     for (const f of ['klipper', 'reprapfirmware', 'marlin2'])

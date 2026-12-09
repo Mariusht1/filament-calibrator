@@ -208,6 +208,11 @@ describe('plantilla de PrusaSlicer (sintética)', () => {
     expect(() => loadPrusaTemplate(syntheticPrusa({}, at(';AFTER_LAYER_CHANGE', 1)))).toThrow(/cambio de capa/);
   });
 
+  it('una placa ya generada por la herramienta no vale como plantilla', () => {
+    const first = generatePrusa(loadPrusaTemplate(syntheticPrusa()));
+    expect(() => loadPrusaTemplate(first.gcode)).toThrow(/ya es una placa generada/);
+  });
+
   it('rechaza un archivo de una sola capa que trae plantillas de cambio de capa sin poder contrastarlas', () => {
     // Se renombra el segundo ';LAYER_CHANGE': el archivo queda con una sola capa.
     const oneLayer = (l: string[]) => l.map((x, i) => (x === ';LAYER_CHANGE' && l.indexOf(';LAYER_CHANGE') !== i ? ';OTRA_MARCA' : x));

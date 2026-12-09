@@ -462,3 +462,13 @@ test('los selectores miden lo mismo que los campos (44 px), también en el motor
   await openGood(page);
   for (const id of ['#theme', '#tower-temp', '#refine-only']) expect((await page.locator(id).boundingBox())!.height, id).toBeGreaterThanOrEqual(43.5);
 });
+
+test('un toque en la vista previa marca la ficha y resalta lo tocado', async ({ page }) => {
+  await openGood(page);
+  await page.locator('#pv-stage').scrollIntoViewIfNeeded();
+  const b = (await page.locator('#preview rect[data-el="r0-flow0"]').boundingBox())!;
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(page.locator('#pick-flow input').first()).toBeChecked();
+  await expect(page.locator('#preview svg')).toHaveClass(/pv-hl/);
+  await expect(page.locator('#preview [data-el="r0-flow0"].on').first()).toBeAttached();
+});

@@ -849,7 +849,9 @@ const stage = createStage((el) => {
   const c = chipFor(el);
   if (!c || !inSync()) return;
   const input = radios(c.field)[c.i];
-  if (!input || input.checked || input.closest('fieldset')!.hidden) return;
+  if (!input || input.closest('fieldset')!.hidden) return;
+  stage.highlight((id) => matches(id, c)); // la ficha queda fuera de la pantalla: lo marcado se ve en la vista previa
+  if (input.checked) return;
   input.checked = true;
   input.dispatchEvent(new Event('change', { bubbles: true })); // el manejador de siempre guarda y recalcula
 });

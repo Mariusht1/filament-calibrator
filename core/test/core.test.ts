@@ -249,6 +249,15 @@ describe('plan y colocación', () => {
     }
   });
 
+  it('al recortar los K no repite valores, y avisa si dos rótulos de K coinciden', () => {
+    const ks = Array.from({ length: 9 }, (_, i) => 0.023 + i * 0.0005);
+    const trimmed = resolvePlan({ printer: PRINTERS.a1mini, material: MATERIALS.pla, nozzle: 0.4, paValues: ks });
+    expect(new Set(trimmed.paValues).size).toBe(trimmed.paValues.length);
+    const codes = resolvePlan({ printer: PRINTERS.p1s, material: MATERIALS.pla, nozzle: 0.4, paValues: ks }).warnings.map((w) => w.code);
+    expect(codes).toContain('pa-labels-repeated');
+    expect(resolvePlan({ printer: PRINTERS.p1s, material: MATERIALS.pla, nozzle: 0.4 }).warnings.map((w) => w.code)).not.toContain('pa-labels-repeated');
+  });
+
   it('la purga no supera el caudal máximo del filamento', () => {
     const p = resolvePlan({ printer: PRINTERS.p1s, material: { ...MATERIALS.pla, maxVolumetric: 2 }, nozzle: 0.4 });
     expect(p.speeds.purge * 2 * p.nozzle * p.firstLayerH).toBeLessThanOrEqual(2);

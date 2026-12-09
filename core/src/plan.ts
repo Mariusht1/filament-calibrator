@@ -417,7 +417,8 @@ export function resolvePlan(input: CalibInput): Plan {
     if ((tooWide || drop < 0) && canNarrow) {
       // Se quita de donde más columnas sobran.
       const which = slack.indexOf(Math.max(...slack));
-      if (which === 0) plan.paValues = resample(plan.paValues, plan.paValues.length - 1, 3);
+      // A milésimas, un rango estrecho repite valores: dos chevrons iguales no dicen nada.
+      if (which === 0) plan.paValues = [...new Set(resample(plan.paValues, plan.paValues.length - 1, 3))];
       else if (which === 1) plan.flowMults = trimEnds(plan.flowMults, plan.flowMults.length - 1);
       else plan.volFlows = resample(plan.volFlows, plan.volFlows.length - 1, 1);
     } else if (drop >= 0) {
@@ -434,6 +435,8 @@ export function resolvePlan(input: CalibInput): Plan {
   if (plan.flowMults.length < base.flow) trimmed.push(`parches de flujo ${base.flow} → ${plan.flowMults.length}`);
   if (plan.paValues.length < base.pa) trimmed.push(`chevrons de K ${base.pa} → ${plan.paValues.length} (K reubicados a milésimas, igual que sus etiquetas)`);
   if (plan.volFlows.length < base.vol) trimmed.push(`barras de caudal ${base.vol} → ${plan.volFlows.length}`);
+  if (on('pa') && new Set(plan.paValues.map((k) => Math.round(k * 1000))).size < plan.paValues.length)
+    warn('pa-labels-repeated', 'Hay chevrons de K con el mismo rótulo (se rotula en milésimas): distínguelos por su posición; la hoja trae el valor exacto de cada uno.');
   if (trimmed.length > 0) warn('trimmed', `La matriz no cabía y se ha recortado: ${trimmed.join('; ')}.`);
   if (placed.towerPlace === 'behind' && on('retract')) warn('tower-behind', 'La torre no cabía a la derecha de las filas y se ha colocado detrás.');
 

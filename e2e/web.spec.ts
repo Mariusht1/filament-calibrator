@@ -473,3 +473,9 @@ test('un toque en la vista previa marca la ficha y resalta lo tocado', async ({ 
   await expect(page.locator('#preview svg')).toHaveClass(/pv-hl/);
   await expect(page.locator('#preview [data-el="r0-flow0"].on').first()).toBeAttached();
 });
+
+test('en el móvil, «Elegir archivo» está en la primera pantalla', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/');
+  await expect(page.locator('label.pick')).toBeInViewport({ ratio: 1 });
+});

@@ -511,3 +511,16 @@ test('cambiar de idioma mientras se genera no vuelve a dejar descargar la placa 
   await expect(page.locator('#download')).toBeEnabled(); // llega la placa nueva
   expect((await store(page)).last.temps).toEqual([215, 210]);
 });
+
+test('«Preparar afinado» mientras llega la primera placa: los campos acaban con los valores de la placa mostrada', async ({ page }) => {
+  await slowRun(page);
+  await openGood(page);
+  await page.locator('#pick-temps label').first().click();
+  await page.setInputFiles('#file', { ...synthetic, name: 'otro.gcode.3mf' });
+  await expect(page.locator('#settings')).toBeVisible(); // la primera generación, en vuelo
+  await page.click('#refine');
+  await expect(page.locator('#refine-note')).toHaveText(/./);
+  await expect(page.locator('#download')).toBeEnabled();
+  const { last } = await store(page);
+  await expect(page.locator('#temps')).toHaveValue(last.temps.join(', '));
+});

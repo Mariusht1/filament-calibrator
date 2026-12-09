@@ -436,6 +436,8 @@ async function openFileNow(src: File | { name: string; bytes: Uint8Array }, rest
   const done = await generate(first);
   if (my !== openSeq) return;
   if (done && result) {
+    // Con otra generación ya en vuelo («Preparar afinado» pulsado mientras tanto), los campos ya son los de esa.
+    if (busy) return;
     const p = (result as Result).plan;
     fillFields({ temps: p.temps, flow: p.flowMults, pa: p.paValues, vol: p.volFlows, retract: p.retractLens });
     // Los campos de texto se acaban de reponer; las casillas y la temperatura de la torre tocadas durante la generación, no.

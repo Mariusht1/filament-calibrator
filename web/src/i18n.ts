@@ -44,6 +44,7 @@ const en: Record<string, string> = {
   send2: 'Press “Print plate” with “Flow Dynamics Calibration” unticked and timelapse off.',
   send3: 'Stay by the printer during the start and the first layers.',
   footer: 'Free software (AGPL-3.0). No accounts, no server.',
+  independent: 'Independent project, not affiliated with Bambu Lab or Prusa Research. Brand names only indicate compatibility.',
   remember: 'Your whole file and your choices are remembered only in this browser. The file expires after 30 days; your choices, your marks and the plate history do not expire by themselves, unless the browser deletes them (Safari does after 7 days of use without visiting this site). They are not sent anywhere. If this is not your computer, press “Forget my data”.',
   forget: 'Forget my data',
   s4: 'Read the Result',

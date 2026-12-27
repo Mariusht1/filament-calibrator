@@ -3,6 +3,7 @@ import {
   iconSvg,
   legendMarkdown,
   renderSvg,
+  flowLimit,
   retractLimit,
   TESTS,
   TOWER_W,
@@ -55,7 +56,7 @@ let oldCode: string | null = null;
 /** Se ha descargado la placa mostrada (paso 3 hecho en la barra de pasos); vuelve a false con cada placa nueva. */
 let downloaded = false;
 /** Afinado dentro de los topes de la impresora de `tp` (los que el plan rechazaría). */
-const fitTo = (r: Refined, tp: Template) => fitLimits(r, tp.printer.maxNozzleTemp ?? tp.material.tempMax, retractLimit(tp.printer, tp.nozzle));
+const fitTo = (r: Refined, tp: Template) => fitLimits(r, tp.printer.maxNozzleTemp ?? tp.material.tempMax, retractLimit(tp.printer, tp.nozzle), flowLimit(tp.material));
 
 /** Lo guardado en esta pestaña: si el almacenamiento está bloqueado o lleno, el paso 4 sigue funcionando con esto. */
 let mem: Store = {};

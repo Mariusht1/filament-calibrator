@@ -304,7 +304,7 @@ describe('propiedades', () => {
           temps: c.tempSeed.slice(0, c.nTemps).map((u) => Math.round(m.tempMin + u * (cap - m.tempMin))),
           flowMults: Array.from({ length: c.nFlow }, (_, i) => Number((0.9 + i * 0.03).toFixed(2))),
           paValues: Array.from({ length: c.nPa }, (_, i) => Number(((c.paMax * i) / Math.max(1, c.nPa - 1)).toFixed(4))),
-          volFlows: Array.from({ length: c.nVol }, (_, i) => Number(((c.volMax * (i + 1)) / c.nVol).toFixed(1))),
+          volFlows: Array.from({ length: c.nVol }, (_, i) => Number(((Math.min(c.volMax, 2 * m.maxVolumetric) * (i + 1)) / c.nVol).toFixed(1))),
           retractLens: Array.from({ length: c.nRetract }, (_, i) => Number((0.2 + i * 0.4).toFixed(1))),
           paWalls: c.paWalls,
         };

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { generateBambu, loadTemplate, retractLimit } from '../../core/src/index.ts';
+import { generateBambu, flowLimit, loadTemplate, retractLimit } from '../../core/src/index.ts';
 import { syntheticTemplate } from '../../core/test/helpers/synthetic.ts';
 import { cleanStore, edges, fitLimits, HIST_MAX, isLast, keysOf, plateSig, recommend, refine, refineOne, restorePicks, SINGLE, type Last } from './read.ts';
 
@@ -37,7 +37,7 @@ it('el afinado conserva las pruebas de la placa y deja igual lo que no lleva', (
   expect(only).toMatchObject({ tests: ['retract'], towerTemp: 225, temps: last.temps }); // sin filas, la lista no cambia
   expect(only.k).toBeUndefined();
   // Un recorte que se lleva la temperatura de la torre no la deja fuera de la lista.
-  expect(fitLimits({ ...r, temps: [240, 230], towerTemp: 240 }, 232, 2)).toMatchObject({ temps: [230], towerTemp: 230 });
+  expect(fitLimits({ ...r, temps: [240, 230], towerTemp: 240 }, 232, 2, 100)).toMatchObject({ temps: [230], towerTemp: 230 });
 });
 
 it('lo guardado antes (una retracción por temperatura) se conserva, con la de la temperatura elegida', () => {
@@ -98,10 +98,11 @@ it('afinado de una sola prueba: solo ella, a la temperatura elegida; las demás 
 
 it('los topes de la impresora recortan el afinado sin dejar listas vacías', () => {
   const r = refine(last, { temps: 0, flow: 2, pa: 4, vol: 2, retract: 3 });
-  const f = fitLimits(r, 232, 1.3);
+  const f = fitLimits(r, 232, 1.3, (r.vol[1] + r.vol[2]) / 2);
   expect(f.temps).toEqual([230, 227]);
   expect(f.retract).toEqual([1.1, 1.2, 1.3]);
-  expect(fitLimits(r, 100, 0.1)).toEqual(r);
+  expect(f.vol).toEqual(r.vol.slice(0, 2));
+  expect(fitLimits(r, 100, 0.1, 0.1)).toEqual(r);
 });
 
 it('cada placa de afinado (completa o de un ensayo, en el centro o en un extremo) genera, pasa el validador y se imprime con el K elegido', () => {
@@ -116,7 +117,7 @@ it('cada placa de afinado (completa o de un ensayo, en el centro o en un extremo
   ];
   for (const p of ends)
     for (const r of [refine(l, p), ...SINGLE.map((k) => refineOne(l, p, k))]) {
-      const f = fitLimits(r, tpl.printer.maxNozzleTemp ?? tpl.material.tempMax, retractLimit(tpl.printer, tpl.nozzle));
+      const f = fitLimits(r, tpl.printer.maxNozzleTemp ?? tpl.material.tempMax, retractLimit(tpl.printer, tpl.nozzle), flowLimit(tpl.material));
       const res = generateBambu(tpl, { temps: f.temps, flowMults: f.flow, paValues: f.pa, volFlows: f.vol, retractLens: f.retract, tests: f.tests, towerTemp: f.towerTemp, defaultPA: f.k });
       expect(res.validation.ok, JSON.stringify(res.validation.errors.slice(0, 2))).toBe(true);
       expect(res.warnings.map((w) => w.code)).not.toContain('default-k');

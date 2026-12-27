@@ -108,7 +108,7 @@ Vistas comparando laminados de la línea de órdenes con la placa. Nada verifica
 
 - Salto en Z fijo de la herramienta, en vertical: no usa `z_hop_types` ni siempre `z_hop` del perfil.
 - Retracción sin barrido (`WIPE`), desplazamientos sin aceleración propia, sin `M1003 S1` ni G-code de timelapse o detección en el cuerpo.
-- Prueba de caudal hasta 1,3 veces el máximo del filamento; sin caudal en `OFFICIAL_LIMITS` (X1E, P1S, P1P, X1, P3C y P2S, entre otras; 28 y 32 mm³/s de A1 mini, A1 y X1 Carbon sin fuente) no se recorta al máximo del hotend. Añadir límites solo con la ficha oficial leída.
+- Prueba de caudal hasta 1,3 veces el máximo del filamento; sin caudal en `OFFICIAL_LIMITS` (X1E, P1S, P1P, X1, P3C y P2S, entre otras; 28 mm³/s de A1 mini y A1 sin fuente) no se recorta al máximo del hotend. Añadir límites solo con la ficha oficial leída.
 - Caudal máximo del H2D (40 mm³/s): es el del hotend estándar y se aplica también con la boquilla «High Flow», que la ficha oficial da en 65 mm³/s (`TDS.pdf` enlazado desde la página del H2D en la tienda de Bambu, leído en la auditoría del 9-12-2026). La prueba de caudal se recorta de más, en la dirección segura. Pendiente de decidir si el límite va por `nozzle_volume_type` (40 estándar, 65 High Flow; «E3D High Flow» y «TPU High Flow» sin cifra oficial: 40).
 - Con filtrado de aire, Bambu Studio añade `M106 P3` después de `EXECUTABLE_BLOCK_END` (`GCode.cpp:3685-3692`) y la placa no. Si la impresora lo ejecuta: SIN VERIFICAR.
 - Ventilador auxiliar con rampa que actúa (capa plena > cerradas + 1) o con velocidad propia en las capas cerradas: la placa no lo enciende (avisa).
@@ -125,7 +125,7 @@ Vistas comparando laminados de la línea de órdenes con la placa. Nada verifica
 
 Sin hacer, por decisión del usuario:
 
-- Cama del X1 Carbon (110 o 120), aviso «no afiliado», `SECURITY.md`, confirmación al olvidar datos, valores sin marcar, enlace de otro archivo, `Auxiliaries` y autoría, y abrir archivos de OrcaSlicer (lectores-2).
+- Aviso «no afiliado», `SECURITY.md`, confirmación al olvidar datos, valores sin marcar, enlace de otro archivo, `Auxiliaries` y autoría, y abrir archivos de OrcaSlicer (lectores-2).
 - Borrar `scripts/serve-out.mjs`, `scripts/explore-template.ts`, el estilo `--sunken` y `docs/PROPUESTA-DISENO.md` (sobras-08 y documentacion-11, la parte de borrar).
 - Caudal del H2D con boquilla High Flow (límite por `nozzle_volume_type`): ver «Cuerpo de la placa».
 

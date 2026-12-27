@@ -864,9 +864,18 @@ describe('modo plantilla (archivo sintético)', () => {
     expect(() => generateBambu(cold, {})).toThrow(/330 °C.*320 °C/);
   });
 
+  it.each([[110, []], [120, ['bed-temp']]] as const)('X1 Carbon con la cama a %i °C: errores %j (110 es el máximo a 220 V)', (bed, codes) => {
+    const tpl = loadTemplate(syntheticTemplate({
+      modelId: 'BL-P001',
+      slicedStart: SLICED_START.map((l) => (l === 'M140 S55' ? `M140 S${bed}` : l)),
+      config: { textured_plate_temp: [String(bed)], textured_plate_temp_initial_layer: [String(bed)] },
+    }));
+    expect([...new Set(generateBambu(tpl, {}).validation.errors.map((e) => e.code))]).toEqual(codes);
+  });
+
   // Cifras copiadas de docs/FUENTES.md y docs/INVESTIGACION.md §5.4: una errata en la tabla de límites tiene que romper esto.
   it.each([
-    ['BL-P001', 300, 120, 32],
+    ['BL-P001', 300, 110, 32],
     ['N1', 300, 80, 28],
     ['N2S', 300, 100, 28],
     ['O1D', 350, 120, 40],

@@ -2,7 +2,7 @@ export * from './types.ts';
 export { PRINTERS, MATERIALS } from './data.ts';
 export { FLAVORS } from './flavor.ts';
 export { GcodeBuilder } from './builder.ts';
-export { resolvePlan, defaultTemps, findPosition, PlanError, retractLimit } from './plan.ts';
+export { resolvePlan, defaultTemps, findPosition, PlanError, flowLimit, retractLimit } from './plan.ts';
 export { generate, generateFromPlan, BODY_START, BODY_END, SAFE_Z } from './generate.ts';
 export { validateGcode } from './validate.ts';
 export type { ValidationResult, ValidationContext, Segment, Issue } from './validate.ts';

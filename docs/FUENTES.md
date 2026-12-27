@@ -30,7 +30,9 @@ Límites de P1S, P1P, X1, P3C, P2S y X2D, de BS-2273 `resources/printers/<id>.js
 
 No se ha leído el código que consume esas claves. Caudal máximo de los seis: sin fuente (`null`).
 
-Caudales máximos de X1 Carbon (32 mm³/s), A1 y A1 mini (28 mm³/s) en `OFFICIAL_LIMITS`: **SIN VERIFICAR**. No consta qué ficha los da, y la tabla de `INVESTIGACION.md` §5.4 no los recoge. Se mantienen porque recortar el caudal es el lado seguro.
+Ficha oficial del X1 Carbon, <https://public-cdn.bambulab.com/store/bambulab-X1-carbon-tech-specs.pdf> (leída el 27-12-2026): boquilla 300 °C; cama 110 °C a 220 V y 120 °C a 110 V; caudal 32 mm³/s (ABS a 280 °C, pared simple). El archivo laminado no dice el voltaje: `OFFICIAL_LIMITS` usa 110 °C, el menor (decisión del usuario).
+
+Caudales máximos de A1 y A1 mini (28 mm³/s) en `OFFICIAL_LIMITS`: **SIN VERIFICAR**. No consta qué ficha los da, y la tabla de `INVESTIGACION.md` §5.4 no los recoge. Se mantienen porque recortar el caudal es el lado seguro.
 
 Nombre de fábrica (`printer_model`) → `printer_model_id`, para la ruta de `.gcode` de texto (`MODEL_IDS` en `core/src/bambu/assemble.ts`), de BS-2273 `resources/profiles/BBL/machine/<nombre>.json` (leído el 9-12-2026), claves `name` y `model_id`: `Bambu Lab X1 Carbon.json:3,12` (`BL-P001`), `Bambu Lab A1 mini.json:3,14` (`N1`), `Bambu Lab A1.json:3,13` (`N2S`), `Bambu Lab H2D.json:3,14` (`O1D`), `Bambu Lab X1E.json:3,12` (`C13`), `Bambu Lab P1S.json:3,12` (`C12`), `Bambu Lab P1P.json:3,13` (`C11`), `Bambu Lab X1.json:3,12` (`BL-P002`), `Bambu Lab P3C.json:3,14` (`N11`), `Bambu Lab P2S.json:3,14` (`N7`), `Bambu Lab X2D.json:3,15` (`N6`). Los perfiles de boquilla de cada modelo (`<nombre> 0.4 nozzle.json`) llevan ese mismo `printer_model`. Solo las filas de `OFFICIAL_LIMITS`.
 

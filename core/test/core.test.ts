@@ -351,7 +351,7 @@ describe('plan y colocación', () => {
   it('recorta velocidades al caudal del material y los caudales al hotend', () => {
     const tpu = resolvePlan({ printer: PRINTERS.x1c, material: MATERIALS.tpu, nozzle: 0.4 });
     expect(tpu.speeds.pa * tpu.lineW * tpu.layerH).toBeLessThanOrEqual(MATERIALS.tpu.maxVolumetric + 1e-9);
-    const big = resolvePlan({ printer: PRINTERS.a1mini, material: MATERIALS.pla, nozzle: 0.4, volFlows: [10, 20, 60] });
+    const big = resolvePlan({ printer: PRINTERS.a1mini, material: MATERIALS.pla, nozzle: 0.4, volFlows: [10, 20, 40] });
     expect(Math.max(...big.volFlows)).toBeLessThanOrEqual(28);
     expect(big.warnings.some((w) => w.code === 'flow-clamped')).toBe(true);
   });
@@ -369,6 +369,10 @@ describe('plan y colocación', () => {
     const r = PRINTERS.p1s.retraction['0.4'];
     expect(() => resolvePlan({ ...base, retractLens: [r, 4 * r + 0.1] })).toThrow(/Retracción de más de/);
     expect(() => resolvePlan({ ...base, retractLens: [r, 4 * r] })).not.toThrow();
+    // Ni un caudal de más del doble del máximo del filamento, aunque no se conozca el del hotend (P1S).
+    const q = MATERIALS.pla.maxVolumetric;
+    expect(() => resolvePlan({ ...base, volFlows: [q, 2 * q + 0.1] })).toThrow(/Caudal de más de 42 mm³\/s/);
+    expect(() => resolvePlan({ ...base, volFlows: [q, 2 * q] })).not.toThrow();
     expect(() => resolvePlan({ ...base, paValues: [0.02, 20] })).toThrow(/Valores de K/);
     expect(() => resolvePlan({ ...base, paValues: [0, 2] })).not.toThrow();
     // El K de impresión (el elegido en una placa anterior, leído del navegador) tiene el mismo tope.

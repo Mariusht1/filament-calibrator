@@ -8,7 +8,7 @@ import { rect } from './geom.ts';
  *    (%APPDATA%\BambuStudio\system\BBL\machine), herencia resuelta.
  *  - accel: default_acceleration de "0.20mm Standard @BBL <modelo>".
  *  - maxNozzleTemp / maxBedTemp: fichas oficiales de bambulab.com (29-11-2026); null = SIN VERIFICAR (no hay ficha localizada).
- *  - maxVolumetric: SIN VERIFICAR (no consta de qué ficha sale, salvo el de H2D; docs/FUENTES.md).
+ *  - maxVolumetric: SIN VERIFICAR (no consta de qué ficha sale, salvo los de H2D y X1 Carbon; docs/FUENTES.md).
  */
 
 const RETRACT_XP: Record<string, number> = { '0.2': 0.4, '0.4': 0.8, '0.6': 1.4, '0.8': 3 };
@@ -45,8 +45,8 @@ export const PRINTERS: Record<string, PrinterDef> = {
     accel: 10000,
     nozzleHeight: 4.2,
     clearanceRadius: 57,
-    maxNozzleTemp: 300, // texto de bambulab.com/en/x1 (sin ficha de especificaciones)
-    maxBedTemp: 120,
+    maxNozzleTemp: 300,
+    maxBedTemp: 110, // a 220 V; 120 a 110 V (ficha oficial, docs/FUENTES.md)
     maxVolumetric: 32,
     extruder: 'direct',
     retraction: RETRACT_XP,

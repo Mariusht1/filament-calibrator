@@ -214,6 +214,8 @@ export function findPosition(bed: Rect, exclude: Rect[], margin: number, w: numb
 export const profileRetract = (printer: PrinterDef, nozzle: number): number => printer.retraction[String(nozzle)] ?? round(0.8 * (nozzle / 0.4), 2);
 /** Tope de retracción contra errores de tecleo: 4 veces la del perfil (cifra sin dato detrás, SIN VERIFICAR). */
 export const retractLimit = (printer: PrinterDef, nozzle: number): number => round(4 * profileRetract(printer, nozzle), 2);
+/** Tope del caudal contra errores de tecleo: el doble del máximo del filamento (cifra elegida por el usuario, SIN VERIFICAR). */
+export const flowLimit = (material: MaterialDef): number => round(2 * material.maxVolumetric, 2);
 
 const BASE_SPEEDS: Speeds = { firstLayer: 40, normal: 80, travel: 250, pa: 120, purge: 20, z: 12 };
 
@@ -287,10 +289,14 @@ export function resolvePlan(input: CalibInput): Plan {
   if (flowMults.some((f) => f < 0.5 || f > 1.5)) throw new PlanError('Multiplicadores de flujo fuera de 0,5-1,5');
   if (volFlows.some((q) => q <= 0)) throw new PlanError('Los caudales deben ser mayores que 0');
   // Topes contra errores de tecleo («8» de más). Cifras elegidas sin dato detrás (SIN VERIFICAR): la retracción,
-  // hasta 4 veces la del perfil; K, hasta 2 (los valores habituales van de 0,02 a 1,5). El caudal ya lo recorta la máquina.
+  // hasta 4 veces la del perfil; K, hasta 2 (los valores habituales van de 0,02 a 1,5); el caudal,
+  // hasta el doble del máximo del filamento: el recorte al hotend solo existe si se conoce su ficha.
   const maxRetract = retractLimit(printer, nozzle);
   if (retractLens.some((r) => r > maxRetract))
     throw new PlanError(`Retracción de más de ${maxRetract} mm (4 veces la del perfil, ${retractLen} mm): revisa el valor; no se genera.`);
+  const maxFlow = flowLimit(material);
+  if (volFlows.some((q) => q > maxFlow))
+    throw new PlanError(`Caudal de más de ${maxFlow} mm³/s (el doble del máximo del filamento, ${M} mm³/s): revisa el valor; no se genera.`);
   if (paValues.some((k) => k > 2)) throw new PlanError('Valores de K mayores que 2: revisa el valor; no se genera.');
   if (input.defaultPA !== undefined && !(input.defaultPA >= 0 && input.defaultPA <= 2)) throw new PlanError('K de impresión fuera de 0-2: revisa el valor; no se genera.');
   const paWalls = input.paWalls ?? 3;

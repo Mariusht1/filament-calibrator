@@ -31,7 +31,8 @@ import { bool, contextFromConfig, dbl, expandTemplate, int, type Context, type S
  * y el validador lo avisa.
  */
 const OFFICIAL_LIMITS: Record<string, Pick<PrinterDef, 'maxNozzleTemp' | 'maxBedTemp' | 'maxVolumetric'>> = {
-  'BL-P001': { maxNozzleTemp: 300, maxBedTemp: 120, maxVolumetric: 32 },
+  // Cama: la ficha da 110 °C a 220 V y 120 °C a 110 V; el archivo no dice el voltaje, así que vale el menor.
+  'BL-P001': { maxNozzleTemp: 300, maxBedTemp: 110, maxVolumetric: 32 },
   N1: { maxNozzleTemp: 300, maxBedTemp: 80, maxVolumetric: 28 },
   N2S: { maxNozzleTemp: 300, maxBedTemp: 100, maxVolumetric: 28 },
   O1D: { maxNozzleTemp: 350, maxBedTemp: 120, maxVolumetric: 40 },

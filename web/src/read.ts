@@ -186,14 +186,14 @@ export function refineOne(l: Last, p: Picks, key: (typeof SINGLE)[number]): Refi
 
 /**
  * Quita lo que pasa de los topes de la impresora que el plan rechazaría (temperatura sin máximo oficial por encima de la del
- * filamento, retracción de más de 4 veces la del perfil). Nunca deja una lista vacía: entonces la deja como estaba y el plan decide.
+ * filamento, retracción de más de 4 veces la del perfil, caudal de más del doble del máximo del filamento). Nunca deja una lista vacía: entonces la deja como estaba y el plan decide.
  */
-export function fitLimits(r: Refined, maxTemp: number, maxRetract: number): Refined {
+export function fitLimits(r: Refined, maxTemp: number, maxRetract: number, maxFlow: number): Refined {
   const cap = (v: number[], max: number) => (v.some((x) => x <= max) ? v.filter((x) => x <= max) : v);
   const temps = cap(r.temps, maxTemp);
   // El núcleo rechaza una torre a una temperatura que no esté en la lista.
   const tower = r.towerTemp === undefined || temps.includes(r.towerTemp) ? {} : { towerTemp: temps[0] };
-  return { ...r, ...tower, temps, retract: cap(r.retract, maxRetract) };
+  return { ...r, ...tower, temps, retract: cap(r.retract, maxRetract), vol: cap(r.vol, maxFlow) };
 }
 
 const isK = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 2;

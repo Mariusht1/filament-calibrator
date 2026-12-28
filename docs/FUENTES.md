@@ -23,7 +23,7 @@ Límites de la X1E (`C13`), de BS-2273 `resources/printers/C13.json` (leído el 
 Límites de P1S, P1P, X1, P3C, P2S y X2D, de BS-2273 `resources/printers/<id>.json` (leído el 9-12-2026). Son un dato del programa, no una ficha de especificaciones:
 - P1S (`C12.json`): `nozzle_temp_range` [0, 300] en la línea 11; `bed_temperature_limit` 100 en la 45.
 - P1P (`C11.json`): `nozzle_temp_range` [0, 300] en la 11; `bed_temperature_limit` 100 en la 44.
-- X1 (`BL-P002.json`): `nozzle_temp_range` [0, 300] en la 16; ninguna clave de cama, así que la cama queda **SIN VERIFICAR** (`null`).
+- X1 (`BL-P002.json`): `nozzle_temp_range` [0, 300] en la 16; ninguna clave de cama, así que la cama queda **SIN VERIFICAR**. `OFFICIAL_LIMITS` usa 110 °C por prudencia (decisión del usuario, 28-12-2026): es la del X1 Carbon a 220 V, no un dato del X1; el texto de su página dice 120 °C (`INVESTIGACION.md` §5.4).
 - P3C (`N11.json`): `nozzle_temp_range` [0, 300] en la 18; `bed_temp_range` [0, 110] en la 25.
 - P2S (`N7.json`): `nozzle_temp_range` [0, 300] en la 17; `bed_temp_range` [0, 110] en la 22.
 - X2D (`N6.json`): `nozzle_temp_range` [0, 300] en la 19; `bed_temp_range` [0, 120] en la 24.

@@ -864,9 +864,9 @@ describe('modo plantilla (archivo sintético)', () => {
     expect(() => generateBambu(cold, {})).toThrow(/330 °C.*320 °C/);
   });
 
-  it.each([[110, []], [120, ['bed-temp']]] as const)('X1 Carbon con la cama a %i °C: errores %j (110 es el máximo a 220 V)', (bed, codes) => {
+  it.each([['BL-P001', 110, []], ['BL-P001', 120, ['bed-temp']], ['BL-P002', 110, []], ['BL-P002', 120, ['bed-temp']]] as const)('%s con la cama a %i °C: errores %j (tope de 110: X1 Carbon a 220 V, y el X1 por prudencia)', (modelId, bed, codes) => {
     const tpl = loadTemplate(syntheticTemplate({
-      modelId: 'BL-P001',
+      modelId,
       slicedStart: SLICED_START.map((l) => (l === 'M140 S55' ? `M140 S${bed}` : l)),
       config: { textured_plate_temp: [String(bed)], textured_plate_temp_initial_layer: [String(bed)] },
     }));
@@ -882,7 +882,7 @@ describe('modo plantilla (archivo sintético)', () => {
     ['C13', 320, 110, null],
     ['C12', 300, 100, null],
     ['C11', 300, 100, null],
-    ['BL-P002', 300, null, null],
+    ['BL-P002', 300, 110, null],
     ['N11', 300, 110, null],
     ['N7', 300, 110, null],
     ['N6', 300, 120, null],

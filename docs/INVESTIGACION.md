@@ -240,11 +240,11 @@ Temperatura máxima de boquilla o de cama de la máquina; si es cerrada (solo in
 | A1 | 300 °C | 100 °C | 500; 10 000 | Abierta | Acero inoxidable |
 | A1 mini | 300 °C | 80 °C | 500; 10 000 | Abierta | Acero inoxidable |
 | X1 Carbon | 300 °C | 110 °C a 220 V; 120 °C a 110 V | 500; 20 m/s² | 60 °C (texto de la página) | Ficha en PDF leída el 27-12-2026 (`FUENTES.md`); 32 mm³/s. El código usa 110 °C: el archivo no dice el voltaje |
-| X1 | 300 °C (texto de la página) | 120 °C (texto) | 500; 20 m/s² | 60 °C (texto) | Sin ficha de especificaciones: resto **SIN VERIFICAR** |
+| X1 | 300 °C (texto de la página) | 120 °C (texto) | 500; 20 m/s² | 60 °C (texto) | Sin ficha de especificaciones: resto **SIN VERIFICAR**. El código usa 110 °C de cama por prudencia (`FUENTES.md`) |
 | X1E | 320 °C | **SIN VERIFICAR** | 500; 20 000 | Activa 60 °C | — |
 | P1S / P1P | **SIN VERIFICAR** | **SIN VERIFICAR** | 500; 20 000 | P1S cerrada; P1P abierta | Sin ficha de especificaciones localizada |
 
-P1S (`C12`), P1P (`C11`), X1 (`BL-P002`), P3C (`N11`), P2S (`N7`) y X2D (`N6`) también tienen límites en el código tomados de los datos de Bambu Studio: boquilla 300 °C en los seis; cama 100 °C en P1S y P1P, 110 °C en P3C y P2S, 120 °C en X2D, y sin valor en el X1 (`docs/FUENTES.md`). En P1S, P1P y X1 es solo un dato del programa: las celdas de la tabla siguen **SIN VERIFICAR** en la ficha. Los caudales de A1 y A1 mini (28 mm³/s) del código no salen de esta tabla: **SIN VERIFICAR**.
+P1S (`C12`), P1P (`C11`), X1 (`BL-P002`), P3C (`N11`), P2S (`N7`) y X2D (`N6`) también tienen límites en el código tomados de los datos de Bambu Studio: boquilla 300 °C en los seis; cama 100 °C en P1S y P1P, 110 °C en P3C y P2S, 120 °C en X2D; el X1 no trae valor y se usan 110 °C por prudencia, **SIN VERIFICAR** (`docs/FUENTES.md`). En P1S, P1P y X1 es solo un dato del programa: las celdas de la tabla siguen **SIN VERIFICAR** en la ficha. Los caudales de A1 y A1 mini (28 mm³/s) del código no salen de esta tabla: **SIN VERIFICAR**.
 
 La X1E (`C13`) sí tiene límites en el código, pero de otra fuente: los datos del propio Bambu Studio (BS-2273, `resources/printers/C13.json:16` y `:52-53`; boquilla 320 °C, cama 110 °C). Son un dato del programa, no de la ficha: la celda de cama de la tabla sigue **SIN VERIFICAR** en la ficha. Caudal máximo de la X1E: sin fuente (`null`).
 

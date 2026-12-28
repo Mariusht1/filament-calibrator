@@ -659,6 +659,22 @@ describe('modo plantilla (archivo sintético)', () => {
       expect(() => loadTemplate(make({ config: sin, configBlock: block }))).toThrow(/variante «Direct Drive High Flow»/);
     });
 
+    it('H2D: 65 mm³/s solo si la boquilla que imprime es High Flow; si no, 40', () => {
+      const load = (modelId: string, volumes: string[], map: string) => {
+        const variants = volumes.map((v) => `Direct Drive ${v}`);
+        const config = { nozzle_volume_type: volumes, filament_self_index: ['1', '2'], filament_extruder_variant: variants, filament_max_volumetric_speed: two('50'), machine_max_speed_x: ['1000'], machine_max_speed_y: ['1000'] };
+        return loadTemplate(make({ modelId, config, configBlock: ['; filament_map = 1,2', `; filament_volume_map = ${map}`] }));
+      };
+      const hf = load('O1D', ['Standard', 'High Flow'], '0,1');
+      expect(hf.printer.maxVolumetric).toBe(65);
+      expect(load('O1D', ['High Flow', 'Standard'], '1,0').printer.maxVolumetric).toBe(40); // la High Flow es la otra
+      expect(load('O1D', two('Standard'), '0,0').printer.maxVolumetric).toBe(40);
+      expect(load('O1E', ['Standard', 'High Flow'], '0,1').printer.maxVolumetric).toBeNull(); // sin ficha leída
+      const { plan, validation } = generateBambu(hf, { temps: [220], volFlows: [45, 60, 80] });
+      expect(plan.volFlows).toEqual([45, 60, 65]);
+      expect(validation.errors).toEqual([]);
+    });
+
     it('retracción: el filamento anula a la máquina y nil toma el valor de la boquilla que imprime', () => {
       const machine = {
         printer_extruder_id: ['1', '2'],

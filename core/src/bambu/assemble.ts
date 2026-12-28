@@ -47,6 +47,8 @@ const OFFICIAL_LIMITS: Record<string, Pick<PrinterDef, 'maxNozzleTemp' | 'maxBed
   N7: { maxNozzleTemp: 300, maxBedTemp: 110, maxVolumetric: null },
   N6: { maxNozzleTemp: 300, maxBedTemp: 120, maxVolumetric: null },
 };
+/** Caudal con la boquilla «High Flow» (nozzle_volume_type), solo donde lo da la ficha oficial (docs/FUENTES.md); los demás tipos, el estándar. */
+const HIGH_FLOW: Record<string, number> = { O1D: 65 };
 /* printer_model de fábrica -> printer_model_id, para la ruta de texto, que no trae slice_info.config (docs/FUENTES.md). */
 const MODEL_IDS: Record<string, string> = {
   'Bambu Lab X1 Carbon': 'BL-P001',
@@ -110,6 +112,10 @@ export function printerFromConfig(c: Config, modelId: string, nozzle: number, f:
     throw new Gcode3mfError('El perfil empuja filamento de más al desretraer (retract_restart_extra distinto de 0): la placa no lo aplica y no se genera.');
   const clearance = [numAt(c, 'extruder_clearance_radius'), numAt(c, 'extruder_clearance_max_radius')].filter((x): x is number => x !== null);
   if (clearance.length === 0) throw new Gcode3mfError('La plantilla no trae la holgura del cabezal (extruder_clearance_*).');
+  // Sin id conocido (la ruta de texto pasa el nombre), por el nombre de fábrica de printer_model.
+  const model = String(c.printer_model);
+  const limitId = !limitsOf(modelId) && Object.hasOwn(MODEL_IDS, model) ? MODEL_IDS[model] : modelId;
+  const highFlow = arr(c, 'nozzle_volume_type')?.[0] === 'High Flow' && Object.hasOwn(HIGH_FLOW, limitId);
   return {
     id: modelId.toLowerCase(),
     name: String(c.printer_model ?? modelId),
@@ -122,9 +128,8 @@ export function printerFromConfig(c: Config, modelId: string, nozzle: number, f:
     accel: Math.min(need(c, 'default_acceleration'), numAt(c, 'machine_max_acceleration_extruding') ?? Infinity),
     nozzleHeight: need(c, 'nozzle_height'),
     clearanceRadius: Math.max(...clearance),
-    // Sin id conocido (la ruta de texto pasa el nombre), por el nombre de fábrica de printer_model.
-    ...(limitsOf(modelId) ??
-      (Object.hasOwn(MODEL_IDS, String(c.printer_model)) ? limitsOf(MODEL_IDS[String(c.printer_model)]) : null) ?? { maxNozzleTemp: null, maxBedTemp: null, maxVolumetric: null }),
+    ...(limitsOf(limitId) ?? { maxNozzleTemp: null, maxBedTemp: null, maxVolumetric: null }),
+    ...(highFlow && { maxVolumetric: HIGH_FLOW[limitId] }),
     extruder: arr(c, 'extruder_type')?.[0] === 'Bowden' ? 'bowden' : 'direct',
     retraction: { [String(nozzle)]: retraction },
     retractSpeed,
@@ -369,8 +374,10 @@ function forExtruder(c: Config, extruder: number | null): Config {
   const type = own('extruder_type', 'Direct Drive');
   // En Bowden, las calibraciones de Bambu Studio fijan K con otra orden («M901 P0.75 K», GCodeWriter.cpp:343-344).
   if (type === 'Bowden') throw new Gcode3mfError('El filamento va a una boquilla Bowden: la placa solo sabe fijar K en extrusión directa y todavía no se admite.');
-  const variant = `${type} ${own('nozzle_volume_type', 'Standard')}`;
+  const volume = own('nozzle_volume_type', 'Standard');
+  const variant = `${type} ${volume}`;
   if (c.extruder_type !== undefined) out.extruder_type = [type];
+  if (c.nozzle_volume_type !== undefined) out.nozzle_volume_type = [volume];
   for (const [list, stride, keys] of NOZZLE_VECTORS) {
     const ids = arr(c, `${list}_extruder_id`);
     const variants = arr(c, `${list}_extruder_variant`);

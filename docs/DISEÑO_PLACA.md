@@ -53,7 +53,7 @@ Secuencia de una fila:
 - **Chevrons con 3 paredes** (el encargo decía 2): es lo que usan OrcaSlicer y Ellis. Parámetro `paWalls` (1–4).
 - **K por defecto 0 – 0,05 en pasos de 0,005** (11 chevrons): rango de la calibración manual de Bambu Studio para extrusor directo. Bowden: 0 – 0,5.
 - **Barras separadas 3,5 mm** (el encargo decía 2,5): con 2,5 las etiquetas de dos cifras se tocaban en la vista previa.
-- **Torre**: una sola, a una temperatura elegida. Antes hubo una torre alta con las temperaturas apiladas y después una por temperatura; estas, limitadas por la altura del cabezal (3 mm en la H2D), salieron ilegibles al imprimirlas y el usuario pidió una sola, alta.
+- **Torre**: una sola, a una temperatura elegida. Antes hubo una torre alta con las temperaturas apiladas y después una por temperatura; estas, limitadas por la altura del cabezal (3 mm en la H2D), salieron ilegibles al imprimirlas (H2D, 8-12-2026, `VALIDACION.md`) y el usuario pidió una sola, alta.
 
 ## Prueba de caudal: ¿se alcanza la velocidad pedida?
 
@@ -115,7 +115,7 @@ Dígitos de 7 segmentos (0–9, guion y las letras de las siglas: A C E F L P r 
 ## Enlace y código QR
 
 - **Enlace**: `https://filament-calibrator.pages.dev/#<datos>`, con los datos en el fragmento (el navegador no lo envía). Lleva versión, número de placa, modelo de impresora (`printer.id`), tipo de filamento (`material.id`), boquilla, las cinco listas, el K de impresión, las pruebas y la temperatura de la torre; nunca nombres de perfil, que los escribe el usuario. Versión 4: `4.<número>.<impresora>.<filamento>.<boquilla>.<temperaturas>.<flujos>.<K>.<caudales>.<retracciones>.<K de impresión>.<pruebas>[.<torre>]`, con `<pruebas>` una máscara de 1 a 15 (flujo 1, K 2, caudal 4, retracción 8) y `<torre>` presente si y solo si hay retracción, y una de las temperaturas. La versión 3 es igual con número de 4 cifras; las versiones 1 y 2 (sin pruebas ni torre) se leen igual. Codificación en `core/src/link.ts`: listas como enteros en base 36 con sus decimales, y progresiones como inicio:paso:cantidad. Si algún valor no se puede escribir exacto, no hay enlace ni QR (aviso `qr-no-link`).
-- **QR**: solo en la pantalla y en la hoja en papel (corrección M; la dirección en mayúsculas y modo alfanumérico, el «#» en modo byte). **En la placa no se imprime**: se quitó porque, impreso, el usuario no pudo leerlo con el móvil.
+- **QR**: solo en la pantalla y en la hoja en papel (corrección M; la dirección en mayúsculas y modo alfanumérico, el «#» en modo byte). **En la placa no se imprime**: se quitó porque, impreso, el usuario no pudo leerlo con el móvil (H2D, 8-12-2026, `VALIDACION.md`).
 
 ## Colocación en la cama
 

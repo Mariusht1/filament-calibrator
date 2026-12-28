@@ -73,6 +73,7 @@ const en: Record<string, string> = {
   skTower1: 'stringing',
   skTowerOk: 'clean',
   valuesTitle: 'Values for Your Filament Profile',
+  valuesStart: 'Each test starts with one option already selected. If you have not chosen one yourself for a test, its value is only a starting point, not a result.',
   where:
     'They go in the filament settings of Bambu Studio or OrcaSlicer; the internal setting name is under each value. In Bambu Studio, K is entered on the printer, in the flow dynamics profile of the slot. Values not yet checked against a real print.',
   refine: 'Prepare a Fine-Tuning Plate',

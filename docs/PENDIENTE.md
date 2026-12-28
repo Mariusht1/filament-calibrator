@@ -125,7 +125,7 @@ Vistas comparando laminados de la línea de órdenes con la placa. Nada verifica
 
 Sin hacer, por decisión del usuario:
 
-- Valores sin marcar, enlace de otro archivo, `Auxiliaries` y autoría, y abrir archivos de OrcaSlicer (lectores-2).
+- Enlace de otro archivo, `Auxiliaries` y autoría, y abrir archivos de OrcaSlicer (lectores-2).
 - Borrar `scripts/serve-out.mjs`, `scripts/explore-template.ts`, el estilo `--sunken` y `docs/PROPUESTA-DISENO.md` (sobras-08 y documentacion-11, la parte de borrar).
 - Caudal del H2D con boquilla High Flow (límite por `nozzle_volume_type`): ver «Cuerpo de la placa».
 

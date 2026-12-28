@@ -56,7 +56,7 @@ Observación del usuario con la placa en la mano (30-11-2026): **los chevrons no
 
 «Verificado en impresora» queda así: **el archivo se imprime sin incidentes en P1S**; que la placa **mida** algo útil sigue sin verificar.
 
-**H2D, 8-12-2026:** el usuario comunica que ha impreso una placa **sin problemas con la boquilla 1**. Fue con una versión anterior a la torre de retracción única: «iba todo perfecto», en palabras del usuario. No constan el filamento ni qué se leyó en cada prueba, así que no dice nada de que la placa mida bien, ni de la torre actual, ni de la boquilla 2.
+**H2D, 8-12-2026:** el usuario comunica que ha impreso una placa **sin problemas con la boquilla 1**. Fue con una versión anterior a la torre de retracción única: «iba todo perfecto», en palabras del usuario. No constan el filamento ni qué se leyó en cada prueba, así que no dice nada de que la placa mida bien, ni de la torre actual, ni de la boquilla 2. De esa misma placa salen dos lecturas fallidas (confirmado por el usuario el 28-12-2026): las torres de retracción por temperatura eran ilegibles y el QR impreso no se pudo leer con el móvil. Por eso ahora hay una sola torre y el QR no se imprime en la placa.
 
 Intento automático de apertura: `bambu-studio.exe --info <archivo>` devuelve el mismo código (−6) con el archivo generado y con el original del usuario, así que **no sirve como prueba** y no se cuenta.
 

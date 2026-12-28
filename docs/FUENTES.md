@@ -126,7 +126,7 @@ Origen de `unsupportedMachine` (`core/src/flavor.ts`) y de su uso en `core/src/b
 - **qrcode-generator** 2.0.4, de Kazuhiko Arase, MIT (`npm view qrcode-generator@2.0.4`: `license = 'MIT'`; <https://github.com/kazuhikoarase/qrcode-generator>). Leído en `node_modules/qrcode-generator/dist/`: `qrcode.d.ts` (API: `qrcode(tipo, corrección)`, `addData(texto, modo)`, `make`, `getModuleCount`, `isDark`) y `qrcode.mjs` (sin `document` ni `window`: funciona sin DOM; `addData` admite varios segmentos con modos distintos; alfabeto del modo `Alphanumeric`: 0-9, A-Z, espacio y `$ % * + - . / :`).
 - El enlace usa solo ese alfabeto, salvo el «#», que va en un segmento de modo byte (`core/src/qr.ts`).
 - Zona de silencio de 4 módulos: la que se cita habitualmente para la norma ISO/IEC 18004. La norma no se ha leído: SIN VERIFICAR.
-- El QR impreso en la placa no se pudo leer con el móvil (observación del usuario sobre su placa impresa): se quitó de la placa. Queda el de la pantalla y el de la hoja en papel.
+- El QR impreso en la placa no se pudo leer con el móvil (observación del usuario sobre su placa impresa en la H2D, 8-12-2026, `VALIDACION.md`): se quitó de la placa. Queda el de la pantalla y el de la hoja en papel.
 
 ## Apagar el ventilador en la ruta de `.gcode` de texto (9-12-2026)
 

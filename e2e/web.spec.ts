@@ -78,11 +78,19 @@ test('cambio de idioma y se recuerda al recargar', async ({ page }) => {
   await expect(page.locator('#forget')).toHaveText('Forget my data');
 });
 
-test('«Olvidar mis datos» borra el archivo recordado y lo guardado', async ({ page }) => {
+test('«Olvidar mis datos» pregunta, y solo al aceptar borra el archivo recordado y lo guardado', async ({ page }) => {
   await openGood(page);
   await page.reload();
   await expect(page.locator('#result')).toBeVisible(); // recuperado del navegador
+  const asked: string[] = [];
+  page.once('dialog', (d) => (asked.push(d.message()), d.dismiss()));
+  await page.click('#forget');
+  await page.reload();
+  await expect(page.locator('#result')).toBeVisible(); // al cancelar no se borra nada
+  await page.click('#lang');
+  page.once('dialog', (d) => (asked.push(d.message()), d.accept()));
   await Promise.all([page.waitForEvent('load'), page.click('#forget')]);
+  expect(asked).toEqual([expect.stringContaining('No se puede deshacer'), expect.stringContaining('cannot be undone')]);
   await expect(page.locator('#settings')).toBeHidden();
   await expect(page.locator('#file-name')).toHaveText('');
   await page.reload();

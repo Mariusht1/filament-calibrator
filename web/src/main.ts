@@ -848,6 +848,7 @@ $('lang').addEventListener('click', () => {
 
 // Borra todo lo que esta web recuerda en el navegador (el archivo, las marcas y la última placa); conserva idioma y tema.
 $('forget').addEventListener('click', async () => {
+  if (!confirm(t(lang, 'forgetAsk'))) return;
   const { lang: l, theme: th } = load();
   mem = {};
   try {

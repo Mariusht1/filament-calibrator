@@ -53,6 +53,8 @@ const behind = () => dirty || busy > 0;
 let printK: number | undefined;
 /** Número (4 cifras) de la placa de una versión anterior que se está rehaciendo (saldrá con otro); null si no es el caso. */
 let oldCode: string | null = null;
+/** Número de la placa abierta a propósito que el archivo soltado no reproduce: sigue en el paso 4 y se avisa; null si no es el caso. */
+let otherCode: string | null = null;
 /** Se ha descargado la placa mostrada (paso 3 hecho en la barra de pasos); vuelve a false con cada placa nueva. */
 let downloaded = false;
 /** Afinado dentro de los topes de la impresora de `tp` (los que el plan rechazaría). */
@@ -202,6 +204,7 @@ function showResult(r: Result, focusErrors = false): void {
   const notes = all.filter((w) => prominent.has(w.code)).map((w) => warningText(lang, w));
   // El núcleo ya lo detecta (check.md5Ok); la placa generada lleva su propio MD5, pero el archivo de partida puede estar dañado.
   if (tpl?.md5Bad) notes.unshift(t(lang, 'md5Bad'));
+  if (otherCode && !oldCode) notes.unshift(t(lang, 'otherFile', { old: otherCode, code: r.plan.code }));
   if (oldCode) notes.unshift(t(lang, 'newNumber', { old: oldCode, code: r.plan.code }));
   $('notes').replaceChildren(...[...new Set(notes)].map(li));
   const tech = all.filter((w) => !prominent.has(w.code));
@@ -277,8 +280,8 @@ function fieldError(input: HTMLInputElement | null, text: string | null): void {
   input.focus();
 }
 
-/** `keep`: la placa generada no pasa al paso 4 (allí sigue la que se abrió a propósito). */
-async function generate(opts: BambuOptions, focusErrors = false, keep = false): Promise<boolean> {
+/** `keep`: número de la placa abierta a propósito; si la generada sale con otro, no pasa al paso 4 (allí sigue la abierta). */
+async function generate(opts: BambuOptions, focusErrors = false, keep?: string): Promise<boolean> {
   if (!tpl) return false;
   const btn = $<HTMLButtonElement>('generate');
   // Deshabilitado, un segundo clic no puede capturar «Generando…» como etiqueta; y la etiqueta se repone por clave, no de lo leído.
@@ -294,12 +297,13 @@ async function generate(opts: BambuOptions, focusErrors = false, keep = false): 
       .finally(() => busy--);
     if (seq !== openSeq) return false;
     result = r;
+    otherCode = keep !== undefined && keep !== r.plan.code ? keep : null;
     downloaded = false;
     for (const c of $('send-list').querySelectorAll('input')) c.checked = false; // placa nueva: la lista de envío empieza de cero
     fieldError(null, null);
     showResult(result, focusErrors);
     // Rehaciendo una placa anterior, el paso 4 sigue con la impresa hasta que se descargue la nueva.
-    if (!oldCode && !keep) record();
+    if (!oldCode && !otherCode) record();
     showRead();
     return true;
   } catch (e) {
@@ -425,7 +429,8 @@ async function openFileNow(src: File | { name: string; bytes: Uint8Array }, rest
   const pending = s.refine && sameSource(s.refine.from ?? s.last, tpl) ? fitTo(s.refine, tpl) : undefined;
   if (pending) save({ refine: undefined });
   // También se reproduce una placa abierta a propósito (enlace, número o historial): si no, saldría la de por defecto en su lugar.
-  const again = restored || !!linkOf(s.last) || (!!s.last && s.opened === plateSig(s.last));
+  const opened = !!linkOf(s.last) || (!!s.last && s.opened === plateSig(s.last));
+  const again = restored || opened;
   printK = pending ? pending.k : again && sameSource(s.last, tpl) ? s.last?.k : undefined;
   let first: BambuOptions = pending ? asOptions(pending) : { tests: s.tests };
   // Al recuperar la sesión tras recargar, sin afinado pendiente: los valores de la última placa generada (la misma placa,
@@ -439,8 +444,8 @@ async function openFileNow(src: File | { name: string; bytes: Uint8Array }, rest
   }
   setTests(first.tests ?? TESTS);
   towerPick = first.towerTemp;
-  // Al recargar con una placa de otro filamento abierta a propósito (número o historial), el paso 4 sigue con ella.
-  const done = await generate(first, false, restored && !!s.opened && !sameSource(s.last, tpl));
+  // Si este archivo no da la placa abierta a propósito, el paso 4 sigue con ella (el afinado, en cambio, es una placa nueva).
+  const done = await generate(first, false, opened && !pending && l ? codeOf(l) : undefined);
   if (my !== openSeq) return;
   if (done && result) {
     // Con otra generación ya en vuelo («Preparar afinado» pulsado mientras tanto), los campos ya son los de esa.
@@ -729,6 +734,10 @@ function plateButtons(list: HTMLElement, plates: Known[]): void {
 function openPlate(last: Last): void {
   findClear();
   save({ last, refine: undefined, opened: plateSig(last) });
+  if (otherCode) {
+    otherCode = null; // el aviso nombra la placa que estaba abierta antes
+    if (result) showResult(result);
+  }
   for (const id of ['refine-note', 'copy-note']) $(id).hidden = true;
   showRead();
   $('read').scrollIntoView();
@@ -824,10 +833,10 @@ $('download').addEventListener('click', () => {
   downloaded = true;
   // Lo descargado es lo que se va a imprimir: pasa a ser la placa del paso 4 (también si se había abierto otra) y queda
   // la primera del historial.
-  const redone = oldCode !== null;
-  oldCode = null;
+  const redone = oldCode !== null || otherCode !== null;
+  oldCode = otherCode = null;
   record();
-  if (redone) showResult(result!); // el aviso del número nuevo deja de ser cierto
+  if (redone) showResult(result!); // el aviso de que el paso 4 sigue con otra placa deja de ser cierto
   showRead();
   showSteps();
 });

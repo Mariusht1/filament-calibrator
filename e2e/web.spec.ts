@@ -553,6 +553,26 @@ test('abierta por su enlace en un navegador sin historial: al soltar su archivo,
   await expect(page.locator('#values small').first()).toHaveText('nozzle_temperature'); // con el archivo, ya con nombres de ajuste
 });
 
+// Otro modelo de impresora; y el mismo modelo, tipo y boquilla, que solo el número distingue (otro perfil de filamento).
+for (const [what, printer] of [['de otra impresora', 'O1D'], ['de la misma impresora con otro número', 'BL-P001']] as const)
+  test(`abierta por su enlace, soltar un archivo ${what}: se avisa y la placa del enlace sigue en el paso 4`, async ({ page }) => {
+    await comeBack(page, {});
+    await page.goto('about:blank');
+    await page.goto(`/#${encodeLink({ ...NEW, tests: ['flow'], printer, material: 'PLA', k: 0.02, nozzle: 0.4 })}`);
+    await expect(page.locator('#read-link')).toContainText(NEW.code);
+    await page.locator('#pick-flow label').first().click();
+    await page.setInputFiles('#file', synthetic);
+    await expect(page.locator('#download')).toBeEnabled();
+    await expect(page.locator('#notes')).toContainText(`no da la placa nº ${NEW.code}`);
+    await expect(page.locator('#read-link')).toContainText(NEW.code);
+    await expect(page.locator('#pick-flow input').first()).toBeChecked();
+    expect((await store(page)).last.code).toBe(NEW.code);
+    // Descargar la del archivo ya es elegirla.
+    await Promise.all([page.waitForEvent('download'), page.click('#download')]);
+    await expect(page.locator('#read-link')).not.toContainText(NEW.code);
+    await expect(page.locator('#notes')).not.toContainText(NEW.code);
+  });
+
 test('una placa de otro filamento abierta por su número sigue en el paso 4 al recargar', async ({ page }) => {
   await openGood(page);
   await page.evaluate((e) => {

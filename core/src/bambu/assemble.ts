@@ -39,10 +39,10 @@ const OFFICIAL_LIMITS: Record<string, Pick<PrinterDef, 'maxNozzleTemp' | 'maxBed
   // X1E: dato del programa Bambu Studio (resources/printers/C13.json), no de la ficha; caudal sin fuente.
   C13: { maxNozzleTemp: 320, maxBedTemp: 110, maxVolumetric: null },
   // Dato del programa Bambu Studio (resources/printers/<id>.json, docs/FUENTES.md), no de la ficha; caudal sin fuente.
-  // Cama del X1 sin valor en su archivo (depende del voltaje): sin verificar.
+  // Cama del X1: SIN VERIFICAR, su archivo no la da; 110 °C es la del X1 Carbon a 220 V, por prudencia (docs/FUENTES.md).
   C12: { maxNozzleTemp: 300, maxBedTemp: 100, maxVolumetric: null },
   C11: { maxNozzleTemp: 300, maxBedTemp: 100, maxVolumetric: null },
-  'BL-P002': { maxNozzleTemp: 300, maxBedTemp: null, maxVolumetric: null },
+  'BL-P002': { maxNozzleTemp: 300, maxBedTemp: 110, maxVolumetric: null },
   N11: { maxNozzleTemp: 300, maxBedTemp: 110, maxVolumetric: null },
   N7: { maxNozzleTemp: 300, maxBedTemp: 110, maxVolumetric: null },
   N6: { maxNozzleTemp: 300, maxBedTemp: 120, maxVolumetric: null },

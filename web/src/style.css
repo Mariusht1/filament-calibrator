@@ -2,7 +2,6 @@
 :root {
   --bg: #f1f2ee;
   --surface: #ffffff;
-  --sunken: #e7e9e3;
   --ink: #111417;
   --muted: #535a61;
   --line: #d5d8d1;
@@ -60,7 +59,6 @@
   color-scheme: dark;
   --bg: #0b0d0f;
   --surface: #15181b;
-  --sunken: #101214;
   --ink: #f1f2ee;
   --muted: #a3a9ae;
   --line: #272c31;
